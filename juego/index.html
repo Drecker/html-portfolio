@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.14.0">
+<meta name="game-version" content="1.15.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -46,6 +46,9 @@
   .card .ds{font-size:clamp(12px,2.9vmin,15px);font-weight:500;line-height:1.25}
   .card .du{font-size:11px;padding:3px 8px;border-radius:8px;background:#5b4a3a;margin-top:4px}
   .card.perm{border-color:#7ad3ff}.card.perm .nm{color:#7ad3ff}
+  .card.wpn{border-color:#ffb43a;background:linear-gradient(180deg,#4a2f14,#2a1a0c)}.card.wpn .du{background:#7a4a14;color:#ffd77a;letter-spacing:1px}
+  .card.wpn.new .nm{color:#ffe46a}.card.wpn.gold{border-color:#ffe46a;box-shadow:0 0 18px #ffcf4a99}
+  .card.pas{border-color:#e05aff;background:linear-gradient(180deg,#3a1648,#1e0c28)}.card.pas .nm{color:#f0a0ff}.card.pas .du{background:#5a2a6a}
   .card:disabled{opacity:.55}
   @media (orientation:portrait){.card{width:80vw;min-height:0;flex-direction:row;text-align:left;justify-content:flex-start;gap:12px}.card .txt{align-items:flex-start;gap:3px}}
   /* menú */
@@ -152,20 +155,37 @@
     <p>💣 <b>Bombita:</b> corre hacia ti y explota. Si lo matas en medio de la horda, su explosión se lleva a los demás (desde la oleada 8). <b>Si te revienta cerca te quita casi toda la vida</b>: cuando se prende sale un círculo rojo, ¡sal de ahí o rueda!</p>
     <p>🧬 <b>Mutantes:</b> desde la oleada 6 algunos zombis traen un aura de color, y cada oleada salen más. ⚡ Amarilla: veloces (oleada 6). ☣️ Verde: dejan ácido al morir (oleada 9). 💥 Roja: explotan al morir, mátalos de lejos (oleada 12). ♻️ Rosa: se regeneran si no los quemas (oleada 14).</p>
     <p>💚 <b>Curandero:</b> bata blanca con cruz verde; cura a los zombis cercanos. Mátalo primero (desde la oleada 6).</p>
+    <h3>Oleadas 11 a 20 ☠️</h3>
+    <p>🦘 <b>Saltador</b> (oleada 11): brinca sobre ti desde lejos; antes sale un círculo rojo donde va a caer.</p>
+    <p>🤰 <b>Madre de la horda</b> (oleada 13): lenta y gorda, suelta corredores sin parar y al morir revienta en más. ¡Mátala primero!</p>
+    <p>🦍 <b>Mutantes gigantes</b> (oleada 16, aura naranja): enormes, aguantan mucho y pegan más.</p>
+    <p>🌧️ <b>Lluvia ácida</b> (desde la 11): cae ácido del cielo donde ves marcas verdes. 🌕 <b>Luna roja</b> (desde la 13): todos los zombis salen mutados. Desde la 15, los mini-jefes son <b>2 brutos y un saltador dorados</b>.</p>
     <h3>Rodar 💨</h3>
     <p>Toca el botón <b>RODAR</b> (a la derecha, arriba de donde apuntas; <b>Shift</b> en computadora) para lanzarte hacia donde te mueves. Mientras ruedas <b>nada te hace daño</b>. Se recarga en 2 segundos: úsalo para escapar de un cerco, de una bombita o de una explosión. Si limpias una oleada <b>sin recibir daño</b> ganas el bono 🏅.</p>
     <p>🧟 <b>¡Te atrapan!</b> Si 3 o más zombis te rodean y te tocan, ya no te puedes mover: <b>solo rodando te sueltas</b>. Rodar también empuja a los zombis que atraviesas.</p>
     <p>🐂 <b>El bruto embiste:</b> verás una <b>banda roja</b> en el suelo hacia donde va a cargar. Quítate o rueda. El jefe también te avisa así.</p>
     <p>✨ <b>Esquive perfecto:</b> si ruedas justo cuando algo te iba a pegar (embestida, explosión, mordida), ganas puntos y <b>tu rodar se recarga al instante</b>.</p>
-    <h3>Armas y caja misteriosa</h3>
-    <p>Empiezas con la pistola. Las demás salen de la <b>❓ caja misteriosa</b>: aparece en el mapa cada oleada (una flecha dorada te dice dónde) y también la sueltan los zombis dorados y los jefes. <b>Párate encima</b> para abrirla y gira la ruleta. Si te sale un arma que ya tienes, te da mucha munición. Las armas se van liberando por oleada: metralleta, escopeta y bloques desde la 2, lanzallamas y dinamita desde la 4, katana desde la 7 y el <b>🔷 Rayo solo después del primer jefe</b> (oleada 11).</p>
+    <h3>Armas y estrellas ★</h3>
+    <p>Empiezas con la pistola y bloques. <b>Cada vez que subes de nivel eliges una de 3 tarjetas</b>: un <b>arma nueva</b>, una <b>estrella más</b> para un arma que ya tienes, o una mejora. Las armas se liberan por oleada: metralleta, escopeta y bloques desde la 2, lanzallamas y dinamita desde la 4, katana desde la 7 y el <b>🔷 Rayo solo después del primer jefe</b> (oleada 11).</p>
+    <p>Cada arma llega hasta <b>★★★★★</b>. Cada estrella le sube daño y cadencia <b>y le da un poder nuevo con su propia animación</b>; la quinta es la más espectacular. Al principio puedes llegar hasta ★★, y desde la oleada 12 hasta ★★★★★.</p>
+    <p>🔫 <b>Pistola:</b> ★★ atraviesa · ★★★ doble disparo · ★★★★ críticos ×3 · ★★★★★ <b>Pistola dorada</b> (3 balas que lo atraviesan todo).</p>
+    <p>⚡ <b>Metralleta:</b> ★★ más rápida · ★★★ atraviesa · ★★★★ balas incendiarias · ★★★★★ <b>Plasma</b> (doble ráfaga).</p>
+    <p>💥 <b>Escopeta:</b> ★★ más perdigones · ★★★ atraviesan · ★★★★ retroceso brutal · ★★★★★ <b>Aliento de dragón</b> (perdigones de fuego).</p>
+    <p>🔥 <b>Lanzallamas:</b> ★★ más alcance · ★★★ quema el doble · ★★★★ llama azul · ★★★★★ <b>Infierno morado</b>.</p>
+    <p>🗡️ <b>Katana:</b> ★★ corte más grande · ★★★ lanza una onda · ★★★★ giro de 360° · ★★★★★ <b>Tajo celestial</b> (3 ondas doradas).</p>
+    <p>🔷 <b>Rayo:</b> ★★ más grueso · ★★★ recarga rápida · ★★★★ doble · ★★★★★ <b>Triple rayo</b> morado.</p>
+    <p>🧱 <b>Bloques:</b> ★★ más resistentes · ★★★ con púas que lastiman · ★★★★ púas filosas · ★★★★★ <b>de acero</b>. 🧨 <b>Dinamita:</b> ★★ más grande · ★★★ racimo de 3 explosiones · ★★★★ enorme · ★★★★★ <b>Mega dinamita</b> (racimo de 6).</p>
+    <h3>Pasivas de daño (desde la oleada 11)</h3>
+    <p>Después del primer jefe, las tarjetas también traen <b>pasivas</b> que atacan solas, cada una hasta nivel 5: 🪚 <b>Sierras</b> que giran a tu alrededor · ⚡ <b>Tormenta</b> (un rayo salta entre zombis) · 🔥 <b>Aura ardiente</b> (quema a los que se acercan) · 💣 <b>Minas</b> que sueltas al caminar · 🛸 <b>Drones</b> que disparan solos.</p>
+    <h3>Caja misteriosa ❓</h3>
+    <p>Aparece en el mapa cada oleada (una flecha dorada te dice dónde) y también la sueltan los zombis dorados y los jefes. <b>Párate encima</b> para abrirla y gira la ruleta: te da <b>munición</b> para tus armas o un poder.</p>
     <p>🔫 Pistola (infinita) · ⚡ Metralleta · 💥 Escopeta · 🔥 Lanzallamas (quema) · 🗡️ Katana (infinita, de cerca, corta botellas en el aire) · 🔷 Rayo (atraviesa todo).</p>
     <p>🧱 <b>Bloques:</b> empiezas con 8. Pon bloques frente a ti para armar tu <b>fortaleza</b>: los zombis no pasan y tienen que romperlos, pero <b>tus balas sí pasan por encima</b>.</p>
     <p>🧨 <b>Dinamita:</b> se pone como un bloque. <b>Explota si le disparas</b>, si un zombi la rompe o si le llega fuego. ¡Explota fortísimo: aléjate antes!</p>
     <h3>Contra reloj ⏱</h3>
     <p>Cada oleada tiene tiempo (la barra azul bajo el número de oleada). Si se acaba, <b>llega la siguiente oleada y los zombis que no mataste se juntan con los nuevos</b>. Si la limpias antes, ganas un <b>bono de puntos</b> por el tiempo que te sobró.</p>
-    <h3>Más premios de la caja ❓</h3>
-    <p>Si ya tienes un arma, la caja la sube de <b>estrella ★</b> (★ hasta la oleada 5, ★★ hasta la 10 y ★★★ después: más daño y más rápida). También pueden salir poderes: 😡 <b>Furia</b> (doble daño), ☢️ <b>Bomba nuclear</b> (borra la pantalla), 🤖 <b>Torreta</b> (dispara sola), 🛡️ <b>Escudo</b> y 💰 <b>Premio gordo</b>.</p>
+    <h3>Poderes de la caja ❓</h3>
+    <p>De la caja pueden salir: 😡 <b>Furia</b> (doble daño), ☢️ <b>Bomba nuclear</b> (borra la pantalla), 🤖 <b>Torreta</b> (dispara sola), 🛡️ <b>Escudo</b> y 💰 <b>Premio gordo</b>.</p>
     <h3>Misiones y rachas 🎯</h3>
     <p>Cada partida te da <b>3 misiones al azar</b> que pagan monedas extra (míralas en la pausa). Encadena bajas para lograr <b>¡MASACRE!</b> (10), <b>¡IMPARABLE!</b> (20) y <b>¡LEYENDA!</b> (30) y ganar puntos extra.</p>
     <h3>Oleadas especiales</h3>
@@ -174,7 +194,7 @@
     <p>🌐 Toca <b>EN LÍNEA</b> → <b>CREAR SALA</b> y comparte el código de 4 letras (o el enlace) con tus amigos. Ellos tocan <b>EN LÍNEA</b>, escriben el código y entran, incluso con la partida ya empezada. Hasta 4 jugadores.</p>
     <p>💀 Si caes, reapareces al empezar la siguiente oleada. Pierden cuando caen todos.</p>
     <h3>Progreso</h3>
-    <p>⭐ Los enemigos dan <b>experiencia</b>. Al subir de nivel recuperas 25% de vida; cada 5 niveles te curas por completo y eliges una de 3 <b>tarjetas</b>. En línea eres <b>inmortal mientras eliges</b> (hasta 12 s) y 3 s después para escapar entre los zombis.</p>
+    <p>⭐ Los enemigos dan <b>experiencia</b>. Cada nivel eliges una de 3 <b>tarjetas</b> y recuperas 25% de vida; cada 5 niveles te curas por completo. En línea eres <b>inmortal mientras eliges</b> (hasta 12 s) y 3 s después para escapar entre los zombis.</p>
     <p>🪙 Al terminar cada partida ganas <b>monedas</b> según tus puntos, la oleada y los jefes vencidos. Úsalas en <b>Mejoras</b> para empezar más fuerte.</p>
     <p>🔥 Encadena bajas rápido para subir el <b>combo</b> y multiplicar tus puntos.</p>
   </div>
@@ -496,8 +516,22 @@ const WI = id => WEAPONS.findIndex(w => w.id === id);
 // la caja solo da cada arma a partir de cierta oleada (el Rayo, hasta después del primer jefe)
 const WEAPON_WAVE = { uzi: 2, shotgun: 2, build: 2, flame: 4, tnt: 4, katana: 7, rail: 11 };
 const weaponReady = wi => wave >= (WEAPON_WAVE[WEAPONS[wi].id] || 1);
-// tope de estrellas según la oleada: ★ hasta la 5, ★★ hasta la 10, ★★★ después
-const maxStars = () => wave < 6 ? 1 : wave < 11 ? 2 : 3;
+// Estrellas de arma: de ★ a ★★★★★. Cada estrella sube daño y cadencia y además da un poder nuevo
+const MAXSTAR = 5;
+const starOf = (pl, wi) => Math.max(1, (pl && pl.stars && pl.stars[wi]) || 1);
+const starCap = () => Math.min(MAXSTAR, 2 + Math.floor(wave / 4)); // ★★ al inicio, ★★★★★ desde la oleada 12
+const starMul = st => 1 + 0.2 * (st - 1);
+const starTxt = st => '★'.repeat(st) + '☆'.repeat(MAXSTAR - st);
+const STAR_INFO = {
+  pistol: ['', 'Pistola básica', 'Más daño y balas que atraviesan', 'Doble disparo', 'Tiros críticos ×3 con estela azul', 'PISTOLA DORADA: 3 balas doradas que lo atraviesan todo'],
+  uzi: ['', 'Metralleta básica', 'Más daño y dispara más rápido', 'Balas que atraviesan', 'Balas incendiarias que queman', 'PLASMA: doble ráfaga de plasma'],
+  shotgun: ['', 'Escopeta básica', '+2 perdigones', 'Perdigones que atraviesan', 'Retroceso brutal: avienta a los zombis', 'ALIENTO DE DRAGÓN: perdigones de fuego'],
+  flame: ['', 'Lanzallamas básico', 'Más alcance', 'Quema el doble', 'Llama azul: más daño y alcance', 'INFIERNO MORADO: llamarada enorme'],
+  katana: ['', 'Katana básica', 'Corte más ancho y largo', 'Lanza una onda de corte', 'Giro de 360° que corta a todos', 'TAJO CELESTIAL: 3 ondas doradas'],
+  build: ['', 'Bloques de madera', 'Bloques más resistentes', 'Bloques con púas que lastiman', 'Púas filosas y bloques más duros', 'BLOQUES DE ACERO: casi indestructibles'],
+  tnt: ['', 'Dinamita básica', 'Explosión más grande y fuerte', 'Racimo: 3 explosiones extra', 'Explosión enorme', 'MEGA DINAMITA: 6 explosiones en racimo'],
+  rail: ['', 'Rayo básico', 'Rayo más grueso', 'Recarga mucho más rápida', 'Doble rayo', 'TRIPLE RAYO: tres rayos morados'],
+};
 const isPlaceable = w => w && (w.id === 'build' || w.id === 'tnt');
 
 // ---------- Guardado ----------
@@ -542,29 +576,33 @@ const isHost = () => NET.role === 'host';
 let evQueue = [];
 
 // ---------- Efectos visuales/sonoros (el anfitrión los reenvía a los demás) ----------
-const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armored', 'bomber', 'healer'];
-const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11 };
+const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armored', 'bomber', 'healer', 'leaper', 'mother'];
+const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11, leaper: 10, mother: 18 };
 const BLOOD = { spitter: '#9acd32', boss: '#5a3a7a', thrower: '#5a2a4a' };
-const GIBS = { spitter: '#b4dc32', boss: '#9a6ad0', thrower: '#8a7a9a', armored: '#8a96a4', bomber: '#c8401a', healer: '#e8e0c8' };
+const GIBS = { spitter: '#b4dc32', boss: '#9a6ad0', thrower: '#8a7a9a', armored: '#8a96a4', bomber: '#c8401a', healer: '#e8e0c8', leaper: '#5aa0a0', mother: '#c07aa0' };
 const SPLAT = { spitter: 'rgba(120,160,20,.7)', boss: 'rgba(80,50,110,.8)', thrower: 'rgba(90,40,70,.75)' };
 const PCOLORS = ['#2f6fb3', '#c0392b', '#8e44ad', '#d68910'];
+// colores de las armas al máximo de estrellas
+const STAR_COL = { pistol: '#ffd84a', uzi: '#7af0ff', shotgun: '#ff7a2a', flame: '#c070ff', katana: '#ffe46a', rail: '#c890ff', build: '#c8d0dc', tnt: '#c070ff' };
+const STAR_RGB = { pistol: '255,215,80', uzi: '120,240,255', shotgun: '255,120,40', flame: '190,110,255', katana: '255,225,110', rail: '200,140,255', build: '200,210,220', tnt: '190,110,255' };
 const MUZZLE = ['255,225,140', '255,190,90', '255,170,80', '255,140,40', '230,240,255', '255,120,60', '140,220,255'];
 function addP(x, y, vx, vy, life, c, s) { particles.push({ x, y, vx, vy, life, max: life, c, s }); }
 const isMe = pid => pid === NET.myId;
 let lastFlameSnd = 0;
 const FX = {
-  shot(x, y, a, wi, pid) {
+  shot(x, y, a, wi, pid, st = 1) {
     const w = WEAPONS[wi];
+    if (st >= 5) for (let i = 0; i < 4; i++) addP(x, y - 14, Math.cos(a) * rand(80, 200) + rand(-50, 50), Math.sin(a) * rand(80, 200) + rand(-50, 50), 0.25, STAR_COL[w.id] || '#ffe46a', 3);
     if (w.id === 'flame') { const n = performance.now(); if (n - lastFlameSnd > 90) { lastFlameSnd = n; sfx.flame(); } }
     else {
       sfx[w.snd]();
       for (let i = 0; i < 3; i++) addP(x, y, Math.cos(a) * rand(60, 160) + rand(-40, 40), Math.sin(a) * rand(60, 160) + rand(-40, 40), 0.1, '#ffe38a', 3);
     }
     if (w.id === 'shotgun' && isMe(pid)) shake = Math.max(shake, 5);
-    flashes.push({ x: x + Math.cos(a) * 4, y, r: w.id === 'shotgun' ? 44 : w.id === 'flame' ? 55 : 30, t: 0.06, max: 0.06, c: MUZZLE[wi] });
+    flashes.push({ x: x + Math.cos(a) * 4, y, r: (w.id === 'shotgun' ? 44 : w.id === 'flame' ? 55 : 30) * (1 + 0.12 * (st - 1)), t: 0.06, max: 0.06, c: st >= 5 && STAR_RGB[w.id] || MUZZLE[wi] });
   },
-  slash(x, y, a, pid) { sfx.slash(); slashes.push({ x, y, a, t: 0.18 }); if (isMe(pid)) shake = Math.max(shake, 3); },
-  beam(x0, y0, x1, y1, pid) { sfx.rail(); beams.push({ x0, y0, x1, y1, t: 0.25 }); flashes.push({ x: x0, y: y0, r: 50, t: 0.1, max: 0.1, c: '140,220,255' }); if (isMe(pid)) shake = Math.max(shake, 6); },
+  slash(x, y, a, pid, st = 1) { sfx.slash(); slashes.push({ x, y, a, t: 0.18, st }); if (isMe(pid)) shake = Math.max(shake, 3 + st); },
+  beam(x0, y0, x1, y1, pid, st = 1) { sfx.rail(); beams.push({ x0, y0, x1, y1, t: 0.25, st }); flashes.push({ x: x0, y: y0, r: 50, t: 0.1, max: 0.1, c: '140,220,255' }); if (isMe(pid)) shake = Math.max(shake, 6); },
   hit(x, y, dx, dy, ti) {
     const c = BLOOD[TYPES[ti]] || '#6a1010';
     for (let i = 0; i < 4; i++) addP(x, y, dx * rand(40, 140) + rand(-60, 60), dy * rand(40, 140) + rand(-60, 60), 0.35, c, 3);
@@ -579,8 +617,9 @@ const FX = {
     if (t === 'spitter') sfx.splash();
   },
   spark(x, y) { for (let i = 0; i < 3; i++) addP(x, y, rand(-90, 90), rand(-90, 90), 0.2, '#d8c8a0', 2); },
-  boom(x, y) {
+  boom(x, y, lv = 1) {
     sfx.boom(); shake = Math.max(shake, 18); hitStop = Math.max(hitStop, 0.07);
+    if (lv >= 5) flashes.push({ x, y, r: 320, t: 0.45, max: 0.45, c: '200,110,255' });
     flashes.push({ x, y, r: 210, t: 0.3, max: 0.3, c: '255,160,60' });
     splat(x, y, 'rgba(20,16,12,.65)', 55, 70);
     for (let i = 0; i < 42; i++) {
@@ -605,6 +644,26 @@ const FX = {
   fireLand(x, y) { sfx.whoosh(); flashes.push({ x, y, r: 110, t: 0.35, max: 0.35, c: '255,140,40' }); for (let i = 0; i < 14; i++) addP(x, y, rand(-110, 110), rand(-110, 110), 0.4, i % 2 ? '#ffb030' : '#ff5a1a', 4); },
   roulette(x, y, wi, pid) { rolls.push({ x, y, wi, pid, t: 1.6, tick: 0 }); sfx.box(); },
   box(x, y) { toasts.push({ txt: '❓ ¡Apareció una caja misteriosa!', t: 3.5 }); tone(600, 1200, 0.2, 0.12, 'triangle'); flashes.push({ x, y, r: 120, t: 0.5, max: 0.5, c: '255,215,90' }); },
+  starUp(pid, wi, st, x, y) {
+    const w = WEAPONS[wi];
+    flashes.push({ x, y, r: 90 + st * 25, t: 0.4, max: 0.4, c: STAR_RGB[w.id] || '255,220,90' });
+    for (let i = 0; i < 10 + st * 5; i++) { const a = rand(0, 6.28), v = rand(60, 220); addP(x, y - 14, Math.cos(a) * v, Math.sin(a) * v, 0.7, i % 2 ? '#ffe46a' : STAR_COL[w.id] || '#fff', 4); }
+    if (isMe(pid)) { banner = w.ic + ' ' + w.name.toUpperCase() + ' ' + '★'.repeat(st) + '\n' + STAR_INFO[w.id][st]; bannerT = 2.6; bannerMax = 2.6; sfx.wave(); if (st >= 5) shake = Math.max(shake, 10); }
+  },
+  zap(pts) {
+    const P2 = [];
+    for (let i = 0; i + 3 < pts.length; i += 2) { // rayo quebrado entre cada salto
+      const [x0, y0, x1, y1] = [pts[i], pts[i + 1], pts[i + 2], pts[i + 3]];
+      for (let k = 0; k <= 5; k++) P2.push([x0 + (x1 - x0) * k / 5 + (k % 5 ? rand(-10, 10) : 0), y0 + (y1 - y0) * k / 5 + (k % 5 ? rand(-10, 10) : 0) - 14]);
+      flashes.push({ x: x1, y: y1, r: 50, t: 0.15, max: 0.15, c: '160,200,255' });
+    }
+    zaps.push({ p: P2, t: 0.22 }); tone(1600, 200, 0.12, 0.1, 'sawtooth');
+  },
+  mineBoom(x, y) {
+    noise(0.18, 500, 0.25); shake = Math.max(shake, 5);
+    flashes.push({ x, y, r: 110, t: 0.22, max: 0.22, c: '255,170,70' });
+    for (let i = 0; i < 16; i++) { const a = rand(0, 6.28), v = rand(60, 240); addP(x, y, Math.cos(a) * v, Math.sin(a) * v, rand(0.2, 0.5), ['#ffdf5a', '#ff8a2a', '#555'][i % 3], rand(3, 6)); }
+  },
   newEnemy(ti) { warn = { ti, t: 3.85 }; }, // aviso de nuevo zombi (aparece tras el letrero de oleada)
   hurt(pid, x, y) { splat(x, y, 'rgba(110,14,14,.5)', 6, 12); if (isMe(pid)) { shake = Math.max(shake, 7); sfx.hurt(); hurtFlash = 0.35; } },
   level(pid, x, y, lv) {
@@ -648,7 +707,11 @@ function placeTile(pl) {
   if (players.some(p => !p.dead && hits(p)) || enemies.some(hits) || boxes.some(b => hits({ x: b.x, y: b.y, r: 14 }))) return { idx, ok: false };
   return { idx, ok: true };
 }
-function setBlock(idx, kind) { grid[idx] = kind; blockHp.set(idx, { hp: kind === TNT ? 40 : 150, max: kind === TNT ? 40 : 150 }); }
+function setBlock(idx, kind, lv = 1) {
+  grid[idx] = kind;
+  const hp = kind === TNT ? 40 : 150 * (1 + 0.6 * (lv - 1)) * (lv >= 5 ? 1.5 : 1);
+  blockHp.set(idx, { hp, max: hp, lv });
+}
 function damageBlock(idx, d, owner) {
   const b = blockHp.get(idx);
   if (!b) return;
@@ -663,7 +726,7 @@ function triggerTNT(idx, owner, delay) {
   tntQ.push({ idx, owner, t: delay === undefined ? 0.05 : delay });
 }
 let wave = 0, waveTotal = 1, toSpawn = 0, spawnTimer = 0, waveDelay = 0, score = 0, combo = 1, comboTimer = 0, kills = 0, shake = 0, flowTimer = 0;
-let zones = [];
+let zones = [], mines = [], minis = [], zaps = [], rainT = 0;
 let flashes = [], hitStop = 0, heals = [], waveHits = 0, noHitWaves = 0, dashes = 0, perfects = 0, grabs = 0, dashHint = 0;
 let waveTimer = 0, waveTimeMax = 1, waveCleared = true, turrets = [], missions = [], missionCoins = 0, missionT = 0, streakTxt = '', streakT = 0, earlyClears = 0, boxesOpened = 0, goldKills = 0, maxCombo = 0;
 let banner = '', bannerT = 0, bannerMax = 1, warn = null, bossCount = 0, bossKills = 0, runTime = 0, nextId = 1, hurtFlash = 0, cardsOpen = false;
@@ -672,11 +735,11 @@ function makePlayer(id, name, meta, ci) {
   const pl = { id, name: String(name || 'Jugador').slice(0, 12), ci, meta, x: WW / 2 + rand(-40, 40), y: WH / 2 + rand(-15, 15), r: 11,
     hp: max, max, ang: 0, speed: 160, inv: 1.5, cd: 0, w: 0, walk: 0, acid: 0, shield: 0, choosing: false,
     ammo: WEAPONS.map(w => w.ammo === Infinity ? Infinity : 0), unlocked: WEAPONS.map((w, i) => i === 0),
-    stars: WEAPONS.map(() => 0), fury: 0, killsBy: {},
+    stars: WEAPONS.map(w => w.id === 'pistol' || w.id === 'build' ? 1 : 0), fury: 0, killsBy: {}, pas: {}, sa: 0,
     level: 1, xp: 0, buffs: [], pendingCards: 0, dead: false, kills: 0, killStreak: 0, input: { mx: 0, my: 0, a: 0, sh: false } };
   { const b = WI('build'); pl.unlocked[b] = true; pl.ammo[b] = 8; } // empiezas con algunos bloques para tu fortaleza
   // quien entra a media partida en línea no llega con las manos vacías
-  if (players.length && wave >= 3) { const u = WI('uzi'); pl.unlocked[u] = true; pl.ammo[u] = giveOf(pl, u); }
+  if (players.length && wave >= 3) { const u = WI('uzi'); pl.unlocked[u] = true; pl.stars[u] = 1; pl.ammo[u] = giveOf(pl, u); }
   collideWalls(pl, true);
   return pl;
 }
@@ -684,7 +747,7 @@ function resetWorld() {
   paintFloor();
   enemies = []; bullets = []; fireballs = []; puddles = []; particles = []; pickups = []; beams = []; floats = []; toasts = [];
   boxes = []; rolls = []; grants = []; slashes = []; fires = []; tntQ = []; mod = ''; modLast = ''; clearBlocks();
-  zones = []; heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
+  zones = []; mines = []; minis = []; zaps = []; rainT = 0; heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
   waveTimer = 0; waveTimeMax = 1; waveCleared = true; turrets = []; missions = []; missionCoins = 0; missionT = 0; streakTxt = ''; streakT = 0; earlyClears = 0; boxesOpened = 0; goldKills = 0; maxCombo = 0;
   wave = 0; waveTotal = 1; toSpawn = 0; spawnTimer = 0; waveDelay = 1.5; score = 0; combo = 1; comboTimer = 0; kills = 0; shake = 0; flowTimer = 0;
   banner = ''; bannerT = 0; warn = null; flashes = []; hitStop = 0; bossCount = 0; bossKills = 0; runTime = 0; nextId = 1; hurtFlash = 0; cardsOpen = false; evQueue = [];
@@ -736,7 +799,10 @@ const MODS = {
   apagon: ['APAGÓN', 'Se fue la luz: no te alejes de tu linterna', '#8ab4ff'],
   oro: ['FIEBRE DE ORO', 'Zombis dorados y puntos dobles', '#ffe46a'],
   enjambre: ['ENJAMBRE', 'Muchísimos zombis… pero más débiles', '#b9e34a'],
+  lluvia: ['LLUVIA ÁCIDA', 'Cae ácido del cielo: mira las marcas verdes', '#9be05a'],
+  sangre: ['LUNA ROJA', 'Todos los zombis salen mutados', '#ff5a4a'],
 };
+const MOD_WAVE = { lluvia: 11, sangre: 13 };
 function startWave() {
   wave++;
   const n = players.length, mul = 1 + 0.5 * (n - 1);
@@ -749,8 +815,8 @@ function startWave() {
     }
   }
   mod = '';
-  if (wave >= 3 && wave % 5 !== 0 && Math.random() < 0.45) {
-    const opts = Object.keys(MODS).filter(k => k !== modLast);
+  if (wave >= 3 && wave % 5 !== 0 && Math.random() < (wave >= 11 ? 0.6 : 0.45)) {
+    const opts = Object.keys(MODS).filter(k => k !== modLast && wave >= (MOD_WAVE[k] || 0));
     mod = opts[(Math.random() * opts.length) | 0];
   }
   const newMut = MUTS.find(m => m && MUT_WAVE[m] === wave);
@@ -765,8 +831,9 @@ function startWave() {
     toSpawn = leftover + Math.round(Math.min(6 + wave, 30) * mul);
     msg += '\n☠ JEFE: ' + spawnBoss() + ' ☠';
   } else if (wave % 5 === 0) {
-    msg += '\n★ MINI-JEFE: BRUTO DORADO ★';
+    msg += wave >= 15 ? '\n★ MINI-JEFES: 2 BRUTOS + SALTADOR DORADOS ★' : '\n★ MINI-JEFE: BRUTO DORADO ★';
     spawnEnemy('brute', true, 4, 22);
+    if (wave >= 15) { spawnEnemy('brute', true, 4, 22); spawnEnemy('leaper', true, 3, 14); }
   } else if (newMut) msg += '\n🧬 ' + MUT_INFO[newMut][0] + '\n' + MUT_INFO[newMut][1];
   else if (mod) msg += '\n' + MODS[mod][0] + ' · ' + MODS[mod][1];
   waveTotal = toSpawn + enemies.length;
@@ -774,7 +841,7 @@ function startWave() {
   waveTimeMax = waveTimer = (wave % 10 === 0 ? 75 : 28 + Math.min(wave, 20) * 1.6) + (enemies.length ? 6 : 0); waveCleared = false;
   fx('banner', msg, msg.includes('\n') ? 3 : 2.2, 'wave');
   if (wave >= 2 && boxes.length < 2) spawnBox();
-  const FIRST = { 2: 'spitter', 3: 'runner', 4: 'thrower', 5: 'brute', 6: 'healer', 7: 'armored', 8: 'bomber', 10: 'boss' };
+  const FIRST = { 2: 'spitter', 3: 'runner', 4: 'thrower', 5: 'brute', 6: 'healer', 7: 'armored', 8: 'bomber', 10: 'boss', 11: 'leaper', 13: 'mother' };
   if (FIRST[wave]) fx('newEnemy', TYPES.indexOf(FIRST[wave]));
 }
 function bossRing(e, off) {
@@ -794,19 +861,20 @@ function bossSummon(e, n) {
   fx('sfx', 'wave');
 }
 // Mutaciones: cada pocas oleadas aparece una nueva y cada vez más zombis la traen
-const MUTS = ['', 'veloz', 'toxico', 'explosivo', 'regenera'];
-const MUT_WAVE = { veloz: 6, toxico: 9, explosivo: 12, regenera: 14 };
+const MUTS = ['', 'veloz', 'toxico', 'explosivo', 'regenera', 'gigante'];
+const MUT_WAVE = { veloz: 6, toxico: 9, explosivo: 12, regenera: 14, gigante: 16 };
 const MUT_INFO = {
   veloz: ['⚡ MUTANTES VELOCES', 'aura amarilla: corren mucho más'],
   toxico: ['☣️ MUTANTES TÓXICOS', 'aura verde: al morir dejan ácido que te alenta'],
   explosivo: ['💥 MUTANTES EXPLOSIVOS', 'aura roja: revientan al morir, ¡mátalos de lejos!'],
   regenera: ['♻️ MUTANTES REGENERADORES', 'aura rosa: se curan solos, el fuego lo impide'],
+  gigante: ['🦍 MUTANTES GIGANTES', 'aura naranja: enormes, aguantan mucho y pegan más'],
 };
-const MUT_COL = { veloz: '255,220,60', toxico: '140,240,60', explosivo: '255,70,40', regenera: '255,110,220' };
+const MUT_COL = { veloz: '255,220,60', toxico: '140,240,60', explosivo: '255,70,40', regenera: '255,110,220', gigante: '255,150,40' };
 function rollMutation(type) {
   if (type === 'boss' || type === 'bomber' || wave < 6) return '';
-  const av = MUTS.filter(m => m && wave >= MUT_WAVE[m]);
-  if (!av.length || Math.random() > Math.min(0.5, (wave - 5) * 0.04)) return '';
+  const av = MUTS.filter(m => m && wave >= MUT_WAVE[m] && !(m === 'gigante' && type === 'mother'));
+  if (!av.length || Math.random() > (mod === 'sangre' ? 1 : Math.min(0.5, (wave - 5) * 0.04))) return '';
   return av[(Math.random() * av.length) | 0];
 }
 const BOSS_NAMES = ['El Carnicero', 'La Bestia Gris', 'Rey Podrido', 'El Coloso', 'Señor del Abismo'];
@@ -837,6 +905,8 @@ function pickType() {
   if (wave >= 6) opts.push(['healer', 0.08]);
   if (wave >= 7) opts.push(['armored', 0.16]);
   if (wave >= 8) opts.push(['bomber', 0.13]);
+  if (wave >= 11) opts.push(['leaper', 0.15]);
+  if (wave >= 13) opts.push(['mother', 0.05]);
   let tot = 0; for (const o of opts) tot += o[1];
   let r = Math.random() * tot;
   for (const o of opts) { r -= o[1]; if (r <= 0) return o[0]; }
@@ -859,6 +929,8 @@ function spawnEnemy(force, gold, extra = 1, radius) {
       armored: { hp: 150, speed: 47, dmg: 20, pts: 45, xp: 10 },
       bomber: { hp: 40, speed: rand(92, 108), dmg: 0, pts: 25, xp: 6 },
       healer: { hp: 75, speed: 52, dmg: 8, pts: 50, xp: 9 },
+      leaper: { hp: 70, speed: rand(70, 82), dmg: 16, pts: 35, xp: 8 },
+      mother: { hp: 420, speed: 34, dmg: 22, pts: 80, xp: 18 },
     }[type];
     enemies.push({ id: nextId++, type, gold: isGold, xp: base.xp * (isGold ? 3 : 1), x, y, r: radius || RADIUS[type], hp: base.hp * hpMul, max: base.hp * hpMul,
       speed: base.speed * (1 + Math.min(wave, 25) * 0.022) * (mod === 'enjambre' ? 1.15 : 1), dmg: base.dmg * edm(), pts: base.pts * (isGold ? 4 : 1),
@@ -868,6 +940,7 @@ function spawnEnemy(force, gold, extra = 1, radius) {
       z.mu = mu;
       if (mu === 'veloz') z.speed *= 1.45;
       if (mu === 'explosivo' || mu === 'regenera') { z.hp *= 1.2; z.max *= 1.2; }
+      if (mu === 'gigante') { z.r *= 1.35; z.hp *= 2.5; z.max *= 2.5; z.dmg *= 1.5; z.speed *= 0.85; z.pts *= 1.5; }
       z.pts *= 2; z.xp *= 1.5;
     }
     return true;
@@ -898,12 +971,10 @@ const BOX_ITEMS = () => WEAPONS.slice(1).map((w, k) => ({ ic: w.ic, name: w.name
 function openBox(bx, pl) {
   bx.open = 2.2; bx.prog = 1; boxesOpened++;
   const items = BOX_ITEMS();
-  const missing = items.filter(it => it.wi && !pl.unlocked[it.wi] && weaponReady(it.wi));
-  const upgradable = items.filter(it => it.wi && pl.unlocked[it.wi] && pl.stars[it.wi] < maxStars());
-  const r = Math.random();
+  // las armas y sus estrellas salen al subir de nivel; la caja da munición o un poder
+  const owned = items.filter(it => it.wi && pl.unlocked[it.wi] && WEAPONS[it.wi].give);
   let pick;
-  if (missing.length && r < 0.45) pick = missing[(Math.random() * missing.length) | 0];
-  else if (upgradable.length && r < 0.7) pick = upgradable[(Math.random() * upgradable.length) | 0];
+  if (owned.length && Math.random() < 0.35) pick = owned[(Math.random() * owned.length) | 0];
   else pick = items.filter(it => it.sp !== undefined)[(Math.random() * SPECIALS.length) | 0];
   const idx = items.indexOf(pick);
   fx('roulette', r0(bx.x), r0(bx.y), idx, pl.id);
@@ -912,14 +983,7 @@ function openBox(bx, pl) {
 function giveItem(pl, idx) {
   const it = BOX_ITEMS()[idx];
   if (!it) return;
-  if (it.wi) {
-    if (pl.unlocked[it.wi] && pl.stars[it.wi] < 3) { // ya la tienes: sube de estrella
-      pl.stars[it.wi]++; if (WEAPONS[it.wi].give) pl.ammo[it.wi] += giveOf(pl, it.wi);
-      fx('power', pl.id, it.ic + ' ' + it.name.toUpperCase() + ' ' + '★'.repeat(pl.stars[it.wi]) + '\n+30% daño y más rápida');
-      if (!isMe(pl.id)) fx('toast', pl.name + ' mejoró ' + it.name + ' ' + '★'.repeat(pl.stars[it.wi]));
-    } else giveWeapon(pl, it.wi);
-    return;
-  }
+  if (it.wi) { giveWeapon(pl, it.wi); return; }
   const sp = SPECIALS[it.sp].id;
   if (sp === 'furia') { pl.fury = 12; fx('power', pl.id, '😡 ¡FURIA!\ndoble daño por 12 segundos'); }
   else if (sp === 'escudo') { pl.shield = Math.max(pl.shield || 0, 8); fx('power', pl.id, '🛡️ ¡ESCUDO!\ninmortal por 8 segundos'); }
@@ -932,7 +996,7 @@ function giveItem(pl, idx) {
 }
 function giveWeapon(pl, wi) {
   const isNew = !pl.unlocked[wi];
-  pl.unlocked[wi] = true;
+  pl.unlocked[wi] = true; if (isNew) pl.stars[wi] = Math.max(1, pl.stars[wi] || 0);
   if (WEAPONS[wi].give) pl.ammo[wi] += Math.round(giveOf(pl, wi) * (isNew ? 1 : 1.5));
   if (isNew && WEAPONS[wi].id !== 'tnt' && WEAPONS[wi].id !== 'build') pl.w = wi;
   fx('weapon', pl.id, wi, pl.name, isNew ? 1 : 0);
@@ -1103,9 +1167,94 @@ function updateCam(dt) {
   cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
 }
 
+// ---------- Pasivas de daño (salen en las tarjetas desde la oleada 11) ----------
+const PAS_WAVE = 11;
+const zapCd = lv => 2.4 - 0.3 * lv, mineCd = lv => 3.4 - 0.35 * lv, auraR = lv => 46 + 10 * lv;
+const PASSIVES = [
+  { id: 'saw', ic: '🪚', nm: 'Sierras', ds: lv => (lv > 1 ? lv + ' sierras giran' : 'Una sierra gira') + ' a tu alrededor y cortan zombis' + (lv >= 4 ? ' (más grandes y rápidas)' : '') },
+  { id: 'zap', ic: '⚡', nm: 'Tormenta', ds: lv => 'Cada ' + zapCd(lv).toFixed(1) + ' s cae un rayo que salta entre ' + (lv + 1) + ' zombis' },
+  { id: 'aura', ic: '🔥', nm: 'Aura Ardiente', ds: lv => 'Un anillo de fuego quema a los zombis que se te acercan' + (lv > 1 ? ' (más grande y fuerte)' : '') },
+  { id: 'mine', ic: '💣', nm: 'Minas', ds: lv => 'Sueltas una mina cada ' + mineCd(lv).toFixed(1) + ' s que explota al pisarla (máx ' + (2 + lv) + ')' },
+  { id: 'drone', ic: '🛸', nm: 'Drones', ds: lv => (lv > 1 ? Math.min(lv, 3) + ' drones disparan' : 'Un dron dispara') + ' solo' + (lv > 1 ? 's' : '') + ' al zombi más cercano' + (lv >= 4 ? ' (más rápido)' : '') },
+];
+const pasMul = () => 1 + Math.max(0, wave - 10) * 0.08; // crecen con la oleada para seguirle el paso a los zombis
+const dronePos = (pl, k, n) => { const a = -(pl.sa || 0) * 0.55 + k / n * 6.2832; return [pl.x + Math.cos(a) * 30, pl.y + Math.sin(a) * 22]; };
+const sawGeo = lv => ({ R: lv >= 4 ? 64 : 54, sr: lv >= 4 ? 14 : 11 });
+function updatePassives(pl, dt) {
+  const ps = pl.pas || {}, pm = pasMul();
+  pl.sa = ((pl.sa || 0) + dt * (2.6 + 0.3 * (ps.saw || 0))) % 6.2832;
+  if (ps.saw) {
+    const n = ps.saw, { R, sr } = sawGeo(n);
+    for (let k = 0; k < n; k++) {
+      const a = pl.sa + k / n * 6.2832, sx = pl.x + Math.cos(a) * R, sy = pl.y + Math.sin(a) * R * 0.75;
+      for (const e of enemies) if (e.hp > 0 && !(e.sawCd > 0) && dist2(sx, sy, e.x, e.y) < (e.r + sr) ** 2) {
+        e.sawCd = 0.3; damageEnemy(e, (14 + 7 * n) * pm, Math.cos(a) * 2, Math.sin(a) * 2, pl, true, 'pas');
+        if (Math.random() < 0.4) fx('spark', r0(e.x), r0(e.y));
+      }
+    }
+  }
+  if (ps.zap) {
+    pl.zt = (pl.zt === undefined ? 1 : pl.zt) - dt;
+    if (pl.zt <= 0) {
+      let cur = null, bd = 340 * 340;
+      for (const e of enemies) { const d = dist2(e.x, e.y, pl.x, pl.y); if (e.hp > 0 && d < bd) { bd = d; cur = e; } }
+      if (cur) {
+        pl.zt = zapCd(ps.zap); const pts = [r0(pl.x), r0(pl.y)], hit = [];
+        for (let k = 0; k <= ps.zap && cur; k++) {
+          hit.push(cur); pts.push(r0(cur.x), r0(cur.y));
+          const nxt = cur; damageEnemy(nxt, (30 + 14 * ps.zap) * pm, 0, 0, pl, true, 'pas');
+          let nx = null, nd = 170 * 170;
+          for (const e of enemies) { if (e.hp <= 0 || hit.includes(e)) continue; const d = dist2(e.x, e.y, nxt.x, nxt.y); if (d < nd) { nd = d; nx = e; } }
+          cur = nx;
+        }
+        fx('zap', pts);
+      } else pl.zt = 0.3;
+    }
+  }
+  if (ps.aura) {
+    const R = auraR(ps.aura);
+    for (const e of enemies) if (e.hp > 0 && dist2(e.x, e.y, pl.x, pl.y) < (R + e.r) ** 2) {
+      damageEnemy(e, (8 + 7 * ps.aura) * pm * dt, 0, 0, pl, true, 'dot');
+      if (e.hp > 0) { e.burn = Math.max(e.burn || 0, 0.3); e.burnBy = pl; }
+    }
+  }
+  if (ps.mine) {
+    pl.mt = (pl.mt === undefined ? 1 : pl.mt) - dt;
+    if (pl.mt <= 0 && mines.filter(m => m.owner === pl).length < 2 + ps.mine) { pl.mt = mineCd(ps.mine); mines.push({ x: pl.x, y: pl.y + 4, arm: 0.7, owner: pl, lv: ps.mine }); }
+  }
+  if (ps.drone) {
+    const n = Math.min(3, ps.drone); pl.dt2 = (pl.dt2 || 0) - dt;
+    if (pl.dt2 <= 0) {
+      pl.dt2 = (ps.drone >= 5 ? 0.24 : ps.drone >= 4 ? 0.3 : 0.42) * 3 / n;
+      const k = (pl.dk = ((pl.dk || 0) + 1) % n), [x, y] = dronePos(pl, k, n);
+      let t = null, bd = 320 * 320;
+      for (const e of enemies) { const d = dist2(e.x, e.y, x, y); if (e.hp > 0 && d < bd && lineOfSight(x, y, e.x, e.y)) { bd = d; t = e; } }
+      if (t) {
+        const a = Math.atan2(t.y - y, t.x - x);
+        bullets.push({ x, y, px: x, py: y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, life: 0.45, max: 0.45, dmg: (10 + 4 * ps.drone) * pm, ci: WI('uzi'), st: 3, pierce: 0, hit: [], owner: pl });
+        if (Math.random() < 0.5) fx('sfx', 'uzi');
+      }
+    }
+  }
+}
+// explosión pequeña (minas, racimo de dinamita): solo lastima zombis
+function miniBoom(x, y, dmg, R, owner) {
+  fx('mineBoom', r0(x), r0(y));
+  for (const e of enemies) { const d = Math.hypot(e.x - x, e.y - y); if (e.hp > 0 && d < R + e.r) damageEnemy(e, dmg, (e.x - x) / (d || 1) * 3, (e.y - y) / (d || 1) * 3, owner, true, 'pas'); }
+}
+// la Madre suelta corredores alrededor
+function brood(e, n) {
+  for (let k = 0; k < n && enemies.length < 140; k++) {
+    if (!spawnEnemy('runner')) continue;
+    const z = enemies[enemies.length - 1], a = rand(0, 6.28), r = rand(20, 40);
+    z.x = e.x + Math.cos(a) * r; z.y = e.y + Math.sin(a) * r; collideWalls(z, false);
+  }
+  fx('splash', r0(e.x), r0(e.y));
+}
+
 // ---------- Experiencia y tarjetas ----------
 const bonus = (pl, stat) => { let v = metaOf(pl, stat); for (const b of pl.buffs) if (b.stat === stat) v += b.val; return v; };
-const xpNeed = pl => 10 + pl.level * 8;
+const xpNeed = pl => 14 + pl.level * 11; // ahora hay tarjeta en cada nivel
 const hasAmmoWeapons = pl => pl.unlocked.some((u, i) => u && WEAPONS[i].give);
 const CARDS = [
   { stat: 'speed', val: 0.25, waves: 5, ic: '👟', nm: 'Pies Ligeros', ds: '+25% velocidad de movimiento' },
@@ -1127,7 +1276,7 @@ function gainXp(pl, v) {
     pl.xp -= xpNeed(pl); pl.level++;
     pl.hp = pl.level % 5 === 0 ? pl.max : Math.min(pl.max, pl.hp + pl.max * 0.25); // cura 25% (todo en los niveles de tarjeta)
     fx('level', pl.id, r0(pl.x), r0(pl.y), pl.level);
-    if (pl.level % 5 === 0) pl.pendingCards++;
+    pl.pendingCards++;
   }
 }
 const myPendingCards = () => P ? (isClient() ? P.pendingCards - Math.max(0, NET.sentCards - (NET.cardsAck || 0)) : P.pendingCards) : 0;
@@ -1139,38 +1288,78 @@ function openCards() {
   else if (isClient()) netSend({ t: 'choose' });
   else startChoosing(P);
   sticks.move = sticks.aim = null; mouse.down = false;
-  const lvl = P.level - (P.level % 5) - (myPendingCards() - 1) * 5;
+  const lvl = P.level - (myPendingCards() - 1);
   $('cardtitle').textContent = '¡NIVEL ' + lvl + '!';
   $('cardsub').textContent = isMP() ? '🛡️ Eres inmortal mientras eliges' : 'Elige una mejora';
-  const pool = CARDS.filter(c => !c.need || c.need(P));
-  const pick = [];
-  while (pick.length < 3 && pool.length) pick.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
   const row = $('cardrow'); row.innerHTML = '';
-  for (const c of pick) {
+  for (const c of rollCards(P)) {
     const b = document.createElement('button');
-    b.className = 'card' + (c.perm ? ' perm' : '');
+    b.className = 'card ' + c.cls;
     b.innerHTML = `<span class="ic">${c.ic}</span><span class="txt"><span class="nm">${c.nm}</span><span class="ds">${c.ds}</span>` +
-      `<span class="du">${c.perm ? 'Permanente' : 'Dura ' + c.waves + ' oleadas'}</span></span>`;
+      `<span class="du">${c.du}</span></span>`;
     b.disabled = true; setTimeout(() => b.disabled = false, 600); // evita toques accidentales
-    b.onclick = () => chooseCard(c);
+    b.onclick = () => chooseCard(c.key);
     row.appendChild(b);
   }
   sfx.wave(); show('cards');
 }
-function chooseCard(c) {
+// Todas las tarjetas posibles para este jugador: armas nuevas, estrellas, pasivas de daño (oleada 11+) y mejoras
+function cardOptions(pl) {
+  const weap = [], pas = [], stat = [];
+  WEAPONS.forEach((w, wi) => {
+    if (wi === 0 && !pl.unlocked[wi]) return;
+    if (!pl.unlocked[wi]) { if (weaponReady(wi)) weap.push({ key: 'w:' + wi, ic: w.ic, nm: w.name, ds: '¡Nueva arma! ' + STAR_INFO[w.id][1], du: '🆕 ' + starTxt(1), cls: 'wpn new' }); return; }
+    const st = starOf(pl, wi);
+    if (st < Math.min(MAXSTAR, starCap())) weap.push({ key: 'w:' + wi, ic: w.ic, nm: w.name + ' ' + '★'.repeat(st + 1), ds: STAR_INFO[w.id][st + 1], du: starTxt(st + 1), cls: 'wpn' + (st + 1 === MAXSTAR ? ' gold' : '') });
+  });
+  if (wave >= PAS_WAVE) PASSIVES.forEach(ps => {
+    const lv = (pl.pas && pl.pas[ps.id]) || 0;
+    if (lv < 5) pas.push({ key: 'p:' + ps.id, ic: ps.ic, nm: ps.nm + ' Nv ' + (lv + 1), ds: ps.ds(lv + 1), du: lv ? 'Pasiva · sube de nivel' : '🆕 Pasiva de daño', cls: 'pas' });
+  });
+  CARDS.forEach((c, i) => { if (!c.need || c.need(pl)) stat.push({ key: 'c:' + i, ic: c.ic, nm: c.nm, ds: c.ds, du: c.perm ? 'Permanente' : 'Dura ' + c.waves + ' oleadas', cls: c.perm ? 'perm' : '' }); });
+  return { weap, pas, stat };
+}
+function rollCards(pl) {
+  const o = cardOptions(pl), take = a => a.length ? a.splice((Math.random() * a.length) | 0, 1)[0] : null, out = [];
+  const w = take(o.weap); if (w) out.push(w); // siempre sale al menos un arma si se puede
+  if (o.pas.length) out.push(take(o.pas)); // y desde la oleada 11 al menos una pasiva de daño
+  const rest = o.weap.concat(o.pas, o.stat, o.stat); // las mejoras normales salen más seguido
+  while (out.length < 3 && rest.length) { const c = take(rest); if (!out.some(x => x.key === c.key)) out.push(c); }
+  return out.sort(() => Math.random() - 0.5);
+}
+function chooseCard(key) {
   if (!cardsOpen) return;
   sfx.pick(); cardsOpen = false;
-  const i = CARDS.indexOf(c);
-  if (isClient()) { NET.sentCards++; netSend({ t: 'card', i }); }
-  else applyCard(P, i);
+  if (isClient()) { NET.sentCards++; netSend({ t: 'card', k: key }); }
+  else applyCard(P, key);
   show(null);
   if (!isMP()) { state = 'play'; last = performance.now(); }
 }
-function applyCard(pl, i) {
-  const c = CARDS[i];
-  if (!c || !pl || pl.pendingCards <= 0) return;
+function applyCard(pl, key) {
+  if (!pl || pl.pendingCards <= 0) return;
+  if (typeof key === 'number') key = 'c:' + key; // versión anterior
+  else if (key && typeof key === 'object') key = 'c:' + CARDS.indexOf(key);
+  const [kind, val] = String(key).split(':');
+  const c = kind === 'c' ? CARDS[val | 0] : null;
+  if (!['c', 'w', 'p'].includes(kind) || (kind === 'c' && !c)) return;
   pl.pendingCards--; pl.cardsApplied = (pl.cardsApplied || 0) + 1;
   pl.choosing = false; pl.shield = 3; // 3 s de escape: inmortal y atraviesas zombis
+  if (kind === 'w') { // arma nueva o una estrella más
+    const wi = val | 0, w = WEAPONS[wi];
+    if (!w) return;
+    if (!pl.unlocked[wi]) { giveWeapon(pl, wi); pl.stars[wi] = 1; return; }
+    const st = pl.stars[wi] = Math.min(MAXSTAR, starOf(pl, wi) + 1);
+    if (w.give) pl.ammo[wi] += giveOf(pl, wi);
+    fx('starUp', pl.id, wi, st, r0(pl.x), r0(pl.y));
+    if (!isMe(pl.id)) fx('toast', pl.name + ' subió ' + w.ic + ' ' + w.name + ' a ' + '★'.repeat(st));
+    return;
+  }
+  if (kind === 'p') { // pasiva de daño
+    const ps = PASSIVES.find(q => q.id === val); if (!ps) return;
+    pl.pas[val] = Math.min(5, (pl.pas[val] || 0) + 1);
+    fx('power', pl.id, ps.ic + ' ' + ps.nm.toUpperCase() + ' NV ' + pl.pas[val] + '\n' + ps.ds(pl.pas[val]));
+    return;
+  }
   if (c.perm === 'maxhp') { pl.max += 25; pl.hp = pl.max; }
   else if (c.perm === 'ammo') WEAPONS.forEach((w, k) => { if (w.give && pl.unlocked[k]) pl.ammo[k] += giveOf(pl, k); });
   else pl.buffs.push({ stat: c.stat, val: c.val, waves: c.waves + (toSpawn > 0 || enemies.length ? 1 : 0), ic: c.ic });
@@ -1191,52 +1380,82 @@ function bossDefeated(e) {
 function fire(pl) {
   const w = WEAPONS[pl.w];
   if (pl.cd > 0 || !(pl.ammo[pl.w] > 0)) return;
-  pl.cd = w.rate / (1 + bonus(pl, 'rate')) / (1 + 0.15 * ((pl.stars && pl.stars[pl.w]) || 0));
+  const st = starOf(pl, pl.w), sm = starMul(st);
+  pl.cd = w.rate / (1 + bonus(pl, 'rate')) / (1 + 0.08 * (st - 1)) / (w.id === 'uzi' && st >= 2 ? 1.15 : 1) / (w.id === 'rail' && st >= 3 ? 1.45 : 1);
   if (pl.ammo[pl.w] !== Infinity) pl.ammo[pl.w]--;
   const a = pl.ang, dx = Math.cos(a), dy = Math.sin(a), mx = pl.x + dx * 16, my = pl.y + dy * 16;
   if (isPlaceable(w)) {
     const t = placeTile(pl);
     if (!t.ok) { pl.ammo[pl.w]++; pl.cd = 0.12; if (!(pl.failT > 0)) { pl.failT = 0.9; fx('float', r0(pl.x), r0(pl.y) - 30, 'No cabe ahí', '#ff8a6a', pl.id); } return; }
-    setBlock(t.idx, w.id === 'tnt' ? TNT : BLOCK);
+    setBlock(t.idx, w.id === 'tnt' ? TNT : BLOCK, st);
     const [bx, by] = tileCenter(t.idx);
     fx('build', r0(bx), r0(by), w.id === 'tnt' ? 1 : 0);
   } else if (w.id === 'katana') {
-    // tajo en abanico frente a ti: mucho daño, empuja y corta los huesos que te lanzan
-    const R = 66;
+    // tajo frente a ti: mucho daño, empuja y corta las botellas que te lanzan. Con ★★★★ gira 360°
+    const R = 66 + (st >= 2 ? 14 : 0) + (st >= 5 ? 10 : 0), arc = st >= 4 ? 9 : st >= 2 ? 1.35 : 1.15;
+    const inArc = (ex, ey) => Math.abs(((Math.atan2(ey, ex) - a) % 6.283 + 9.425) % 6.283 - 3.1416) < arc;
     for (const e of enemies) {
       if (e.hp <= 0) continue;
       const ex = e.x - pl.x, ey = e.y - pl.y, d = Math.hypot(ex, ey);
       if (d > R + e.r) continue;
-      const da = Math.abs(((Math.atan2(ey, ex) - a) % 6.283 + 9.425) % 6.283 - 3.1416);
-      if (da < 1.15 || d < e.r + pl.r + 6) damageEnemy(e, w.dmg, ex / (d || 1) * 3, ey / (d || 1) * 3, pl);
+      if (inArc(ex, ey) || d < e.r + pl.r + 6) damageEnemy(e, w.dmg * sm, ex / (d || 1) * 3, ey / (d || 1) * 3, pl);
     }
     for (const f of fireballs) if (f.kind === 'molotov' && dist2(f.x, f.y, pl.x, pl.y) < R * R) f.life = -9; // cortas la botella en el aire
-    // la katana también hace estallar la dinamita que tengas enfrente
     const gx = Math.floor(pl.x / T), gy = Math.floor(pl.y / T);
     for (let yy = gy - 2; yy <= gy + 2; yy++) for (let xx = gx - 2; xx <= gx + 2; xx++) {
       const i = yy * GW + xx; if (xx < 0 || yy < 0 || xx >= GW || yy >= GH || grid[i] !== TNT) continue;
       const [cx, cy] = tileCenter(i), ex = cx - pl.x, ey = cy - pl.y;
-      if (Math.hypot(ex, ey) < R + 14 && Math.abs(((Math.atan2(ey, ex) - a) % 6.283 + 9.425) % 6.283 - 3.1416) < 1.15) triggerTNT(i, pl);
+      if (Math.hypot(ex, ey) < R + 14 && inArc(ex, ey)) triggerTNT(i, pl);
     }
-    fx('slash', r0(pl.x), r0(pl.y), r2(a), pl.id);
+    if (st >= 3) { // ondas de corte que vuelan
+      const n = st >= 5 ? 3 : 1;
+      for (let k = 0; k < n; k++) {
+        const aa = a + (k - (n - 1) / 2) * 0.32;
+        bullets.push({ x: mx, y: my, px: pl.x, py: pl.y, vx: Math.cos(aa) * 620, vy: Math.sin(aa) * 620, life: 0.42, max: 0.42, dmg: w.dmg * sm * 0.6, ci: pl.w, st, pierce: 99, hit: [], owner: pl, blade: true });
+      }
+    }
+    fx('slash', r0(pl.x), r0(pl.y), r2(a), pl.id, st);
   } else if (w.id === 'rail') {
-    let ex = mx, ey = my;
-    for (let s = 0; s < 900; s += 6) { ex = mx + dx * s; ey = my + dy * s; const tv = tileAt(ex, ey); if (tv === WALL) break; if (tv === TNT) triggerTNT(tileIdx(ex, ey), pl); }
-    const len = Math.hypot(ex - mx, ey - my);
-    for (const e of enemies) {
-      const t = clamp((e.x - mx) * dx + (e.y - my) * dy, 0, len);
-      if (dist2(mx + dx * t, my + dy * t, e.x, e.y) < (e.r + 6) ** 2) damageEnemy(e, w.dmg, dx, dy, pl);
+    const n = st >= 5 ? 3 : st >= 4 ? 2 : 1, wid = st >= 2 ? 12 : 6;
+    for (let k = 0; k < n; k++) {
+      const aa = a + (k - (n - 1) / 2) * 0.12, ddx = Math.cos(aa), ddy = Math.sin(aa);
+      let ex = mx, ey = my;
+      for (let q = 0; q < 900; q += 6) { ex = mx + ddx * q; ey = my + ddy * q; const tv = tileAt(ex, ey); if (tv === WALL) break; if (tv === TNT) triggerTNT(tileIdx(ex, ey), pl); }
+      const len = Math.hypot(ex - mx, ey - my);
+      for (const e of enemies) {
+        const t = clamp((e.x - mx) * ddx + (e.y - my) * ddy, 0, len);
+        if (dist2(mx + ddx * t, my + ddy * t, e.x, e.y) < (e.r + wid) ** 2) damageEnemy(e, w.dmg * sm, ddx, ddy, pl);
+      }
+      fx('beam', r0(mx), r0(my), r0(ex), r0(ey), pl.id, st);
     }
-    fx('beam', r0(mx), r0(my), r0(ex), r0(ey), pl.id);
   } else {
     const flame = w.id === 'flame';
-    for (let i = 0; i < w.pellets; i++) {
-      const aa = a + rand(-w.spread, w.spread) * (w.pellets > 1 ? 0.5 : 1);
-      const sp = w.spd * rand(0.85, 1.1);
-      bullets.push({ x: mx, y: my, px: pl.x, py: pl.y, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: w.life * (flame ? rand(0.8, 1.1) : 1), max: w.life, dmg: w.dmg, ci: pl.w,
-        pierce: flame ? 99 : bonus(pl, 'pierce'), hit: [], owner: pl, flame });
+    let pellets = w.pellets, spread = w.spread, life = w.life, dmg = w.dmg * sm, pierce = bonus(pl, 'pierce');
+    const shots = []; // [ángulo, desplazamiento lateral]
+    if (w.id === 'pistol') {
+      if (st >= 2) pierce += 1;
+      if (st >= 5) { pierce = 99; shots.push([-0.13, 0], [0, 0], [0.13, 0]); }
+      else if (st >= 3) shots.push([0, -5], [0, 5]);
+    } else if (w.id === 'uzi') {
+      if (st >= 3) pierce += 1;
+      if (st >= 5) { pierce += 1; shots.push([0, -6], [0, 6]); }
+    } else if (w.id === 'shotgun') {
+      pellets += (st >= 2 ? 2 : 0) + (st >= 5 ? 2 : 0);
+      if (st >= 3) pierce += 1;
+    } else if (flame) {
+      life *= 1 + (st >= 2 ? 0.18 : 0) + (st >= 4 ? 0.2 : 0) + (st >= 5 ? 0.15 : 0);
+      if (st >= 5) spread *= 1.4;
     }
-    fx('shot', r0(mx), r0(my), r2(a), pl.w, pl.id);
+    if (!shots.length) shots.push([0, 0]);
+    const burnHit = (w.id === 'uzi' && st >= 4) || (w.id === 'shotgun' && st >= 5);
+    for (const [da, off] of shots) for (let i = 0; i < pellets; i++) {
+      const aa = a + da + rand(-spread, spread) * (pellets > 1 ? 0.5 : 1);
+      const sp = w.spd * rand(0.85, 1.1), ox = -dy * off, oy = dx * off;
+      const crit = w.id === 'pistol' && st >= 4 && Math.random() < 0.25;
+      bullets.push({ x: mx + ox, y: my + oy, px: pl.x + ox, py: pl.y + oy, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: life * (flame ? rand(0.8, 1.1) : 1), max: life, dmg: dmg * (crit ? 3 : 1), ci: pl.w, st,
+        pierce: flame ? 99 : pierce, hit: [], owner: pl, flame, burnHit, kb: w.id === 'shotgun' && st >= 4, burnD: flame ? 14 * (st >= 3 ? 2 : 1) * (st >= 4 ? 1.3 : 1) * (st >= 5 ? 1.3 : 1) : 0 });
+    }
+    fx('shot', r0(mx), r0(my), r2(a), pl.w, pl.id, st);
   }
   if (!(pl.ammo[pl.w] > 0)) {
     const alt = ['rail', 'shotgun', 'uzi', 'flame'].map(WI).find(k => pl.unlocked[k] && pl.ammo[k] > 0);
@@ -1247,14 +1466,14 @@ function fire(pl) {
 function damageEnemy(e, dmg, dx, dy, pl, silent, src) {
   if (e.hp <= 0) return;
   if (e.type === 'armored' && src === 'bullet') { dmg *= 0.3; if (!silent) fx('ping', r0(e.x), r0(e.y)); silent = true; } // casco de metal
-  const star = pl && pl.stars ? pl.stars[pl.w] || 0 : 0;
-  e.hp -= dmg * (1 + (pl ? bonus(pl, 'dmg') : 0)) * (1 + 0.3 * star) * (pl && pl.fury > 0 ? 2 : 1); e.flash = 0.08;
+  e.hp -= dmg * (1 + (pl ? bonus(pl, 'dmg') : 0)) * (pl && pl.fury > 0 ? 2 : 1); if (src !== 'dot') e.flash = 0.08;
   if (e.type !== 'boss' && !(e.gold && e.r > 20)) { e.x += dx * 4; e.y += dy * 4; }
   if (!silent) fx('hit', r0(e.x), r0(e.y), r2(dx), r2(dy), TYPES.indexOf(e.type));
   if (e.hp <= 0) killEnemy(e, pl);
 }
 function killEnemy(e, pl) {
   if (e.type === 'bomber' && !e.boomed) { e.boomed = true; explode(e.x, e.y, pl, true); }
+  if (e.type === 'mother') brood(e, 4);
   if (e.mu === 'explosivo' && !e.boomed) { e.boomed = true; explode(e.x, e.y, pl, true); }
   if (e.mu === 'toxico' && tileAt(e.x, e.y) !== WALL) { puddles.push({ x: e.x, y: e.y, r: 42, t: 6, max: 6 }); fx('splash', r0(e.x), r0(e.y)); }
   kills++;
@@ -1283,10 +1502,11 @@ function killEnemy(e, pl) {
   }
 }
 // Dinamita: explosión enorme. Si te agarra cerca, casi te mata
-function explode(x, y, owner, small) {
-  fx('boom', r0(x), r0(y));
-  // small = bombita o zombi explosivo: ya duele de verdad y crece con la oleada
-  const R = small ? 105 : 125, EDMG = small ? 180 : 400, PDMG = small ? 45 + wave * 3.5 : 92;
+function explode(x, y, owner, small, lv = 1) {
+  fx('boom', r0(x), r0(y), lv);
+  // small = bombita o zombi explosivo: ya duele de verdad y crece con la oleada. lv = estrellas de tu dinamita
+  const R = small ? 105 : 125 * (1 + (lv >= 2 ? 0.12 : 0) + (lv >= 4 ? 0.18 : 0)), EDMG = small ? 180 : 400 * starMul(lv), PDMG = small ? 45 + wave * 3.5 : 92;
+  if (!small && lv >= 3) { const n = lv >= 5 ? 6 : 3; for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rand(-0.3, 0.3), r = R * rand(0.8, 1.1); minis.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, t: 0.18 + k * 0.07, owner, dmg: 160 * starMul(lv), r: 70 }); } }
   for (const e of enemies) {
     const d = Math.hypot(e.x - x, e.y - y);
     if (d < R + e.r) damageEnemy(e, EDMG * (1 - 0.5 * d / (R + e.r)) * (e.type === 'boss' ? 0.5 : 1), (e.x - x) / (d || 1) * 3, (e.y - y) / (d || 1) * 3, owner);
@@ -1398,9 +1618,9 @@ function update(dt) {
   const straggle = toSpawn <= 0 && enemies.length <= 3;
   for (const pl of players) pl.grabN = 0;
   for (const e of enemies) {
-    e.flash -= dt; e.atk -= dt; if (e.mouthT > 0) e.mouthT -= dt; e.walk += dt * e.speed * 0.12;
+    e.flash -= dt; e.atk -= dt; if (e.sawCd > 0) e.sawCd -= dt; if (e.mouthT > 0) e.mouthT -= dt; e.walk += dt * e.speed * 0.12;
     if (e.burn > 0) { // quemándose
-      e.burn -= dt; e.hp -= 14 * dt;
+      e.burn -= dt; e.hp -= (e.burnD || 14) * dt; if (e.burn <= 0) e.burnD = 0;
       if (e.hp <= 0) { killEnemy(e, e.burnBy); continue; }
     } else if (e.mu === 'regenera' && e.hp < e.max) e.hp = Math.min(e.max, e.hp + e.max * 0.07 * dt);
     const tg = nearestPlayer(e.x, e.y);
@@ -1409,6 +1629,25 @@ function update(dt) {
     const d = Math.hypot(dx, dy) || 1;
     let dir = flowDir(e);
     if (!dir) dir = [dx / d, dy / d];
+    if (e.type === 'leaper') { // brinca sobre ti con aviso en el piso
+      if (e.jump > 0) {
+        e.jump -= dt; const k = 1 - e.jump / e.jumpMax;
+        e.x = e.jx0 + (e.jx1 - e.jx0) * k; e.y = e.jy0 + (e.jy1 - e.jy0) * k; e.h = Math.sin(Math.PI * k) * 70;
+        if (e.jump <= 0) {
+          e.h = 0; collideWalls(e, false); fx('fireLand', r0(e.x), r0(e.y));
+          for (const pl of players) if (!pl.dead && dist2(e.x, e.y, pl.x, pl.y) < (44 + pl.r) ** 2) hurtPlayer(pl, e.dmg * 1.6);
+        }
+        continue;
+      }
+      e.lcd = (e.lcd === undefined ? rand(1.5, 3) : e.lcd) - dt;
+      if (e.lcd <= 0 && d > 70 && d < 260 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
+        e.lcd = rand(2.6, 3.8); e.jumpMax = e.jump = 0.75; e.jx0 = e.x; e.jy0 = e.y; e.jx1 = tg.x; e.jy1 = tg.y;
+        zones.push({ x: r0(tg.x), y: r0(tg.y), r: 44, t: 0.75, max: 0.75, k: 0 }); fx('sfx', 'tick'); continue;
+      }
+    } else if (e.type === 'mother') {
+      e.spawnT = (e.spawnT === undefined ? 3 : e.spawnT) - dt;
+      if (e.spawnT <= 0) { e.spawnT = 4.5; brood(e, 2); }
+    }
     if (e.type === 'brute') {
       e.ccd = (e.ccd === undefined ? rand(2, 4) : e.ccd) - dt;
       if (e.windup > 0) { // aviso: banda roja hacia donde va a embestir
@@ -1520,7 +1759,11 @@ function update(dt) {
     }
     e.hitTile = -1;
     collideWalls(e, false);
-    if (e.hitTile >= 0 && e.atk <= 0) { damageBlock(e.hitTile, e.dmg * (e.type === 'brute' || e.type === 'boss' ? 2.5 : 1)); e.atk = 0.8; } // golpea tu bloque
+    if (e.hitTile >= 0 && e.atk <= 0) { // golpea tu bloque (si tiene púas, se lastima)
+      const bb = blockHp.get(e.hitTile);
+      if (bb && bb.lv >= 3 && grid[e.hitTile] === BLOCK) { damageEnemy(e, (bb.lv >= 4 ? 45 : 25) * (1 + wave * 0.05), 0, 0, null, true, 'pas'); fx('spark', r0(e.x), r0(e.y)); }
+      if (e.hp > 0) damageBlock(e.hitTile, e.dmg * (e.type === 'brute' || e.type === 'boss' ? 2.5 : 1)); e.atk = 0.8;
+    }
     if (e.atk <= 0) for (const pl of players) {
       if (!pl.dead && pl.shield <= 0 && dist2(e.x, e.y, pl.x, pl.y) < (e.r + pl.r + 3) ** 2) { hurtPlayer(pl, e.dmg); e.atk = 0.8; break; }
     }
@@ -1579,8 +1822,10 @@ function update(dt) {
       const t = clamp(((e.x - b.px) * sx + (e.y - b.py) * sy) / sl, 0, 1);
       if (dist2(b.px + sx * t, b.py + sy * t, e.x, e.y) < (e.r + hr) ** 2) {
         const l = Math.sqrt(sl);
-        if (b.flame) { e.burn = 2; e.burnBy = b.owner; damageEnemy(e, b.dmg, 0, 0, b.owner, true); b.hit.push(e); continue; }
-        damageEnemy(e, b.dmg, sx / l, sy / l, b.owner, false, 'bullet');
+        if (b.flame) { e.burn = 2; e.burnBy = b.owner; e.burnD = Math.max(b.burnD || 14, e.burn > 0 ? e.burnD || 0 : 0); damageEnemy(e, b.dmg, 0, 0, b.owner, true); b.hit.push(e); continue; }
+        damageEnemy(e, b.dmg, sx / l, sy / l, b.owner, false, b.blade ? 'blade' : 'bullet');
+        if (b.burnHit && e.hp > 0) { e.burn = Math.max(e.burn || 0, 1.5); e.burnBy = b.owner; }
+        if (b.kb && e.hp > 0 && e.type !== 'boss') { e.x += sx / l * 14; e.y += sy / l * 14; }
         if (b.pierce > 0) { b.pierce--; b.hit.push(e); } else { b.life = 0; break; }
       }
     }
@@ -1626,7 +1871,7 @@ function update(dt) {
     q.t -= dt;
     if (q.t <= 0) {
       q.done = true;
-      if (grid[q.idx] === TNT) { grid[q.idx] = 0; blockHp.delete(q.idx); const [x, y] = tileCenter(q.idx); explode(x, y, q.owner); }
+      if (grid[q.idx] === TNT) { const lv = (blockHp.get(q.idx) || {}).lv || 1; grid[q.idx] = 0; blockHp.delete(q.idx); const [x, y] = tileCenter(q.idx); explode(x, y, q.owner, false, lv); }
     }
   }
   tntQ = tntQ.filter(q => !q.done);
@@ -1676,6 +1921,26 @@ function update(dt) {
     }
   }
   turrets = turrets.filter(tu => tu.t > 0);
+  for (const pl of players) if (!pl.dead) updatePassives(pl, dt);
+  for (const m of mines) {
+    m.arm -= dt; if (m.arm > 0) continue;
+    if (enemies.some(e => e.hp > 0 && dist2(e.x, e.y, m.x, m.y) < (e.r + 16) ** 2)) { m.done = true; miniBoom(m.x, m.y, (70 + 30 * m.lv) * pasMul(), 80, m.owner); }
+  }
+  mines = mines.filter(m => !m.done);
+  for (const q of minis) { q.t -= dt; if (q.t <= 0) { q.done = true; miniBoom(q.x, q.y, q.dmg, q.r, q.owner); } }
+  minis = minis.filter(q => !q.done);
+  if (mod === 'lluvia' && (toSpawn > 0 || enemies.length)) { // lluvia ácida con marcas en el piso
+    rainT -= dt;
+    if (rainT <= 0) {
+      rainT = 1.5; const al = players.filter(q => !q.dead), tp = al[(Math.random() * al.length) | 0];
+      if (tp) for (let k = 0; k < 3; k++) {
+        const tx = tp.x + rand(-130, 130), ty = tp.y + rand(-100, 100); if (tileAt(tx, ty) === WALL) continue;
+        const life = 1.3 + k * 0.1, sx = tx + rand(-80, 80), sy = ty - 300;
+        fireballs.push({ kind: 'acid', x: sx, y: sy, vx: (tx - sx) / life, vy: (ty - sy) / life, life, max: life });
+        zones.push({ x: r0(tx), y: r0(ty), r: 30, t: life, max: life, k: 1 });
+      }
+    }
+  }
   checkMissions(dt);
   grants = grants.filter(g => !g.done);
 
@@ -1726,6 +1991,8 @@ function cosmetic(dt) {
   }
   for (const r of rolls) { r.t -= dt; r.tick -= dt; if (r.t > 0.4 && r.tick <= 0) { r.tick = 0.06 + (1.6 - r.t) * 0.06; sfx.tick(); } }
   rolls = rolls.filter(r => r.t > -0.8);
+  for (const z of zaps) z.t -= dt;
+  zaps = zaps.filter(z => z.t > 0);
   for (const s of slashes) s.t -= dt;
   slashes = slashes.filter(s => s.t > 0);
   for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; p.life -= dt; }
@@ -1813,7 +2080,7 @@ function hostOnData(conn, d) {
   if (d.t === 'in') {
     pl.input = { x: typeof d.x === 'number' ? d.x : undefined, y: typeof d.y === 'number' ? d.y : undefined, a: +d.a || 0, sh: !!d.sh, w: d.w | 0 }; pl.seen = performance.now();
     if (d.ds) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; }
-  } else if (d.t === 'card') applyCard(pl, d.i | 0);
+  } else if (d.t === 'card') applyCard(pl, d.k !== undefined ? String(d.k).slice(0, 20) : d.i | 0);
   else if (d.t === 'choose') { if (pl.pendingCards > 0) startChoosing(pl); }
 }
 function freeColor() { for (let i = 1; i < PCOLORS.length; i++) if (!players.some(p => p.ci === i)) return i; return 0; }
@@ -1854,16 +2121,17 @@ function buildSnap() {
     sc: score, cb: combo, ct: r2(comboTimer), bk: bossKills, k: kills,
     pl: players.map(p => [p.id, p.name, p.ci, r1(p.x), r1(p.y), r2(p.ang), Math.ceil(p.hp), p.max, p.inv > 0 ? 1 : 0, p.w, p.dead ? 1 : 0,
       p.level, r2(p.xp / xpNeed(p)), p.acid > 0 ? 1 : 0, p.ammo.map(a => a === Infinity ? -1 : a), p.unlocked.map(u => u ? 1 : 0),
-      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0]),
+      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0)]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
       e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || '')]),
     zn: zones.map(z => [z.x, z.y, z.r, r2(z.t), r2(z.max), z.k]),
-    bu: bullets.map(b => [r0(b.x), r0(b.y), r0(b.vx), r0(b.vy), b.ci, r2(b.life)]),
+    bu: bullets.map(b => [r0(b.x), r0(b.y), r0(b.vx), r0(b.vy), b.ci, r2(b.life), b.st || 1, b.blade ? 1 : 0]),
+    mn: mines.map(m => [r0(m.x), r0(m.y), m.arm > 0 ? 0 : 1]),
     fb: fireballs.map(f => [r0(f.x), r0(f.y), r0(f.vx), r0(f.vy), FB_KINDS.indexOf(f.kind), r2(f.life), r2(f.max)]),
     pd: puddles.map(p => [r0(p.x), r0(p.y), p.r, r1(p.t), p.max]),
     pk: pickups.map(p => [r0(p.x), r0(p.y), p.kind === 'hp' ? 1 : 0, r1(p.t)]),
-    bk: [...blockHp].map(([i, b]) => [i, grid[i], Math.max(1, Math.round(100 * b.hp / b.max))]),
+    bl: [...blockHp].map(([i, b]) => [i, grid[i], Math.max(1, Math.round(100 * b.hp / b.max)), b.lv || 1]),
     fi: fires.map(f => [r0(f.x), r0(f.y), f.r, r1(f.t), f.max]),
     bx: boxes.map(b => [b.id, r0(b.x), r0(b.y), r2(b.prog), b.open > 0 ? 1 : 0]),
     md: mod,
@@ -1939,7 +2207,7 @@ function applySnap(s) {
   wave = s.w; waveTotal = s.wt || 1; toSpawn = s.ts; waveDelay = s.wd; score = s.sc; combo = s.cb; comboTimer = s.ct; bossKills = s.bk; kills = s.k;
   const oldP = new Map(players.map(p => [p.id, p]));
   players = s.pl.map(a => {
-    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb] = a;
+    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa] = a;
     let p = oldP.get(id);
     if (!p) p = { id, x, y, tx: x, ty: y, r: 11, walk: 0, ang, w: 0, speed: 160, meta: {}, input: {} };
     const me = id === NET.myId;
@@ -1949,7 +2217,7 @@ function applySnap(s) {
       if (!p.init || (p.dead && !dead) || dist2(p.x, p.y, x, y) > 160 * 160) { p.x = x; p.y = y; }
       p.init = true;
     } else { p.tx = x; p.ty = y; p.ang = ang; p.w = w; }
-    Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0 });
+    Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0, pas: Object.fromEntries(PASSIVES.map((q, k) => [q.id, (pas && pas[k]) || 0])), sa: sa || 0 });
     if (me) { if (grb && !(p.dashT > 0)) { if (!(p.grabT > 0)) dashHint = 2.5; p.grabT = 0.2; } } else p.grabT = grb ? 0.2 : 0;
     p.ammo = ammo.map(v => v < 0 ? Infinity : v);
     if (me) {
@@ -1969,13 +2237,14 @@ function applySnap(s) {
     if (nm) e.name = nm;
     return e;
   });
-  bullets = s.bu.map(a => ({ x: a[0], y: a[1], px: a[0] - a[2] / 60, py: a[1] - a[3] / 60, vx: a[2], vy: a[3], ci: a[4], life: a[5], max: (WEAPONS[a[4]] && WEAPONS[a[4]].life) || 1, flame: WEAPONS[a[4]] && WEAPONS[a[4]].id === 'flame' }));
+  bullets = s.bu.map(a => ({ x: a[0], y: a[1], px: a[0] - a[2] / 60, py: a[1] - a[3] / 60, vx: a[2], vy: a[3], ci: a[4], life: a[5], st: a[6] || 1, blade: !!a[7], max: a[7] ? 0.42 : (WEAPONS[a[4]] && WEAPONS[a[4]].life) || 1, flame: WEAPONS[a[4]] && WEAPONS[a[4]].id === 'flame' }));
+  mines = (s.mn || []).map(a => ({ x: a[0], y: a[1], arm: a[2] ? 0 : 1 }));
   fireballs = s.fb.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], kind: FB_KINDS[a[4]] || 'orb', life: a[5], max: a[6] }));
   puddles = s.pd.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4] }));
   pickups = s.pk.map(a => ({ x: a[0], y: a[1], kind: a[2] ? 'hp' : 'ammo', t: a[3] }));
   // bloques: el mapa del invitado se sincroniza para que choques con ellos igual que el anfitrión
   const keep = new Set();
-  for (const a of s.bk || []) { keep.add(a[0]); grid[a[0]] = a[1]; blockHp.set(a[0], { hp: a[2], max: 100 }); }
+  for (const a of s.bl || []) { keep.add(a[0]); grid[a[0]] = a[1]; blockHp.set(a[0], { hp: a[2], max: 100, lv: a[3] || 1 }); }
   for (const i of [...blockHp.keys()]) if (!keep.has(i)) { blockHp.delete(i); if (grid[i] === BLOCK || grid[i] === TNT) grid[i] = 0; }
   fires = (s.fi || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4] }));
   boxes = (s.bx || []).map(a => ({ id: a[0], x: a[1], y: a[2], prog: a[3], open: a[4] }));
@@ -2127,6 +2396,8 @@ const ENEMY_LOOK = {
   thrower: { body: '#7a3a1a', head: '#c49a6a', legs: '#2c2018', eyes: '#ffcc00', mouth: '#2a0a0a', gun: 10, gunColor: '#3a8a3a', bw: 1.1 },
   armored: { body: '#5a6470', head: '#8fae6a', legs: '#2c2c34', eyes: '#ff3a2a', mouth: '#2a0a0a', helmet: true, bw: 1.15, s: 1.1 },
   bomber: { body: '#9a2a18', head: '#b6c47a', legs: '#3a2018', eyes: '#ffe040', mouth: '#2a0a0a', bomb: true },
+  leaper: { body: '#2e5a5a', head: '#7ab0a0', legs: '#1a2a2a', eyes: '#7affff', mouth: '#102020', bw: 0.9 },
+  mother: { body: '#8a4a6a', head: '#c08aa0', legs: '#3a2030', eyes: '#ffe0f0', mouth: '#3a0a1a', spit: true, pus: '#f0a0d0', bw: 1.4, s: 1.5 },
   healer: { body: '#e8e0c8', head: '#8fae6a', legs: '#4a4a52', eyes: '#2a6a2a', mouth: '#3a1a1a', cross: true },
 };
 
@@ -2154,6 +2425,12 @@ function draw() {
     ctx.fillStyle = `rgba(255,40,30,${a})`; ctx.fillRect(0, -wdt / 2, L, wdt);
     ctx.fillStyle = `rgba(255,80,60,${a + 0.2})`; ctx.beginPath(); ctx.moveTo(L + 18, 0); ctx.lineTo(L - 6, -wdt / 2 - 6); ctx.lineTo(L - 6, wdt / 2 + 6); ctx.closePath(); ctx.fill();
     ctx.restore();
+  }
+  for (const m of mines) { // minas de la pasiva
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 2, 10, 5, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#3a3a3a'; ctx.beginPath(); ctx.ellipse(m.x, m.y, 9, 5.5, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#6a6a6a'; ctx.beginPath(); ctx.ellipse(m.x, m.y - 2, 6, 3.5, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = m.arm > 0 ? '#888' : Math.floor(now / 250) % 2 ? '#ff3a2a' : '#7a1a10'; ctx.fillRect(m.x - 1.5, m.y - 4.5, 3, 3);
   }
   for (const z of zones) { // aviso: aquí va a caer algo
     const k = clamp(1 - z.t / z.max, 0, 1), col = z.k ? '160,230,60' : '255,40,30';
@@ -2301,11 +2578,45 @@ function draw() {
       ctx.globalAlpha = 0.55 + 0.3 * Math.sin(now / 250);
       ctx.beginPath(); ctx.ellipse(pl.x, pl.y + 3, pl.r * 1.5, pl.r * 0.75, 0, 0, 6.283); ctx.stroke();
       ctx.globalAlpha = 1;
+      const ps = pl.pas || {};
+      if (ps.aura) { // anillo de fuego en el piso
+        const R = auraR(ps.aura);
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(pl.x, pl.y, R * 0.5, pl.x, pl.y, R);
+        g.addColorStop(0, 'rgba(255,90,20,0)'); g.addColorStop(0.85, `rgba(255,110,30,${0.16 + 0.06 * Math.sin(now / 90)})`); g.addColorStop(1, 'rgba(255,60,10,0)');
+        ctx.save(); ctx.translate(pl.x, pl.y); ctx.scale(1, 0.6); ctx.translate(-pl.x, -pl.y); ctx.fillStyle = g; ctx.fillRect(pl.x - R, pl.y - R, R * 2, R * 2); ctx.restore();
+        ctx.globalCompositeOperation = 'source-over';
+        if (Math.random() < 0.5) { const a = rand(0, 6.28); addP(pl.x + Math.cos(a) * R * 0.9, pl.y + Math.sin(a) * R * 0.55, 0, -rand(30, 60), 0.4, Math.random() < 0.5 ? '#ffb030' : '#ff5a1a', 3); }
+      }
       const gunLen = { build: 0, tnt: 0, katana: 26, shotgun: 22, flame: 22, rail: 24 }[wid];
       drawPerson(pl, { body: PCOLORS[pl.ci] || PCOLORS[0], head: '#f0d2a8', legs: '#2a2a35', eyes: '#1a1a1a', gun: gunLen === undefined ? 18 : gunLen,
         gunColor: wid === 'katana' ? '#dfe8f0' : wid === 'flame' ? '#8a3a1a' : wid === 'rail' ? '#3a6aa0' : undefined,
         flash: shielded && Math.floor(now / 110) % 3 === 0 });
       ctx.globalAlpha = 1;
+      if (ps.saw) { // sierras girando
+        const n = ps.saw, { R, sr } = sawGeo(n);
+        for (let k = 0; k < n; k++) {
+          const a = (pl.sa || 0) + k / n * 6.2832, sx = pl.x + Math.cos(a) * R, sy = pl.y + Math.sin(a) * R * 0.75;
+          ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx, sy + 3, sr, sr * 0.45, 0, 0, 6.283); ctx.fill();
+          ctx.save(); ctx.translate(sx, sy - 10); ctx.rotate(now / 40);
+          ctx.fillStyle = n >= 5 ? '#ffd860' : '#d8dde4'; ctx.beginPath();
+          for (let t = 0; t < 16; t++) { const rr = t % 2 ? sr * 0.72 : sr, aa = t / 16 * 6.2832; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); }
+          ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = '#5a606a'; ctx.beginPath(); ctx.arc(0, 0, sr * 0.3, 0, 6.283); ctx.fill();
+          ctx.restore();
+        }
+      }
+      if (ps.drone) { // drones flotando
+        const n = Math.min(3, ps.drone);
+        for (let k = 0; k < n; k++) {
+          const [x, y] = dronePos(pl, k, n), z = 30 + Math.sin(now / 200 + k) * 3;
+          ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 7, 3, 0, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#3a4654'; ctx.fillRect(x - 6, y - z - 3, 12, 6);
+          ctx.fillStyle = '#7ad3ff'; ctx.fillRect(x - 2, y - z - 1, 4, 2);
+          ctx.strokeStyle = 'rgba(220,230,240,.7)'; ctx.lineWidth = 1.5; const sp = Math.cos(now / 25) * 9;
+          ctx.beginPath(); ctx.moveTo(x - sp, y - z - 5); ctx.lineTo(x + sp, y - z - 5); ctx.stroke();
+        }
+      }
       if (pl.choosing) { ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🃏', pl.x, pl.y - 52); }
       if (isMP()) { // nombre y vida sobre la cabeza
         ctx.font = "9px " + FONT; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -2322,16 +2633,26 @@ function draw() {
   // balas, rayos y ácido
   ctx.lineCap = 'round';
   drawBullets();
-  for (const s of slashes) { // tajo de katana
-    const k = s.t / 0.18;
-    ctx.strokeStyle = `rgba(255,255,255,${k})`; ctx.lineWidth = 7 * k;
-    ctx.beginPath(); ctx.arc(s.x, s.y - 14, 54, s.a - 1.15, s.a + 1.15); ctx.stroke();
-    ctx.strokeStyle = `rgba(160,220,255,${k * 0.8})`; ctx.lineWidth = 3 * k;
-    ctx.beginPath(); ctx.arc(s.x, s.y - 14, 42, s.a - 0.9, s.a + 0.9); ctx.stroke();
+  for (const s of slashes) { // tajo de katana: más grande, de color y en círculo según las estrellas
+    const k = s.t / 0.18, st = s.st || 1, R = 54 + (st >= 2 ? 12 : 0) + (st >= 5 ? 10 : 0), arc = st >= 4 ? Math.PI : st >= 2 ? 1.35 : 1.15;
+    const c2 = st >= 5 ? '255,215,90' : st >= 3 ? '110,230,255' : '160,220,255';
+    if (st >= 3) { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${c2},${k * 0.45})`; ctx.lineWidth = 18 * k; ctx.beginPath(); ctx.arc(s.x, s.y - 14, R - 4, s.a - arc, s.a + arc); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.strokeStyle = `rgba(255,255,255,${k})`; ctx.lineWidth = (7 + st) * k;
+    ctx.beginPath(); ctx.arc(s.x, s.y - 14, R, s.a - arc, s.a + arc); ctx.stroke();
+    ctx.strokeStyle = `rgba(${c2},${k * 0.8})`; ctx.lineWidth = 3 * k;
+    ctx.beginPath(); ctx.arc(s.x, s.y - 14, R - 12, s.a - arc * 0.8, s.a + arc * 0.8); ctx.stroke();
+  }
+  for (const z of zaps) { // rayos de la Tormenta
+    const a = z.t / 0.22;
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [lw, c] of [[7, `rgba(120,170,255,${0.5 * a})`], [2.5, `rgba(255,255,255,${a})`]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); z.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
   for (const b of beams) {
-    const a = b.t / 0.25;
-    ctx.strokeStyle = `rgba(120,220,255,${a})`; ctx.lineWidth = 8 * a;
+    const a = b.t / 0.25, st = b.st || 1, bc = st >= 5 ? '200,130,255' : '120,220,255';
+    ctx.strokeStyle = `rgba(${bc},${a})`; ctx.lineWidth = 8 * a * (st >= 2 ? 1.7 : 1);
     ctx.beginPath(); ctx.moveTo(b.x0, b.y0 - 14); ctx.lineTo(b.x1, b.y1 - 14); ctx.stroke();
     ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 2.5 * a; ctx.stroke();
   }
@@ -2390,6 +2711,7 @@ function draw() {
   // viñeta: oscurece los bordes y centra la mirada
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (mod === 'apagon' && state !== 'menu') drawDarkness();
+  if (mod === 'sangre' && state !== 'menu') { ctx.fillStyle = 'rgba(150,0,10,.13)'; ctx.fillRect(0, 0, W, H); }
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.38, W / 2, H / 2, Math.hypot(W, H) * 0.6);
   vg.addColorStop(0, 'rgba(10,6,3,0)'); vg.addColorStop(1, 'rgba(10,6,3,.55)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
@@ -2401,16 +2723,21 @@ function draw() {
 function drawBlock(gx, gy, now) {
   const i = gy * GW + gx, x = gx * T, y = gy * T, H2 = 24, tnt = grid[i] === TNT;
   const b = blockHp.get(i), k = b ? clamp(b.hp / b.max, 0, 1) : 1;
-  const flash = tnt && k < 0.5 && Math.floor(now / 90) % 2;
-  ctx.fillStyle = tnt ? (flash ? '#fff' : '#8a1a14') : '#6a4422'; ctx.fillRect(x + 1, y + T - H2, T - 2, H2);
-  ctx.fillStyle = tnt ? (flash ? '#fff' : '#c8281e') : '#a8743a'; ctx.fillRect(x + 1, y - H2 + 1, T - 2, T - 2);
+  const flash = tnt && k < 0.5 && Math.floor(now / 90) % 2, lv = (b && b.lv) || 1, steel = !tnt && lv >= 5, mega = tnt && lv >= 5;
+  ctx.fillStyle = tnt ? (flash ? '#fff' : mega ? '#4a1a6a' : '#8a1a14') : steel ? '#4a525c' : '#6a4422'; ctx.fillRect(x + 1, y + T - H2, T - 2, H2);
+  ctx.fillStyle = tnt ? (flash ? '#fff' : mega ? '#8a3ac8' : '#c8281e') : steel ? '#9aa4b0' : '#a8743a'; ctx.fillRect(x + 1, y - H2 + 1, T - 2, T - 2);
+  if (!tnt && lv >= 3) { // púas
+    ctx.fillStyle = lv >= 4 ? '#e8ecf0' : '#b8bcc4';
+    for (let q = 0; q < 4; q++) { const px = x + 6 + q * (T - 12) / 3; ctx.beginPath(); ctx.moveTo(px - 4, y + T - H2 + 2); ctx.lineTo(px, y + T - H2 - 7); ctx.lineTo(px + 4, y + T - H2 + 2); ctx.fill(); }
+  }
+  if (tnt && lv > 1) { ctx.font = '8px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe46a'; ctx.fillText('★'.repeat(lv), x + T / 2, y - H2 + 9); }
   if (tnt) {
     ctx.fillStyle = '#2a1a10'; ctx.fillRect(x + 1, y - H2 + 14, T - 2, 4); ctx.fillRect(x + 1, y - H2 + T - 12, T - 2, 4);
     ctx.font = '10px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a0'; ctx.fillText('TNT', x + T / 2, y + T - 8);
     ctx.fillStyle = '#ffe9a0'; ctx.font = '13px ' + FONT; ctx.fillText('!', x + T / 2, y - H2 + T / 2 + 6);
     if (Math.random() < 0.15) addP(x + T / 2 + 6, y - H2 + 4, rand(-20, 20), -rand(20, 50), 0.2, '#ffe060', 2);
   } else {
-    ctx.strokeStyle = 'rgba(60,35,15,.6)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = steel ? 'rgba(40,46,54,.6)' : 'rgba(60,35,15,.6)'; ctx.lineWidth = 1.5;
     for (const yy of [11, 22, 33]) { ctx.beginPath(); ctx.moveTo(x + 2, y - H2 + yy); ctx.lineTo(x + T - 2, y - H2 + yy); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(x + 3, y - H2 + 3); ctx.lineTo(x + T - 3, y - H2 + T - 3); ctx.stroke();
     if (k < 0.66) { ctx.strokeStyle = 'rgba(20,10,5,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 10, y - H2 + 6); ctx.lineTo(x + 18, y - H2 + 18); ctx.lineTo(x + 14, y - H2 + 28); ctx.stroke(); }
@@ -2423,27 +2750,45 @@ function drawBlock(gx, gy, now) {
 function drawBullets() {
   ctx.lineCap = 'round';
   ctx.globalCompositeOperation = 'lighter';
-  for (const b of bullets) if (b.flame) { // llamas que crecen y se apagan
-    const k = clamp(1 - b.life / b.max, 0, 1), r = 5 + 13 * k;
+  for (const b of bullets) if (b.flame) { // llamas que crecen y se apagan (azul con ★★★★, morado con ★★★★★)
+    const k = clamp(1 - b.life / b.max, 0, 1), st = b.st || 1, r = (5 + 13 * k) * (st >= 5 ? 1.35 : st >= 4 ? 1.15 : 1);
+    const C = st >= 5 ? ['240,200,255', '180,80,255', '90,20,160'] : st >= 4 ? ['210,240,255', '60,150,255', '20,40,160'] : ['255,240,160', '255,130,30', '200,40,10'];
     const g = ctx.createRadialGradient(b.x, b.y - 14, 0, b.x, b.y - 14, r);
-    g.addColorStop(0, `rgba(255,240,160,${0.9 - k * 0.6})`); g.addColorStop(0.5, `rgba(255,130,30,${0.7 - k * 0.5})`); g.addColorStop(1, 'rgba(200,40,10,0)');
+    g.addColorStop(0, `rgba(${C[0]},${0.9 - k * 0.6})`); g.addColorStop(0.5, `rgba(${C[1]},${0.7 - k * 0.5})`); g.addColorStop(1, `rgba(${C[2]},0)`);
     ctx.fillStyle = g; ctx.fillRect(b.x - r, b.y - 14 - r, r * 2, r * 2);
   }
   ctx.globalCompositeOperation = 'source-over';
   for (const b of bullets) {
     if (b.flame) continue;
-    const id = WEAPONS[b.ci] ? WEAPONS[b.ci].id : 'pistol';
-    if (id === 'shotgun') { // perdigones
-      ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.arc(b.x, b.y - 14, 2.2, 0, 6.283); ctx.fill();
+    const id = WEAPONS[b.ci] ? WEAPONS[b.ci].id : 'pistol', st = b.st || 1;
+    if (b.blade) { // onda de corte de la katana
+      const a = Math.atan2(b.vy, b.vx), k = clamp(b.life / b.max, 0, 1), c = st >= 5 ? '255,225,110' : '150,220,255';
+      ctx.globalCompositeOperation = 'lighter';
+      const R = st >= 5 ? 32 : 26, cx = b.x - Math.cos(a) * R * 0.7, cy = b.y - 14 - Math.sin(a) * R * 0.7;
+      ctx.strokeStyle = `rgba(${c},${0.45 * k + 0.15})`; ctx.lineWidth = st >= 5 ? 20 : 15; ctx.beginPath(); ctx.arc(cx, cy, R, a - 1.1, a + 1.1); ctx.stroke();
+      ctx.strokeStyle = `rgba(${c},${0.9 * k + 0.1})`; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${0.95 * k + 0.05})`; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+    } else if (st >= 4 && id !== 'shotgun' || st >= 5) { // balas de alto nivel: brillo de color
+      const rgb = st >= 5 ? STAR_RGB[id] || '255,215,80' : id === 'uzi' ? '255,80,40' : '120,200,255';
+      const r = st >= 5 ? (id === 'shotgun' ? 4 : 4.5) : 3, tl = st >= 5 ? 0.035 : 0.025;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(${rgb},.55)`; ctx.lineWidth = r * 2.2; ctx.beginPath(); ctx.moveTo(b.x - b.vx * tl, b.y - 14 - b.vy * tl); ctx.lineTo(b.x, b.y - 14); ctx.stroke();
+      const g = ctx.createRadialGradient(b.x, b.y - 14, 0, b.x, b.y - 14, r * 3);
+      g.addColorStop(0, `rgba(${rgb},.7)`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(b.x - r * 3, b.y - 14 - r * 3, r * 6, r * 6);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y - 14, r * 0.6, 0, 6.283); ctx.fill();
+    } else if (id === 'shotgun') { // perdigones
+      ctx.fillStyle = st >= 4 ? '#ffb070' : '#ffd9a0'; ctx.beginPath(); ctx.arc(b.x, b.y - 14, st >= 4 ? 3.2 : 2.2, 0, 6.283); ctx.fill();
       ctx.strokeStyle = 'rgba(255,170,80,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(b.px, b.py - 14); ctx.lineTo(b.x, b.y - 14); ctx.stroke();
     } else if (id === 'uzi') { // trazadoras largas y delgadas
       const tx = b.x - b.vx * 0.03, ty = b.y - b.vy * 0.03;
-      ctx.strokeStyle = 'rgba(255,140,40,.8)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(b.x, b.y - 14); ctx.stroke();
+      ctx.strokeStyle = st >= 3 ? 'rgba(255,90,40,.9)' : 'rgba(255,140,40,.8)'; ctx.lineWidth = st >= 3 ? 2.4 : 1.6; ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(b.x, b.y - 14); ctx.stroke();
       ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x - b.vx * 0.008, b.y - 14 - b.vy * 0.008); ctx.lineTo(b.x, b.y - 14); ctx.stroke();
     } else { // pistola: bala dorada con brillo
       const tx = b.x - b.vx * 0.018, ty = b.y - b.vy * 0.018;
-      ctx.strokeStyle = 'rgba(255,220,100,.55)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(b.x, b.y - 14); ctx.stroke();
-      ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(b.x, b.y - 14, 2.6, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,220,100,.55)'; ctx.lineWidth = st >= 2 ? 5 : 4; ctx.beginPath(); ctx.moveTo(tx, ty - 14); ctx.lineTo(b.x, b.y - 14); ctx.stroke();
+      ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(b.x, b.y - 14, st >= 2 ? 3.2 : 2.6, 0, 6.283); ctx.fill();
     }
   }
 }
@@ -2568,6 +2913,8 @@ const WARN_INFO = {
   bomber: ['BOMBITA', 'Corre y revienta. Mátalo en medio de la horda para que se los lleve.'],
   healer: ['CURANDERO', 'Cura a los zombis de su alrededor. ¡Mátalo primero!'],
   brute: ['BRUTO', 'Enorme y resistente. Pega durísimo de cerca.'],
+  leaper: ['SALTADOR', 'Brinca sobre ti desde lejos. Mira el círculo rojo y quítate (o rueda).'],
+  mother: ['MADRE DE LA HORDA', 'Lenta y gorda: suelta corredores sin parar y al morir revienta en más. ¡Prioridad!'],
   boss: ['JEFE MUTANTE', '3 fases: embiste, salta sobre ti, llama refuerzos y se enfurece. ¡Mira el suelo!'],
 };
 // Tarjeta de "¡PELIGRO! NUEVO ZOMBI" con su dibujo
@@ -2718,10 +3065,12 @@ function drawHUD() {
   ctx.fillStyle = 'rgba(0,0,0,.5)'; roundRect(wb.x, wb.y, wb.w, wb.h, 14); ctx.fill();
   ctx.strokeStyle = 'rgba(255,207,74,.6)'; ctx.lineWidth = 2; ctx.stroke();
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffcf4a'; ctx.font = '13px ' + FONT;
-  const st = (P.stars && P.stars[P.w]) || 0;
-  ctx.fillText(w.ic + ' ' + w.name.toUpperCase() + (st ? ' ' + '★'.repeat(st) : ''), wb.x + wb.w / 2, wb.y + 22);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px -apple-system,sans-serif';
-  ctx.fillText(P.ammo[P.w] === Infinity ? '∞' : P.ammo[P.w], wb.x + wb.w / 2, wb.y + 40);
+  const st = starOf(P, P.w);
+  ctx.fillText(w.ic + ' ' + w.name.toUpperCase(), wb.x + wb.w / 2, wb.y + 20);
+  ctx.font = '10px -apple-system,sans-serif'; ctx.fillStyle = st >= MAXSTAR ? '#ffe46a' : '#e8b84a';
+  ctx.fillText(starTxt(st), wb.x + wb.w / 2 - 22, wb.y + 37);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 14px -apple-system,sans-serif';
+  ctx.fillText(P.ammo[P.w] === Infinity ? '∞' : P.ammo[P.w], wb.x + wb.w / 2 + 36, wb.y + 38);
   const n = WEAPONS.length;
   for (let i = 0; i < n; i++) {
     ctx.fillStyle = i === P.w ? '#ffcf4a' : P.unlocked[i] && P.ammo[i] > 0 ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.15)';
