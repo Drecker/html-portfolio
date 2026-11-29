@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.12.0">
+<meta name="game-version" content="1.13.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -147,7 +147,7 @@
     <p>🔥 <b>Incendiario:</b> avienta botellas de fuego. El fuego te quema, quema zombis, rompe tus bloques y <b>hace estallar tu dinamita</b>. Mátalo antes de que llegue a tu fortaleza (desde la oleada 4).</p>
     <p>🟫 <b>Bruto:</b> enorme, resistente y pega fuerte (desde la oleada 5).</p>
     <p>✨ <b>Zombis dorados:</b> más duros, dan muchos puntos y sueltan una <b>caja misteriosa</b>.</p>
-    <p>☠️ <b>Jefes:</b> cada 10 oleadas. En las oleadas 5, 15, 25… llega un <b>Bruto Dorado</b> gigante.</p>
+    <p>☠️ <b>Jefes:</b> cada 10 oleadas. Pelea en <b>3 fases</b>: embiste (banda roja), <b>salta sobre ti</b> (círculo rojo donde va a caer), escupe anillos y espirales de baba; en la fase 2 <b>llama refuerzos</b> y embiste doble; en la fase final <b>se enfurece</b> y lanza lluvia ácida (círculos verdes). Las explosiones le hacen la mitad y el tiempo de la oleada se pausa mientras vive. En las oleadas 5, 15, 25… llega un <b>Bruto Dorado</b> gigante.</p>
     <p>🛡️ <b>Blindado:</b> casco de metal; las balas casi no le hacen nada. Usa fuego, explosiones, katana o rayo (desde la oleada 7).</p>
     <p>💣 <b>Bombita:</b> corre hacia ti y explota. Si lo matas en medio de la horda, su explosión se lleva a los demás (desde la oleada 8).</p>
     <p>💚 <b>Curandero:</b> bata blanca con cruz verde; cura a los zombis cercanos. Mátalo primero (desde la oleada 6).</p>
@@ -657,6 +657,7 @@ function triggerTNT(idx, owner, delay) {
   tntQ.push({ idx, owner, t: delay === undefined ? 0.05 : delay });
 }
 let wave = 0, waveTotal = 1, toSpawn = 0, spawnTimer = 0, waveDelay = 0, score = 0, combo = 1, comboTimer = 0, kills = 0, shake = 0, flowTimer = 0;
+let zones = [];
 let flashes = [], hitStop = 0, heals = [], waveHits = 0, noHitWaves = 0, dashes = 0, perfects = 0, grabs = 0, dashHint = 0;
 let waveTimer = 0, waveTimeMax = 1, waveCleared = true, turrets = [], missions = [], missionCoins = 0, missionT = 0, streakTxt = '', streakT = 0, earlyClears = 0, boxesOpened = 0, goldKills = 0, maxCombo = 0;
 let banner = '', bannerT = 0, bannerMax = 1, warn = null, bossCount = 0, bossKills = 0, runTime = 0, nextId = 1, hurtFlash = 0, cardsOpen = false;
@@ -677,7 +678,7 @@ function resetWorld() {
   paintFloor();
   enemies = []; bullets = []; fireballs = []; puddles = []; particles = []; pickups = []; beams = []; floats = []; toasts = [];
   boxes = []; rolls = []; grants = []; slashes = []; fires = []; tntQ = []; mod = ''; modLast = ''; clearBlocks();
-  heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
+  zones = []; heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
   waveTimer = 0; waveTimeMax = 1; waveCleared = true; turrets = []; missions = []; missionCoins = 0; missionT = 0; streakTxt = ''; streakT = 0; earlyClears = 0; boxesOpened = 0; goldKills = 0; maxCombo = 0;
   wave = 0; waveTotal = 1; toSpawn = 0; spawnTimer = 0; waveDelay = 1.5; score = 0; combo = 1; comboTimer = 0; kills = 0; shake = 0; flowTimer = 0;
   banner = ''; bannerT = 0; warn = null; flashes = []; hitStop = 0; bossCount = 0; bossKills = 0; runTime = 0; nextId = 1; hurtFlash = 0; cardsOpen = false; evQueue = [];
@@ -767,6 +768,22 @@ function startWave() {
   const FIRST = { 2: 'spitter', 3: 'runner', 4: 'thrower', 5: 'brute', 6: 'healer', 7: 'armored', 8: 'bomber', 10: 'boss' };
   if (FIRST[wave]) fx('newEnemy', TYPES.indexOf(FIRST[wave]));
 }
+function bossRing(e, off) {
+  const n = 14 + (e.phase || 1) * 4, a0 = rand(0, 6.28) + off;
+  for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.283; fireballs.push({ kind: 'orb', x: e.x, y: e.y, vx: Math.cos(a) * 175, vy: Math.sin(a) * 175, life: 3.5, max: 3.5 }); }
+  fx('sfx', 'fire', 6);
+}
+// el jefe llama refuerzos alrededor suyo (desde la fase 2 incluye una bombita)
+function bossSummon(e, n) {
+  for (let k = 0; k < n; k++) {
+    const type = k === 0 && e.phase >= 2 ? 'bomber' : Math.random() < 0.35 ? 'runner' : 'zombie';
+    if (!spawnEnemy(type)) continue;
+    const z = enemies[enemies.length - 1], a = rand(0, 6.28), r = rand(50, 110);
+    z.x = e.x + Math.cos(a) * r; z.y = e.y + Math.sin(a) * r; collideWalls(z, false);
+    fx('spark', r0(z.x), r0(z.y));
+  }
+  fx('sfx', 'wave');
+}
 const BOSS_NAMES = ['El Carnicero', 'La Bestia Gris', 'Rey Podrido', 'El Coloso', 'Señor del Abismo'];
 function spawnBoss() {
   bossCount++;
@@ -777,10 +794,10 @@ function spawnBoss() {
     if (d > bd) { bd = d; bi = i; }
   }
   const x = (bi % GW + 0.5) * T, y = (((bi / GW) | 0) + 0.5) * T;
-  const hp = 2600 * (1 + (bossCount - 1) * 0.9) * (1 + 0.5 * (players.length - 1));
+  const hp = 7000 * (1 + (bossCount - 1) * 0.8) * (1 + 0.5 * (players.length - 1));
   const name = BOSS_NAMES[(bossCount - 1) % BOSS_NAMES.length] + (bossCount > BOSS_NAMES.length ? ' ' + Math.ceil(bossCount / BOSS_NAMES.length) : '');
   enemies.push({ id: nextId++, type: 'boss', name, x, y, r: 26, hp, max: hp, speed: 50 + bossCount * 3, dmg: 30, pts: 1000 * bossCount, xp: 60 + bossCount * 25,
-    atk: 0, flash: 0, ang: 0, shoot: 3, walk: 0, windup: 0, charge: 0, cvx: 0, cvy: 0 });
+    atk: 0, flash: 0, ang: 0, shoot: 2.5, walk: 0, windup: 0, charge: 0, cvx: 0, cvy: 0, phase: 1, h: 0 });
   fx('sfx', 'boom', 12);
   return name;
 }
@@ -1235,7 +1252,7 @@ function explode(x, y, owner, small) {
   const R = small ? 90 : 125, EDMG = small ? 180 : 400, PDMG = small ? 38 : 92;
   for (const e of enemies) {
     const d = Math.hypot(e.x - x, e.y - y);
-    if (d < R + e.r) damageEnemy(e, EDMG * (1 - 0.5 * d / (R + e.r)), (e.x - x) / (d || 1) * 3, (e.y - y) / (d || 1) * 3, owner);
+    if (d < R + e.r) damageEnemy(e, EDMG * (1 - 0.5 * d / (R + e.r)) * (e.type === 'boss' ? 0.5 : 1), (e.x - x) / (d || 1) * 3, (e.y - y) / (d || 1) * 3, owner);
   }
   for (const pl of players) {
     if (pl.dead) continue;
@@ -1320,7 +1337,7 @@ function update(dt) {
     waveDelay -= dt;
     if (waveDelay <= 0) { startWave(); waveDelay = 3; }
   } else {
-    if (wave > 0) {
+    if (wave > 0 && !enemies.some(e => e.type === 'boss')) {
       const was = waveTimer; waveTimer -= dt;
       if (was > 5 && waveTimer <= 5) fx('sfx', 'hurt');
       if (waveTimer <= 0) { fx('banner', '⏱ ¡SE ACABÓ EL TIEMPO!\nlos zombis se juntan con la siguiente oleada', 2.6, 'wave'); shake = 10; startWave(); }
@@ -1373,10 +1390,40 @@ function update(dt) {
       if (e.ccd <= 0 && d > 100 && d < 320 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.ang = Math.atan2(dy, dx); e.windup = 0.85; e.ccd = rand(4, 6); fx('sfx', 'tick'); continue; }
     }
     if (e.type === 'boss') {
+      // fases: a 2/3 de vida llama refuerzos; a 1/3 se enfurece
+      const ph = e.hp > e.max * 0.66 ? 1 : e.hp > e.max * 0.33 ? 2 : 3;
+      if (ph > (e.phase || 1)) {
+        e.phase = ph; e.shoot = 1.4; e.windup = 0; e.charge = 0; e.spiral = 0;
+        fx('banner', ph === 2 ? '☠ ¡FASE 2!\nllamó refuerzos' : '☠ ¡FASE FINAL!\n¡SE ENFURECIÓ!', 2.4, 'wave'); fx('bossdown', r0(e.x), r0(e.y));
+        if (ph === 3) e.speed *= 1.35;
+        bossSummon(e, ph === 2 ? 6 : 8);
+      }
       e.shoot -= dt;
-      if (e.windup > 0) { // se prepara para embestir
+      if (e.ring2 > 0) { e.ring2 -= dt; if (e.ring2 <= 0) bossRing(e, 0.5); }
+      if (e.jump > 0) { // salto: cae donde estabas
+        e.jump -= dt; const k = 1 - e.jump / e.jumpMax;
+        e.x = e.jx0 + (e.jx1 - e.jx0) * k; e.y = e.jy0 + (e.jy1 - e.jy0) * k; e.h = Math.sin(Math.PI * k) * 130;
+        if (e.jump <= 0) {
+          e.h = 0; collideWalls(e, false); fx('boom', r0(e.x), r0(e.y));
+          for (const pl of players) if (!pl.dead && dist2(e.x, e.y, pl.x, pl.y) < 100 * 100) hurtPlayer(pl, 42, true);
+          const gx = Math.floor(e.x / T), gy = Math.floor(e.y / T);
+          for (let yy = gy - 2; yy <= gy + 2; yy++) for (let xx = gx - 2; xx <= gx + 2; xx++) { const i = yy * GW + xx; if (xx >= 0 && yy >= 0 && xx < GW && yy < GH && (grid[i] === BLOCK || grid[i] === TNT)) damageBlock(i, 150); }
+          if (e.phase >= 2) bossRing(e, 0);
+        }
+        continue;
+      }
+      if (e.spiral > 0) { // espiral de baba
+        e.spiral -= dt; e.spT = (e.spT || 0) - dt;
+        if (e.spT <= 0) {
+          e.spT = 0.075; e.spA = (e.spA || 0) + 0.3; const arms = e.phase >= 3 ? 3 : 2;
+          for (let k = 0; k < arms; k++) { const aa = e.spA + k * 6.283 / arms; fireballs.push({ kind: 'orb', x: e.x, y: e.y, vx: Math.cos(aa) * 185, vy: Math.sin(aa) * 185, life: 3.5, max: 3.5 }); }
+          if (Math.random() < 0.3) fx('sfx', 'fire');
+        }
+        continue;
+      }
+      if (e.windup > 0) { // se prepara para embestir (dirección fija: se puede esquivar)
         e.windup -= dt; e.flash = Math.sin(e.windup * 40) > 0 ? 0.02 : 0;
-        if (e.windup <= 0) { e.cvx = Math.cos(e.ang) * 380; e.cvy = Math.sin(e.ang) * 380; e.charge = 0.8; fx('sfx', 'hurt'); }
+        if (e.windup <= 0) { const sp = e.phase >= 3 ? 470 : 400; e.cvx = Math.cos(e.ang) * sp; e.cvy = Math.sin(e.ang) * sp; e.charge = 0.8; fx('sfx', 'hurt'); }
         continue;
       }
       if (e.charge > 0) {
@@ -1384,17 +1431,33 @@ function update(dt) {
         e.x += e.cvx * dt; e.y += e.cvy * dt; e.hitTile = -1; collideWalls(e, false);
         if (e.hitTile >= 0) { damageBlock(e.hitTile, 200); e.charge = 0; }
         if (Math.hypot(e.x - ox, e.y - oy) < 360 * dt * 0.4) { e.charge = 0; shake = Math.max(shake, 8); }
-        for (const pl of players) if (!pl.dead && e.atk <= 0 && dist2(e.x, e.y, pl.x, pl.y) < (e.r + pl.r + 4) ** 2) { hurtPlayer(pl, e.dmg); e.atk = 0.8; }
+        for (const pl of players) if (!pl.dead && e.atk <= 0 && dist2(e.x, e.y, pl.x, pl.y) < (e.r + pl.r + 4) ** 2) { hurtPlayer(pl, e.dmg * 1.3); e.atk = 0.8; }
+        // desde la fase 2 embiste dos veces seguidas
+        if (e.charge <= 0 && e.phase >= 2 && !e.chained) { e.chained = true; e.windup = 0.5; e.ang = Math.atan2(tg.y - e.y, tg.x - e.x); }
         continue;
       }
       if (e.shoot <= 0) {
-        e.shoot = rand(2.4, 3.8) - Math.min(bossCount * 0.2, 1);
-        if (Math.random() < 0.5 && d < 450 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.windup = 0.8; e.ang = Math.atan2(dy, dx); }
-        else {
-          const n = 10 + bossCount * 2, a0 = rand(0, 6.28);
-          for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.283; fireballs.push({ kind: 'orb', x: e.x, y: e.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, life: 3.5, max: 3.5 }); }
-          fx('sfx', 'fire', 6);
-        }
+        const opts = ['charge', 'ring', 'slam'];
+        if (e.phase >= 2) opts.push('summon', 'spiral', 'charge');
+        if (e.phase >= 3) opts.push('rain', 'slam', 'spiral');
+        const pick = opts[(Math.random() * opts.length) | 0];
+        e.shoot = e.phase === 1 ? rand(2.2, 3.0) : e.phase === 2 ? rand(1.8, 2.5) : rand(1.2, 1.8);
+        if (pick === 'charge' && d < 480 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.windup = e.phase >= 3 ? 0.6 : 0.8; e.ang = Math.atan2(dy, dx); e.chained = false; }
+        else if (pick === 'slam') {
+          e.jumpMax = e.jump = e.phase >= 3 ? 0.8 : 1.0; e.jx0 = e.x; e.jy0 = e.y; e.jx1 = tg.x; e.jy1 = tg.y;
+          zones.push({ x: r0(tg.x), y: r0(tg.y), r: 100, t: e.jump, max: e.jump, k: 0 }); fx('sfx', 'tick');
+        } else if (pick === 'summon') bossSummon(e, 3 + e.phase);
+        else if (pick === 'spiral') { e.spiral = e.phase >= 3 ? 2.6 : 2.0; fx('sfx', 'fire', 4); }
+        else if (pick === 'rain') { // lluvia ácida con aviso en el suelo
+          for (let k = 0; k < 7; k++) {
+            const tx = tg.x + rand(-150, 150), ty = tg.y + rand(-110, 110);
+            if (tileAt(tx, ty) === WALL) continue;
+            const dd = Math.hypot(tx - e.x, ty - e.y) || 1, life = 1.1 + k * 0.08;
+            fireballs.push({ kind: 'acid', x: e.x, y: e.y, vx: (tx - e.x) / life, vy: (ty - e.y) / life, life, max: life });
+            zones.push({ x: r0(tx), y: r0(ty), r: 30, t: life, max: life, k: 1 });
+          }
+          fx('sfx', 'spit', 6);
+        } else { bossRing(e, 0); if (e.phase >= 2) e.ring2 = 0.4; }
       }
     }
     let vx = dir[0], vy = dir[1];
@@ -1642,6 +1705,7 @@ function cosmetic(dt) {
   shake *= Math.exp(-dt * 10);
   bannerT -= dt; hurtFlash -= dt; streakT -= dt; dashHint -= dt;
   for (const h of heals) h.t -= dt; heals = heals.filter(h => h.t > 0);
+  for (const z of zones) z.t -= dt; zones = zones.filter(z => z.t > 0);
   if (warn && !(bannerT > 0 && warn.t > 3.6)) { const was = warn.t; warn.t -= dt; if (was > 3.6 && warn.t <= 3.6) { tone(880, 440, 0.25, 0.18, 'square'); setTimeout(() => tone(880, 440, 0.25, 0.18, 'square'), 300); } if (warn.t <= 0) warn = null; }
 }
 
@@ -1756,7 +1820,8 @@ function buildSnap() {
       p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
-      e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r]),
+      e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0]),
+    zn: zones.map(z => [z.x, z.y, z.r, r2(z.t), r2(z.max), z.k]),
     bu: bullets.map(b => [r0(b.x), r0(b.y), r0(b.vx), r0(b.vy), b.ci, r2(b.life)]),
     fb: fireballs.map(f => [r0(f.x), r0(f.y), r0(f.vx), r0(f.vy), FB_KINDS.indexOf(f.kind), r2(f.life), r2(f.max)]),
     pd: puddles.map(p => [r0(p.x), r0(p.y), p.r, r1(p.t), p.max]),
@@ -1859,11 +1924,11 @@ function applySnap(s) {
   P = players.find(p => p.id === NET.myId) || null;
   const oldE = new Map(enemies.map(e => [e.id, e]));
   enemies = s.en.map(a => {
-    const [id, ti, x, y, hp, max, ang, fl, mo, wu, ch, nm, gd, bn, rr] = a;
+    const [id, ti, x, y, hp, max, ang, fl, mo, wu, ch, nm, gd, bn, rr, hh, ph] = a;
     let e = oldE.get(id);
     if (!e) e = { id, x, y, walk: rand(0, 6) };
     const type = TYPES[ti];
-    Object.assign(e, { type, r: rr || RADIUS[type], gold: !!gd, burn: bn, tx: x, ty: y, hp, max, ang, flash: fl ? 0.05 : 0, mouthT: mo ? 0.1 : 0, windup: wu, charge: ch });
+    Object.assign(e, { type, r: rr || RADIUS[type], gold: !!gd, burn: bn, tx: x, ty: y, hp, max, ang, flash: fl ? 0.05 : 0, mouthT: mo ? 0.1 : 0, windup: wu, charge: ch, h: hh || 0, phase: ph || 0 });
     if (nm) e.name = nm;
     return e;
   });
@@ -1878,6 +1943,7 @@ function applySnap(s) {
   fires = (s.fi || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4] }));
   boxes = (s.bx || []).map(a => ({ id: a[0], x: a[1], y: a[2], prog: a[3], open: a[4] }));
   mod = s.md || '';
+  zones = (s.zn || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4], k: a[5] }));
   for (const ev of s.ev || []) { const f = FX[ev[0]]; if (f) try { f(...ev.slice(1)); } catch (e) { } }
 }
 function clientUpdate(dt) {
@@ -2052,6 +2118,12 @@ function draw() {
     ctx.fillStyle = `rgba(255,80,60,${a + 0.2})`; ctx.beginPath(); ctx.moveTo(L + 18, 0); ctx.lineTo(L - 6, -wdt / 2 - 6); ctx.lineTo(L - 6, wdt / 2 + 6); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
+  for (const z of zones) { // aviso: aquí va a caer algo
+    const k = clamp(1 - z.t / z.max, 0, 1), col = z.k ? '160,230,60' : '255,40,30';
+    ctx.fillStyle = `rgba(${col},${0.12 + 0.25 * k})`; ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r * k, z.r * k * 0.58, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = `rgba(${col},${0.55 + 0.4 * Math.sin(performance.now() / 50)})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r, z.r * 0.58, 0, 0, 6.283); ctx.stroke();
+  }
   for (const h of heals) { // pulso verde del curandero
     const k = 1 - h.t / 0.8;
     ctx.strokeStyle = `rgba(80,230,120,${0.7 * (1 - k)})`; ctx.lineWidth = 3;
@@ -2126,7 +2198,14 @@ function draw() {
         ctx.fillStyle = g; ctx.fillRect(e.x - 34 * sc, e.y - 48 * sc, 68 * sc, 68 * sc);
         ctx.globalCompositeOperation = 'source-over';
       }
+      if (e.h > 0) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 3, e.r * (1.3 - e.h / 400), e.r * 0.6, 0, 0, 6.283); ctx.fill(); ctx.save(); ctx.translate(0, -e.h); }
+      if (e.type === 'boss' && e.phase >= 3) { // enfurecido: aura roja
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(e.x, e.y - 40, 5, e.x, e.y - 40, 80); g.addColorStop(0, 'rgba(255,40,20,.35)'); g.addColorStop(1, 'rgba(255,40,20,0)');
+        ctx.fillStyle = g; ctx.fillRect(e.x - 80, e.y - 120, 160, 160); ctx.globalCompositeOperation = 'source-over';
+      }
       drawPerson(e, { ...L, s: sc, flash: e.flash > 0, ...(e.gold ? { head: '#e8c84a', body: '#b8902a', legs: '#6a5418' } : {}), ...(e.burn > 0 ? { body: shade(L.body, 0.6) } : {}) });
+      if (e.h > 0) ctx.restore();
       if (e.hp < e.max && e.type !== 'boss') {
         const s = sc, bw = 22 * s, by = e.y - 42 * s;
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - bw / 2, by, bw, 3);
@@ -2442,7 +2521,7 @@ const WARN_INFO = {
   bomber: ['BOMBITA', 'Corre y revienta. Mátalo en medio de la horda para que se los lleve.'],
   healer: ['CURANDERO', 'Cura a los zombis de su alrededor. ¡Mátalo primero!'],
   brute: ['BRUTO', 'Enorme y resistente. Pega durísimo de cerca.'],
-  boss: ['JEFE MUTANTE', 'Embiste y vomita anillos de baba. Llega cada 10 oleadas.'],
+  boss: ['JEFE MUTANTE', '3 fases: embiste, salta sobre ti, llama refuerzos y se enfurece. ¡Mira el suelo!'],
 };
 // Tarjeta de "¡PELIGRO! NUEVO ZOMBI" con su dibujo
 function drawWarn(top, colX, colW) {
@@ -2566,8 +2645,10 @@ function drawHUD() {
     ctx.textAlign = 'center';
     fancyText('☠ ' + (boss.name || 'JEFE'), colX, by + 14, 14, '#ffc8f0', '#d35af0', 4);
     ctx.fillStyle = 'rgba(0,0,0,.6)'; roundRect(bx, by + 20, bw, 12, 5); ctx.fill();
-    ctx.fillStyle = '#c03ad8'; roundRect(bx + 2, by + 22, Math.max(8, (bw - 4) * clamp(boss.hp / boss.max, 0, 1)), 8, 4); ctx.fill();
-    panelBottom = by + 36;
+    ctx.fillStyle = boss.phase >= 3 ? '#ff3a2a' : '#c03ad8'; roundRect(bx + 2, by + 22, Math.max(8, (bw - 4) * clamp(boss.hp / boss.max, 0, 1)), 8, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; for (const f of [0.33, 0.66]) ctx.fillRect(bx + 2 + (bw - 4) * f - 1, by + 20, 2, 12); // marcas de fase
+    ctx.font = '8px ' + FONT; ctx.textAlign = 'right'; ctx.fillStyle = '#ffd0f0'; ctx.fillText('FASE ' + Math.max(1, boss.phase || 1) + '/3', bx + bw, by + 42); ctx.textAlign = 'center';
+    panelBottom = by + 46;
   }
   panelBottom = drawWarn(panelBottom, colX, colW);
   // avisos (alguien entró, salió…)
