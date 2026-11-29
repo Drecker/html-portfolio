@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.11.0">
+<meta name="game-version" content="1.12.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -152,7 +152,10 @@
     <p>💣 <b>Bombita:</b> corre hacia ti y explota. Si lo matas en medio de la horda, su explosión se lleva a los demás (desde la oleada 8).</p>
     <p>💚 <b>Curandero:</b> bata blanca con cruz verde; cura a los zombis cercanos. Mátalo primero (desde la oleada 6).</p>
     <h3>Rodar 💨</h3>
-    <p>Toca el botón <b>RODAR</b> (a la izquierda del arma; <b>Shift</b> en computadora) para lanzarte hacia donde te mueves. Mientras ruedas <b>nada te hace daño</b>. Se recarga en 2 segundos: úsalo para escapar de un cerco, de una bombita o de una explosión. Si limpias una oleada <b>sin recibir daño</b> ganas el bono 🏅.</p>
+    <p>Toca el botón <b>RODAR</b> (a la derecha, arriba de donde apuntas; <b>Shift</b> en computadora) para lanzarte hacia donde te mueves. Mientras ruedas <b>nada te hace daño</b>. Se recarga en 2 segundos: úsalo para escapar de un cerco, de una bombita o de una explosión. Si limpias una oleada <b>sin recibir daño</b> ganas el bono 🏅.</p>
+    <p>🧟 <b>¡Te atrapan!</b> Si 3 o más zombis te rodean y te tocan, ya no te puedes mover: <b>solo rodando te sueltas</b>. Rodar también empuja a los zombis que atraviesas.</p>
+    <p>🐂 <b>El bruto embiste:</b> verás una <b>banda roja</b> en el suelo hacia donde va a cargar. Quítate o rueda. El jefe también te avisa así.</p>
+    <p>✨ <b>Esquive perfecto:</b> si ruedas justo cuando algo te iba a pegar (embestida, explosión, mordida), ganas puntos y <b>tu rodar se recarga al instante</b>.</p>
     <h3>Armas y caja misteriosa</h3>
     <p>Empiezas con la pistola. Las demás salen de la <b>❓ caja misteriosa</b>: aparece en el mapa cada oleada (una flecha dorada te dice dónde) y también la sueltan los zombis dorados y los jefes. <b>Párate encima</b> para abrirla y gira la ruleta. Si te sale un arma que ya tienes, te da mucha munición.</p>
     <p>🔫 Pistola (infinita) · ⚡ Metralleta · 💥 Escopeta · 🔥 Lanzallamas (quema) · 🗡️ Katana (infinita, de cerca, corta botellas en el aire) · 🔷 Rayo (atraviesa todo).</p>
@@ -609,6 +612,12 @@ const FX = {
   power(pid, txt) { if (isMe(pid)) { banner = txt; bannerT = 2.2; bannerMax = 2.2; sfx.wave(); } },
   ping(x, y) { const n = performance.now(); if (n - (FX._ping || 0) > 70) { FX._ping = n; tone(1800, 1500, 0.05, 0.08, 'triangle'); } for (let i = 0; i < 2; i++) addP(x, y - 14, rand(-80, 80), rand(-80, 20), 0.15, '#e8eef4', 2); },
   heal(x, y) { heals.push({ x, y, t: 0.8 }); tone(600, 900, 0.2, 0.06, 'sine'); },
+  perfect(pid, x, y) {
+    floats.push({ x, y: y - 40, t: 1.2, txt: '¡ESQUIVE PERFECTO! +150', c: '#7ad3ff', pop: 1 });
+    flashes.push({ x, y, r: 80, t: 0.25, max: 0.25, c: '140,220,255' });
+    if (isMe(pid)) { tone(900, 1800, 0.15, 0.15, 'sine'); if (!isMP()) hitStop = Math.max(hitStop, 0.1); }
+  },
+  grab(pid) { if (isMe(pid)) { dashHint = 2.5; tone(220, 160, 0.2, 0.15, 'sawtooth'); } },
   dash(x, y) { tone(300, 900, 0.12, 0.1, 'sine'); noise(0.1, 2500, 0.12); for (let i = 0; i < 8; i++) addP(x + rand(-6, 6), y, rand(-40, 40), rand(-40, 40), 0.3, '#d8c8a0', 3); },
   toast(txt) { toasts.push({ txt, t: 3.5 }); sfx.join(); },
   died(pid, x, y) { splat(x, y, 'rgba(110,14,14,.8)', 30, 20); for (let i = 0; i < 14; i++) addP(x, y, rand(-140, 140), rand(-140, 140), 0.6, '#2f6fb3', 4); if (isMe(pid)) { shake = 14; sfx.hurt(); } },
@@ -648,7 +657,7 @@ function triggerTNT(idx, owner, delay) {
   tntQ.push({ idx, owner, t: delay === undefined ? 0.05 : delay });
 }
 let wave = 0, waveTotal = 1, toSpawn = 0, spawnTimer = 0, waveDelay = 0, score = 0, combo = 1, comboTimer = 0, kills = 0, shake = 0, flowTimer = 0;
-let flashes = [], hitStop = 0, heals = [], waveHits = 0, noHitWaves = 0, dashes = 0;
+let flashes = [], hitStop = 0, heals = [], waveHits = 0, noHitWaves = 0, dashes = 0, perfects = 0, grabs = 0, dashHint = 0;
 let waveTimer = 0, waveTimeMax = 1, waveCleared = true, turrets = [], missions = [], missionCoins = 0, missionT = 0, streakTxt = '', streakT = 0, earlyClears = 0, boxesOpened = 0, goldKills = 0, maxCombo = 0;
 let banner = '', bannerT = 0, bannerMax = 1, warn = null, bossCount = 0, bossKills = 0, runTime = 0, nextId = 1, hurtFlash = 0, cardsOpen = false;
 function makePlayer(id, name, meta, ci) {
@@ -668,7 +677,7 @@ function resetWorld() {
   paintFloor();
   enemies = []; bullets = []; fireballs = []; puddles = []; particles = []; pickups = []; beams = []; floats = []; toasts = [];
   boxes = []; rolls = []; grants = []; slashes = []; fires = []; tntQ = []; mod = ''; modLast = ''; clearBlocks();
-  heals = []; waveHits = 0; noHitWaves = 0; dashes = 0;
+  heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
   waveTimer = 0; waveTimeMax = 1; waveCleared = true; turrets = []; missions = []; missionCoins = 0; missionT = 0; streakTxt = ''; streakT = 0; earlyClears = 0; boxesOpened = 0; goldKills = 0; maxCombo = 0;
   wave = 0; waveTotal = 1; toSpawn = 0; spawnTimer = 0; waveDelay = 1.5; score = 0; combo = 1; comboTimer = 0; kills = 0; shake = 0; flowTimer = 0;
   banner = ''; bannerT = 0; warn = null; flashes = []; hitStop = 0; bossCount = 0; bossKills = 0; runTime = 0; nextId = 1; hurtFlash = 0; cardsOpen = false; evQueue = [];
@@ -688,7 +697,7 @@ const MISSIONS = [
   { t: 'Mata 5 zombis dorados', g: 5, c: 90, v: () => goldKills },
   { t: 'Derrota a un jefe', g: 1, c: 150, v: () => bossKills },
   { t: 'Limpia 2 oleadas sin recibir daño', g: 2, c: 120, v: () => noHitWaves },
-  { t: 'Esquiva rodando 25 veces', g: 25, c: 60, v: () => dashes },
+  { t: 'Haz 5 esquives perfectos', g: 5, c: 100, v: () => perfects },
 ];
 function pickMissions() {
   const pool = MISSIONS.slice(); missions = [];
@@ -889,8 +898,8 @@ function hudButtons() {
     pause: { x: W - safe.r - 52, y: safe.t + 10, w: 42, h: 42 },
     weapon: { x: W / 2 - 65, y: H - safe.b - ws - 16, w: 130, h: ws },
     weaponHit: { x: W / 2 - 80, y: H - safe.b - ws - 40, w: 160, h: ws + 40 + safe.b },
-    dash: { x: W / 2 - 80 - 64, y: H - safe.b - 62, w: 56, h: 56 },
-    dashHit: { x: W / 2 - 80 - 76, y: H - safe.b - 80, w: 74, h: 80 + safe.b },
+    dash: { x: W - safe.r - 100, y: H - safe.b - 232, w: 68, h: 68 },
+    dashHit: { x: W - safe.r - 116, y: H - safe.b - 248, w: 100, h: 100 },
   };
 }
 const inRect = (x, y, r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
@@ -1006,7 +1015,7 @@ function tryDash() {
   let dx = 0, dy = 0;
   const inp = readLocalInput();
   if (Math.hypot(inp.mx, inp.my) > 0.2) { const l = Math.hypot(inp.mx, inp.my); dx = inp.mx / l; dy = inp.my / l; } else { dx = Math.cos(P.ang); dy = Math.sin(P.ang); }
-  P.dashT = 0.2; P.dashVx = dx * 620; P.dashVy = dy * 620; P.dashCd = 2.2; dashes++;
+  P.dashT = 0.24; P.dashVx = dx * 620; P.dashVy = dy * 620; P.dashCd = 2.2; dashes++; P.perfectDone = false; P.grabT = 0;
   P.inv = Math.max(P.inv || 0, 0.32);
   NET.dashPending = true;
   FX.dash(P.x, P.y);
@@ -1018,6 +1027,7 @@ function movePlayer(pl, mx, my, dt) {
     if (Math.random() < 0.6) addP(pl.x, pl.y, rand(-20, 20), rand(-20, 20), 0.25, '#d8c8a0', 3);
     return;
   }
+  if (pl.grabT > 0) { pl.grabT -= dt; return; } // ¡te atraparon! solo rodando te sueltas
   let spd = pl.speed * (1 + bonus(pl, 'speed'));
   for (const pd of puddles) if (dist2(pd.x, pd.y, pl.x, pl.y) < (pd.r * 0.9) ** 2) { spd *= 0.45; pl.acid = 0.15; break; } // vómito: te hace lento
   for (const f of fires) if (dist2(f.x, f.y, pl.x, pl.y) < (f.r * 0.9) ** 2) { pl.burnT = 0.2; break; }
@@ -1231,6 +1241,7 @@ function explode(x, y, owner, small) {
     if (pl.dead) continue;
     const dp = Math.hypot(pl.x - x, pl.y - y);
     // pegado a la explosión casi te mata; a unos pasos ya duele mucho menos. En cadena solo te pega una vez
+    if (dp < R && pl.dashT > 0) perfectDodge(pl);
     if (dp < R && !(pl.blastInv > 0) && !(pl.dashT > 0)) { hurtPlayer(pl, PDMG * Math.pow(1 - dp / R, 1.6), true); pl.blastInv = 0.35; }
   }
   const gx = Math.floor(x / T), gy = Math.floor(y / T);
@@ -1242,8 +1253,14 @@ function explode(x, y, owner, small) {
     else if (grid[i] === BLOCK) damageBlock(i, 90, owner);
   }
 }
+function perfectDodge(pl) {
+  if (pl.perfectDone) return;
+  pl.perfectDone = true; pl.dashCd = 0; score += 150; perfects++;
+  fx('perfect', pl.id, r0(pl.x), r0(pl.y));
+}
 function hurtPlayer(pl, d, force) {
   if (pl.dead || d <= 0 || pl.shield > 0) return; // inmortal: no le pasa nada
+  if (pl.dashT > 0) { perfectDodge(pl); return; } // ¡lo esquivaste rodando!
   if (pl.inv > 0 && !force) return;
   pl.hp -= d * Math.max(0.3, 1 - bonus(pl, 'armor')); pl.inv = 0.35; waveHits++;
   fx('hurt', pl.id, r0(pl.x), r0(pl.y));
@@ -1278,6 +1295,7 @@ function updatePlayer(pl, dt) {
   } else { movePlayer(pl, inp.mx, inp.my, dt); pl.ang = inp.a || 0; }
   if (bonus(pl, 'regen')) pl.hp = Math.min(pl.max, pl.hp + bonus(pl, 'regen') * dt);
   if (pl.remote && pl.dashT > 0) pl.dashT -= dt;
+  if (pl.remote && pl.grabT > 0) pl.grabT -= dt;
   pl.cd -= dt; pl.inv -= dt; pl.failT = (pl.failT || 0) - dt; pl.blastInv = (pl.blastInv || 0) - dt; if (pl.acid > 0) pl.acid -= dt; if (pl.burnT > 0) pl.burnT -= dt;
   if (pl.fury > 0) pl.fury -= dt;
   if (pl.shield > 0) { pl.shield -= dt; if (pl.shield <= 0) pl.choosing = false; }
@@ -1324,6 +1342,7 @@ function update(dt) {
 
   // los últimos zombis de la oleada se apresuran (no hay que ir a cazarlos)
   const straggle = toSpawn <= 0 && enemies.length <= 3;
+  for (const pl of players) pl.grabN = 0;
   for (const e of enemies) {
     e.flash -= dt; e.atk -= dt; if (e.mouthT > 0) e.mouthT -= dt; e.walk += dt * e.speed * 0.12;
     if (e.burn > 0) { // quemándose
@@ -1336,11 +1355,28 @@ function update(dt) {
     const d = Math.hypot(dx, dy) || 1;
     let dir = flowDir(e);
     if (!dir) dir = [dx / d, dy / d];
+    if (e.type === 'brute') {
+      e.ccd = (e.ccd === undefined ? rand(2, 4) : e.ccd) - dt;
+      if (e.windup > 0) { // aviso: banda roja hacia donde va a embestir
+        e.windup -= dt; e.flash = Math.sin(e.windup * 30) > 0 ? 0.02 : 0;
+        if (e.windup <= 0) { e.cvx = Math.cos(e.ang) * 440; e.cvy = Math.sin(e.ang) * 440; e.charge = 0.55; fx('sfx', 'hurt'); }
+        continue;
+      }
+      if (e.charge > 0) {
+        e.charge -= dt; const ox = e.x, oy = e.y;
+        e.x += e.cvx * dt; e.y += e.cvy * dt; e.hitTile = -1; collideWalls(e, false);
+        if (e.hitTile >= 0) { damageBlock(e.hitTile, 120); e.charge = 0; }
+        if (Math.hypot(e.x - ox, e.y - oy) < 440 * dt * 0.4) e.charge = 0;
+        for (const pl of players) if (!pl.dead && e.atk <= 0 && dist2(e.x, e.y, pl.x, pl.y) < (e.r + pl.r + 6) ** 2) { hurtPlayer(pl, e.dmg * 1.5); e.atk = 0.8; }
+        continue;
+      }
+      if (e.ccd <= 0 && d > 100 && d < 320 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.ang = Math.atan2(dy, dx); e.windup = 0.85; e.ccd = rand(4, 6); fx('sfx', 'tick'); continue; }
+    }
     if (e.type === 'boss') {
       e.shoot -= dt;
       if (e.windup > 0) { // se prepara para embestir
         e.windup -= dt; e.flash = Math.sin(e.windup * 40) > 0 ? 0.02 : 0;
-        if (e.windup <= 0) { const a = Math.atan2(dy, dx); e.cvx = Math.cos(a) * 360; e.cvy = Math.sin(a) * 360; e.charge = 0.8; fx('sfx', 'hurt'); }
+        if (e.windup <= 0) { e.cvx = Math.cos(e.ang) * 380; e.cvy = Math.sin(e.ang) * 380; e.charge = 0.8; fx('sfx', 'hurt'); }
         continue;
       }
       if (e.charge > 0) {
@@ -1353,7 +1389,7 @@ function update(dt) {
       }
       if (e.shoot <= 0) {
         e.shoot = rand(2.4, 3.8) - Math.min(bossCount * 0.2, 1);
-        if (Math.random() < 0.5 && d < 450 && lineOfSight(e.x, e.y, tg.x, tg.y)) e.windup = 0.7;
+        if (Math.random() < 0.5 && d < 450 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.windup = 0.8; e.ang = Math.atan2(dy, dx); }
         else {
           const n = 10 + bossCount * 2, a0 = rand(0, 6.28);
           for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.283; fireballs.push({ kind: 'orb', x: e.x, y: e.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, life: 3.5, max: 3.5 }); }
@@ -1379,6 +1415,8 @@ function update(dt) {
       if (pl.dead || (pl.shield > 0 && !pl.choosing)) continue; // inmortal tras elegir carta: atraviesa zombis
       const qx = e.x - pl.x, qy = e.y - pl.y, qd = Math.hypot(qx, qy) || 0.01, rr = e.r + pl.r;
       if (qd < rr) { e.x += qx / qd * (rr - qd); e.y += qy / qd * (rr - qd); }
+      if (qd < rr + 5 && e.type !== 'bomber' && e.type !== 'spitter' && e.type !== 'thrower' && e.type !== 'healer') pl.grabN++;
+      if (pl.dashT > 0 && qd < rr + 10) { e.x += qx / qd * 18; e.y += qy / qd * 18; } // rodar empuja a los que atraviesas
     }
     e.hitTile = -1;
     collideWalls(e, false);
@@ -1419,6 +1457,10 @@ function update(dt) {
         } else e.shoot = 0.4;
       }
     }
+  }
+  for (const pl of players) {
+    if (pl.dead || pl.dashT > 0 || pl.shield > 0) continue;
+    if (pl.grabN >= 3) { if (!(pl.grabT > 0)) { fx('grab', pl.id); grabs++; } pl.grabT = 0.3; }
   }
   enemies = enemies.filter(e => e.hp > 0);
 
@@ -1598,7 +1640,7 @@ function cosmetic(dt) {
   for (const t of toasts) t.t -= dt;
   toasts = toasts.filter(t => t.t > 0);
   shake *= Math.exp(-dt * 10);
-  bannerT -= dt; hurtFlash -= dt; streakT -= dt;
+  bannerT -= dt; hurtFlash -= dt; streakT -= dt; dashHint -= dt;
   for (const h of heals) h.t -= dt; heals = heals.filter(h => h.t > 0);
   if (warn && !(bannerT > 0 && warn.t > 3.6)) { const was = warn.t; warn.t -= dt; if (was > 3.6 && warn.t <= 3.6) { tone(880, 440, 0.25, 0.18, 'square'); setTimeout(() => tone(880, 440, 0.25, 0.18, 'square'), 300); } if (warn.t <= 0) warn = null; }
 }
@@ -1669,7 +1711,7 @@ function hostOnData(conn, d) {
   if (!pl) return;
   if (d.t === 'in') {
     pl.input = { x: typeof d.x === 'number' ? d.x : undefined, y: typeof d.y === 'number' ? d.y : undefined, a: +d.a || 0, sh: !!d.sh, w: d.w | 0 }; pl.seen = performance.now();
-    if (d.ds) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.2; }
+    if (d.ds) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; }
   } else if (d.t === 'card') applyCard(pl, d.i | 0);
   else if (d.t === 'choose') { if (pl.pendingCards > 0) startChoosing(pl); }
 }
@@ -1711,7 +1753,7 @@ function buildSnap() {
     sc: score, cb: combo, ct: r2(comboTimer), bk: bossKills, k: kills,
     pl: players.map(p => [p.id, p.name, p.ci, r1(p.x), r1(p.y), r2(p.ang), Math.ceil(p.hp), p.max, p.inv > 0 ? 1 : 0, p.w, p.dead ? 1 : 0,
       p.level, r2(p.xp / xpNeed(p)), p.acid > 0 ? 1 : 0, p.ammo.map(a => a === Infinity ? -1 : a), p.unlocked.map(u => u ? 1 : 0),
-      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0))]),
+      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
       e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r]),
@@ -1795,7 +1837,7 @@ function applySnap(s) {
   wave = s.w; waveTotal = s.wt || 1; toSpawn = s.ts; waveDelay = s.wd; score = s.sc; combo = s.cb; comboTimer = s.ct; bossKills = s.bk; kills = s.k;
   const oldP = new Map(players.map(p => [p.id, p]));
   players = s.pl.map(a => {
-    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury] = a;
+    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb] = a;
     let p = oldP.get(id);
     if (!p) p = { id, x, y, tx: x, ty: y, r: 11, walk: 0, ang, w: 0, speed: 160, meta: {}, input: {} };
     const me = id === NET.myId;
@@ -1806,6 +1848,7 @@ function applySnap(s) {
       p.init = true;
     } else { p.tx = x; p.ty = y; p.ang = ang; p.w = w; }
     Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0 });
+    if (me) { if (grb && !(p.dashT > 0)) { if (!(p.grabT > 0)) dashHint = 2.5; p.grabT = 0.2; } } else p.grabT = grb ? 0.2 : 0;
     p.ammo = ammo.map(v => v < 0 ? Infinity : v);
     if (me) {
       if (!(p.ammo[p.w] > 0)) p.w = 0;
@@ -2002,6 +2045,13 @@ function draw() {
     const tt = now / 300;
     for (let i = 0; i < 3; i++) { const bx = pd.x + Math.cos(tt + i * 2.1 + pd.x) * pd.r * 0.5, by = pd.y + Math.sin(tt * 1.3 + i * 2.1) * pd.r * 0.3; ctx.fillRect(bx - 1.5, by - 1.5, 3, 3); }
   }
+  for (const e of enemies) if (e.windup > 0 && (e.type === 'brute' || e.type === 'boss')) { // banda de embestida
+    const L = e.type === 'boss' ? 300 : 250, wdt = e.r * 2 + 10, a = 0.25 + 0.2 * Math.sin(performance.now() / 50);
+    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang);
+    ctx.fillStyle = `rgba(255,40,30,${a})`; ctx.fillRect(0, -wdt / 2, L, wdt);
+    ctx.fillStyle = `rgba(255,80,60,${a + 0.2})`; ctx.beginPath(); ctx.moveTo(L + 18, 0); ctx.lineTo(L - 6, -wdt / 2 - 6); ctx.lineTo(L - 6, wdt / 2 + 6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
   for (const h of heals) { // pulso verde del curandero
     const k = 1 - h.t / 0.8;
     ctx.strokeStyle = `rgba(80,230,120,${0.7 * (1 - k)})`; ctx.lineWidth = 3;
@@ -2096,6 +2146,10 @@ function draw() {
     } else {
       const pl = it.o;
       const shielded = pl.shield > 0;
+      if (pl.grabT > 0) { // atrapado: manos rojas alrededor
+        ctx.strokeStyle = `rgba(255,50,40,${0.6 + 0.4 * Math.sin(now / 60)})`; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(pl.x, pl.y + 2, pl.r * 1.9, pl.r * 1.0, 0, 0, 6.283); ctx.stroke();
+      }
       if (pl.fury > 0) { // furia: aura roja
         ctx.globalCompositeOperation = 'lighter';
         const g = ctx.createRadialGradient(pl.x, pl.y - 14, 2, pl.x, pl.y - 14, 32);
@@ -2573,11 +2627,19 @@ function drawHUD() {
   }
   { // botón de RODAR con su recarga
     const db = b.dash, cx = db.x + db.w / 2, cy = db.y + db.h / 2, cd = Math.max(0, P.dashCd || 0), ready = cd <= 0;
-    ctx.fillStyle = ready ? 'rgba(0,0,0,.5)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, 6.283); ctx.fill();
+    // ¿hay peligro? te atraparon o un bruto/jefe te va a embestir cerca
+    const danger = P.grabT > 0 || dashHint > 0 || enemies.some(e => e.windup > 0 && (e.type === 'brute' || e.type === 'boss') && dist2(e.x, e.y, P.x, P.y) < 340 * 340);
+    const pulse = danger && ready ? 1 + 0.12 * Math.sin(performance.now() / 70) : 1, R0 = 30 * pulse;
+    if (danger && ready) { ctx.fillStyle = 'rgba(122,211,255,.25)'; ctx.beginPath(); ctx.arc(cx, cy, R0 + 10, 0, 6.283); ctx.fill(); }
+    ctx.fillStyle = ready ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 6.283); ctx.fill();
     ctx.strokeStyle = ready ? '#7ad3ff' : 'rgba(122,211,255,.35)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, 26, -1.571, -1.571 + 6.283 * (1 - cd / 2.2)); ctx.stroke();
-    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = '18px sans-serif'; ctx.fillText('💨', cx, cy + 3);
-    ctx.font = '8px ' + FONT; ctx.fillStyle = '#cfefff'; ctx.fillText('RODAR', cx, cy + 16); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R0, -1.571, -1.571 + 6.283 * (1 - cd / 2.2)); ctx.stroke();
+    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = '20px sans-serif'; ctx.fillText('💨', cx, cy + 4);
+    ctx.font = '8px ' + FONT; ctx.fillStyle = '#cfefff'; ctx.fillText('RODAR', cx, cy + 18); ctx.globalAlpha = 1;
+    if (P.grabT > 0 || (danger && ready)) { // instrucción clara junto al botón
+      const msg = P.grabT > 0 ? '¡TE ATRAPARON! ¡RUEDA!' : '¡RUEDA!';
+      ctx.textAlign = 'right'; fancyText(msg, cx + R0 + 4, cy - R0 - 14, 14, '#e0f6ff', '#7ad3ff', 4); ctx.textAlign = 'center';
+    }
   }
   // joysticks: solo se dibujan en la primera oleada, como guía; después son invisibles (pero funcionan)
   const tutorial = wave <= 1 && 'ontouchstart' in window;
