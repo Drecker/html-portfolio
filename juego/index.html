@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.18.0">
+<meta name="game-version" content="1.19.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -183,7 +183,7 @@
     <h3>Pasivas de daño (desde la oleada 11)</h3>
     <p>Después del primer jefe, las tarjetas también traen <b>pasivas</b> que atacan solas, cada una hasta nivel 5: 🪚 <b>Sierras</b> que giran a tu alrededor · ⚡ <b>Tormenta</b> (un rayo salta entre zombis) · 🔥 <b>Aura ardiente</b> (quema a los que se acercan) · 💣 <b>Minas</b> que sueltas al caminar · 🛸 <b>Drones</b> que disparan solos.</p>
     <h3>Caja misteriosa 🎁</h3>
-    <p>Aparece en el mapa cada oleada (una flecha dorada te dice dónde) y también la sueltan los zombis dorados y los jefes. <b>Párate encima</b> para abrirla y gira la ruleta. Cada premio tiene rareza: 📦 munición y 💰 premio gordo (comunes) · ❤️ vida completa, 🛡️ escudo y 🤖 torreta (raros) · 😡 furia y ⭐ <b>estrella gratis</b> para tu arma (épicos) · ☢️ bomba nuclear y 🌟 <b>¡doble estrella!</b> (legendarios).</p>
+    <p>Es especial: aparece <b>una cada 3 oleadas</b> (una flecha dorada te dice dónde), a veces la suelta un zombi dorado y siempre la suelta un jefe. <b>Párate encima</b> para abrirla y gira la ruleta. Cada premio tiene rareza: 📦 munición y 💰 premio gordo (comunes) · ❤️ vida completa, 🛡️ escudo y 🤖 torreta (raros) · 😡 furia y ⭐ <b>estrella gratis</b> para tu arma (épicos) · ☢️ bomba nuclear y 🌟 <b>¡doble estrella!</b> (legendarios).</p>
     <p>🔫 Pistola (infinita) · ⚡ Metralleta · 💥 Escopeta · 🔥 Lanzallamas (quema) · 🔷 Rayo (atraviesa todo).</p>
     <p>🧱 <b>Bloques:</b> empiezas con 8. Pon bloques frente a ti para armar tu <b>fortaleza</b>: los zombis no pasan y tienen que romperlos, pero <b>tus balas sí pasan por encima</b>.</p>
     <h3>Contra reloj ⏱</h3>
@@ -878,7 +878,7 @@ function startWave() {
   waveHits = 0;
   waveTimeMax = waveTimer = (wave % 10 === 0 ? 75 : 28 + Math.min(wave, 20) * 1.6) + (enemies.length ? 6 : 0); waveCleared = false;
   fx('banner', msg, msg.includes('\n') ? 3 : 2.2, 'wave');
-  if (wave >= 2 && boxes.length < 2) spawnBox();
+  if (wave >= 3 && wave % 3 === 0 && !boxes.length) spawnBox(); // una caja cada 3 oleadas
   const FIRST = { 2: 'spitter', 3: 'runner', 4: 'thrower', 5: 'brute', 6: 'healer', 7: 'armored', 8: 'bomber', 10: 'boss', 11: 'leaper', 13: 'mother' };
   if (FIRST[wave]) fx('newEnemy', TYPES.indexOf(FIRST[wave]));
 }
@@ -1320,6 +1320,12 @@ function updatePassives(pl, dt) {
     }
   }
 }
+// la munición que cae es de un arma concreta (de las que tienen los jugadores) y lo muestra con su ícono
+function ammoFor() {
+  const opts = [];
+  for (const pl of players) if (!pl.dead) WEAPONS.forEach((w, i) => { if (w.give && pl.unlocked[i]) opts.push(i); });
+  return opts.length ? opts[(Math.random() * opts.length) | 0] : -1;
+}
 // ---------- Gemas de experiencia ----------
 const orbTier = v => v >= 40 ? 3 : v >= 12 ? 2 : v >= 6 ? 1 : 0;
 const ORB_COL = ['#4ab4ff', '#5ae15a', '#c35fff', '#ffc832'];
@@ -1361,7 +1367,7 @@ function brood(e, n) {
 
 // ---------- Experiencia y tarjetas ----------
 const bonus = (pl, stat) => { let v = metaOf(pl, stat); for (const b of pl.buffs) if (b.stat === stat) v += b.val; return v; };
-const xpNeed = pl => 6 + pl.level * 12 + Math.max(0, pl.level - 10) * 4; // ahora hay tarjeta en cada nivel
+const xpNeed = pl => 8 + pl.level * 11 + Math.max(0, pl.level - 5) ** 2 * 0.9; // cada nivel pide más gemas // ahora hay tarjeta en cada nivel
 const hasAmmoWeapons = pl => pl.unlocked.some((u, i) => u && WEAPONS[i].give);
 const CARDS = [
   { stat: 'speed', val: 0.25, waves: 5, ic: '👟', nm: 'Pies Ligeros', ds: '+25% velocidad de movimiento' },
@@ -1481,7 +1487,7 @@ function bossDefeated(e) {
   fx('banner', '¡JEFE DERROTADO!\n+60 🪙 extra · vida, munición y caja misteriosa', 3.5, 'wave');
   fx('bossdown', r0(e.x), r0(e.y));
   spawnBox(e.x, e.y);
-  for (let i = 0; i < 4 + players.length; i++) pickups.push({ x: e.x + rand(-40, 40), y: e.y + rand(-40, 40), kind: i % 2 ? 'hp' : 'ammo', t: 20 });
+  for (let i = 0; i < 4 + players.length; i++) pickups.push({ x: e.x + rand(-40, 40), y: e.y + rand(-40, 40), kind: i % 2 ? 'hp' : 'ammo', t: 20, wi: ammoFor() });
 }
 
 // ---------- Combate (solo lo calcula el anfitrión o el juego en solitario) ----------
@@ -1612,7 +1618,7 @@ function killEnemy(e, pl) {
   score += pts;
   fx('kill', r0(e.x), r0(e.y), TYPES.indexOf(e.type), e.r, pts, e.gold ? 1 : 0);
   if (e.type === 'spitter') puddles.push({ x: e.x, y: e.y, r: 30, t: 3, max: 3 });
-  if (e.gold && boxes.length < 3) spawnBox(e.x, e.y); // los dorados sueltan caja misteriosa
+  if (e.gold && !boxes.length && Math.random() < 0.3) spawnBox(e.x, e.y); // a veces un dorado suelta caja misteriosa
   const dropChance = 0.1 + (pl ? metaOf(pl, 'luck') : 0) + (e.type === 'brute' ? 0.4 : 0) + (e.type === 'spitter' || e.type === 'thrower' ? 0.12 : 0);
   // cada 10 bajas tuyas cae una caja de suministros segura
   if (pl) pl.killStreak = (pl.killStreak || 0) + 1;
@@ -1620,7 +1626,7 @@ function killEnemy(e, pl) {
   if (guaranteed) pl.killStreak = 0;
   if (guaranteed || Math.random() < dropChance) {
     const needHp = players.some(p => !p.dead && p.hp < p.max * 0.6);
-    pickups.push({ x: e.x, y: e.y, kind: needHp && Math.random() < 0.6 ? 'hp' : 'ammo', t: 14 });
+    pickups.push({ x: e.x, y: e.y, kind: needHp && Math.random() < 0.6 ? 'hp' : 'ammo', t: 14, wi: ammoFor() });
   }
 }
 // Dinamita: explosión enorme. Si te agarra cerca, casi te mata
@@ -2097,7 +2103,7 @@ function update(dt) {
         const opts = WEAPONS.map((w, i) => i).filter(i => WEAPONS[i].give && pl.unlocked[i]);
         if (opts.length === 0) { score += 50; fx('float', r0(pl.x), r0(pl.y) - 24, '+50'); }
         else {
-          const i = opts[(Math.random() * opts.length) | 0];
+          const i = opts.includes(p.wi) ? p.wi : opts[(Math.random() * opts.length) | 0];
           pl.ammo[i] += giveOf(pl, i);
           fx('float', r0(pl.x), r0(pl.y) - 24, '+' + giveOf(pl, i) + ' ' + WEAPONS[i].name, '#ffe27a');
         }
@@ -2276,7 +2282,7 @@ function buildSnap() {
     xo: orbs.map(o => [r0(o.x), r0(o.y), orbTier(o.v)]),
     fb: fireballs.map(f => [r0(f.x), r0(f.y), r0(f.vx), r0(f.vy), FB_KINDS.indexOf(f.kind), r2(f.life), r2(f.max)]),
     pd: puddles.map(p => [r0(p.x), r0(p.y), p.r, r1(p.t), p.max]),
-    pk: pickups.map(p => [r0(p.x), r0(p.y), p.kind === 'hp' ? 1 : 0, r1(p.t)]),
+    pk: pickups.map(p => [r0(p.x), r0(p.y), p.kind === 'hp' ? 1 : 0, r1(p.t), p.wi === undefined ? -1 : p.wi]),
     bl: [...blockHp].map(([i, b]) => [i, grid[i], Math.max(1, Math.round(100 * b.hp / b.max)), b.lv || 1]),
     fi: fires.map(f => [r0(f.x), r0(f.y), f.r, r1(f.t), f.max]),
     bx: boxes.map(b => [b.id, r0(b.x), r0(b.y), r2(b.prog), b.open > 0 ? 1 : 0]),
@@ -2388,7 +2394,7 @@ function applySnap(s) {
   orbs = (s.xo || []).map(a => ({ x: a[0], y: a[1], tier: a[2] }));
   fireballs = s.fb.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], kind: FB_KINDS[a[4]] || 'orb', life: a[5], max: a[6] }));
   puddles = s.pd.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4] }));
-  pickups = s.pk.map(a => ({ x: a[0], y: a[1], kind: a[2] ? 'hp' : 'ammo', t: a[3] }));
+  pickups = s.pk.map(a => ({ x: a[0], y: a[1], kind: a[2] ? 'hp' : 'ammo', t: a[3], wi: a[4] === undefined ? -1 : a[4] }));
   // bloques: el mapa del invitado se sincroniza para que choques con ellos igual que el anfitrión
   const keep = new Set();
   for (const a of s.bl || []) { keep.add(a[0]); grid[a[0]] = a[1]; blockHp.set(a[0], { hp: a[2], max: 100, lv: a[3] || 1 }); }
@@ -2683,6 +2689,12 @@ function draw() {
     box(p.x, p.y, 16, 12, 10, 3 + bob, p.kind === 'hp' ? '#e8e0d0' : '#8a6a32');
     ctx.fillStyle = p.kind === 'hp' ? '#d22' : '#ffd040';
     if (p.kind === 'hp') { ctx.fillRect(p.x - 1.5, p.y - 19 - bob, 3, 9); ctx.fillRect(p.x - 4.5, p.y - 16 - bob, 9, 3); }
+    else if (WEAPONS[p.wi]) { // caja de munición con el ícono de su arma
+      ctx.fillStyle = 'rgba(20,14,8,.8)'; roundRect(p.x - 20, p.y - 46 - bob, 40, 22, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,208,64,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+      drawWIcon(WEAPONS[p.wi].id, p.x, p.y - 35 - bob, 36, 17);
+      ctx.fillStyle = '#ffd040'; ctx.fillRect(p.x - 4, p.y - 17 - bob, 2, 5); ctx.fillRect(p.x - 1, p.y - 17 - bob, 2, 5); ctx.fillRect(p.x + 2, p.y - 17 - bob, 2, 5);
+    }
     else { ctx.fillRect(p.x - 4, p.y - 17 - bob, 2, 5); ctx.fillRect(p.x - 1, p.y - 17 - bob, 2, 5); ctx.fillRect(p.x + 2, p.y - 17 - bob, 2, 5); }
   }
 
@@ -3163,9 +3175,10 @@ function newReveal(wi, st, isNew) {
 function closeReveal() { if (!reveal) return; reveal = null; $('revealgo').classList.remove('on'); if (state === 'reveal') { state = 'play'; last = performance.now(); } }
 document.getElementById('revealgo').onclick = () => { sfx.pick(); closeReveal(); };
 // Demostración: tu personaje dispara la nueva arma contra 3 zombis de prueba
-const DEMO_W = () => Math.min(W - 30, 420), DEMO_H = () => H < 500 ? 74 : 110;
-// los zombis de prueba se ponen al alcance del arma (el lanzallamas es de corto alcance)
-const demoZX = (w, st) => w.id === 'flame' ? 96 + (st >= 2 ? 14 : 0) + (st >= 4 ? 16 : 0) : w.id === 'shotgun' ? Math.min(DEMO_W() - 110, 210) : DEMO_W() - 110;
+// el cuadro de prueba mide lo justo: tu personaje, el alcance del arma y 3 zombis
+const demoZX = (w, st) => w.id === 'flame' ? 96 + (st >= 2 ? 14 : 0) + (st >= 4 ? 16 : 0) : w.id === 'shotgun' ? 150 : 165;
+const DEMO_W = () => { const w = WEAPONS[reveal.wi]; return Math.min(W - 30, w.id === 'build' ? 240 : demoZX(w, reveal.st) + 3 * 38 + 18); };
+const DEMO_H = () => H < 500 ? 66 : 84;
 function updateDemo(dt) {
   const d = reveal && reveal.demo; if (!d) return;
   const w = WEAPONS[reveal.wi], st = reveal.st, dw = DEMO_W(), dh = DEMO_H(), y0 = dh * 0.78, zx = demoZX(w, st);
@@ -3204,9 +3217,9 @@ function drawDemo(x, y) {
   ctx.strokeStyle = `rgba(${rarRGB(st)},.8)`; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); roundRect(0, 0, dw, dh, 12); ctx.clip();
   const sc = dh / 110;
-  ctx.font = '9px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillText('PRUEBA', 8, 13);
+  ctx.font = '8px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillText('PRUEBA', 7, 11);
   if (w.id === 'build') { // bloques: muestra cómo se ve el bloque con estas estrellas
-    for (let k = 0; k < 4; k++) { const bx = 50 + k * 44, by = y0 - 34; ctx.fillStyle = st >= 5 ? '#4a525c' : '#6a4422'; ctx.fillRect(bx, by + 12, 40, 24); ctx.fillStyle = st >= 5 ? '#9aa4b0' : '#a8743a'; ctx.fillRect(bx, by - 8, 40, 22);
+    for (let k = 0; k < 4; k++) { const bx = 34 + k * 44, by = y0 - 30; ctx.fillStyle = st >= 5 ? '#4a525c' : '#6a4422'; ctx.fillRect(bx, by + 12, 40, 24); ctx.fillStyle = st >= 5 ? '#9aa4b0' : '#a8743a'; ctx.fillRect(bx, by - 8, 40, 22);
       if (st >= 3) { ctx.fillStyle = st >= 4 ? '#e8ecf0' : '#b8bcc4'; for (let q = 0; q < 3; q++) { ctx.beginPath(); ctx.moveTo(bx + 6 + q * 13, by + 13); ctx.lineTo(bx + 10 + q * 13, by + 4); ctx.lineTo(bx + 14 + q * 13, by + 13); ctx.fill(); } } }
   } else {
     drawPerson({ x: 34, y: y0, r: 11, ang: 0, walk: 0 }, { body: PCOLORS[0], head: '#f0d2a8', legs: '#2a2a35', eyes: '#1a1a1a', gun: 18 + (st - 1) * 1.5, gunColor: st >= 2 ? rarCol(st) : undefined, s: Math.max(0.7, sc) });
