@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.20.0">
+<meta name="game-version" content="1.21.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -62,6 +62,35 @@
   #revealgo.on{display:block}
   @keyframes goPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
   .menurow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:96vw}
+  .pix{image-rendering:pixelated;image-rendering:crisp-edges;position:static;inset:auto;display:block;touch-action:auto}
+  #menu .logo{display:flex;align-items:center;justify-content:center;gap:.22em;font-size:clamp(26px,min(10vmin,9vw),76px);margin:0 0 2px}
+  #logoic{width:1.25em;height:1.25em;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+  .carwrap{position:relative;width:100vw;display:flex;align-items:center}
+  #carousel{--sw:min(70vw,290px);position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50vw - var(--sw) / 2);width:100%;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #carousel::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 var(--sw);scroll-snap-align:center;box-sizing:border-box;border-radius:22px;padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 20%,rgba(120,80,30,.55),rgba(26,18,12,.96) 70%);border:3px solid rgba(255,207,74,.3);box-shadow:0 10px 30px rgba(0,0,0,.55);transition:transform .25s,opacity .25s,border-color .25s;transform:scale(.84);opacity:.45}
+  .slide.cur{transform:scale(1);opacity:1;border-color:#ffcf4a}
+  .slide h3{font-family:'Bungee','Arial Black',sans-serif;font-weight:400;margin:4px 0 2px;font-size:clamp(20px,5.5vmin,30px);color:#ffcf4a;text-shadow:0 3px 0 #8a3b12}
+  .slide p{font-size:clamp(12px,3vmin,15px);margin:2px 6px 2px;min-height:1.2em}
+  .slide .sic{width:clamp(60px,17vmin,108px);height:clamp(60px,17vmin,108px);animation:icBob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4))}
+  .slide.cur .sic{animation:icBob 1.2s ease-in-out infinite}
+  @keyframes icBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+  .slide button.big{margin:8px 0 0;padding:10px 26px;font-size:clamp(18px,5vmin,26px)}
+  .carr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;margin:0;padding:2px 14px 6px;font-size:30px;line-height:1;background:rgba(0,0,0,.5);color:#ffcf4a;box-shadow:none;border-radius:50%;border:2px solid rgba(255,207,74,.5)}
+  .carr:active{transform:translateY(-50%) scale(.9);box-shadow:none}
+  #carprev{left:calc(env(safe-area-inset-left) + 8px)} #carnext{right:calc(env(safe-area-inset-right) + 8px)}
+  #dots{display:flex;gap:7px;justify-content:center;margin-top:4px}
+  #dots b{width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.25);transition:.2s;cursor:pointer}
+  #dots b.on{background:#ffcf4a;width:24px}
+  #mapsel{display:flex;gap:8px;margin:4px 0 0}
+  .mapc{margin:0;padding:6px 10px;font-size:13px;line-height:1.15;background:#3a2a1a;color:#f3e9d8;box-shadow:0 3px 0 #1a120a;border:2px solid transparent;border-radius:12px}
+  .mapc.sel{border-color:#ffcf4a;background:#5a3e1e;color:#ffcf4a}
+  .mapc.lock{opacity:.55}
+  .mapc small{display:block;font-size:10px;font-weight:600;opacity:.85}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .mapc.no{animation:shake .25s 2}
+  @media (max-height:500px){#carousel{--sw:min(46vw,280px);padding-top:6px;padding-bottom:6px}.slide{padding:8px 10px 10px}.slide .sic{width:52px;height:52px}#tip{display:none}}
   .menurow button{font-size:clamp(14px,3.6vmin,18px);padding:10px 16px;margin:8px 3px 4px}
   .topbar{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px)}
   .coins{display:inline-block;background:#2d241c;border:2px solid #ffcf4a;border-radius:20px;padding:4px 12px;font-weight:800;color:#ffcf4a;white-space:nowrap;font-size:16px}
@@ -114,20 +143,22 @@
 
 <div id="menu" class="screen on">
   <div class="topbar"><span class="coins">🪙 <span class="coinval">0</span></span></div>
-  <div class="logo">ZOMBICHOS<small>HORDA MUTANTE</small></div>
-  <div class="row">
-    <button id="play" class="big">▶ JUGAR</button>
-    <button id="online" class="big online">🌐 EN LÍNEA</button>
+  <div class="logo"><canvas id="logoic" class="pix"></canvas><span>ZOMBICHOS<small>HORDA MUTANTE</small></span></div>
+  <div class="carwrap">
+    <button class="carr" id="carprev" aria-label="Anterior">‹</button>
+    <div id="carousel">
+      <div class="slide cur"><canvas class="sic pix" data-ic="zombie"></canvas><h3>JUGAR</h3><div id="mapsel"></div><button id="play" class="big">▶ JUGAR</button></div>
+      <div class="slide"><canvas class="sic pix" data-ic="online"></canvas><h3>EN LÍNEA</h3><p>Juega con hasta 4 amigos con un código de sala</p><button id="online" class="big online">🌐 ENTRAR</button></div>
+      <div class="slide"><canvas class="sic pix" data-ic="coin"></canvas><h3>TIENDA</h3><p>Mejora a tu personaje con tus monedas</p><button class="big" data-go="shop">⬆️ MEJORAR</button></div>
+      <div class="slide"><canvas class="sic pix" data-ic="trophy"></canvas><h3>RÉCORDS</h3><p id="best">Tus mejores partidas</p><button class="big" data-go="records">🏆 VER</button></div>
+      <div class="slide"><canvas class="sic pix" data-ic="gear"></canvas><h3>AJUSTES</h3><p>Sonido, nombre y más</p><button class="big" data-go="settings">⚙️ ABRIR</button></div>
+      <div class="slide"><canvas class="sic pix" data-ic="help"></canvas><h3>CÓMO JUGAR</h3><p>Armas, zombis, jefes y mapas</p><button class="big" data-go="help">❓ LEER</button></div>
+    </div>
+    <button class="carr" id="carnext" aria-label="Siguiente">›</button>
   </div>
-  <div class="menurow">
-    <button class="sec" data-go="shop">⬆️ Mejoras</button>
-    <button class="sec" data-go="records">🏆 Récords</button>
-    <button class="sec" data-go="help">❓ Cómo jugar</button>
-    <button class="sec" data-go="settings">⚙️ Ajustes</button>
-  </div>
-  <p id="best" class="small"></p>
+  <div id="dots"></div>
   <p class="small" id="ver" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 6px);right:calc(env(safe-area-inset-right) + 12px);margin:0"></p>
-  <p class="small" id="tip">Tip: en Safari usa “Compartir → Agregar a inicio” y gira el iPhone en horizontal.</p>
+  <p class="small" id="tip">Tip: en Safari usa “Compartir → Agregar a inicio”.</p>
 </div>
 
 <div id="shop" class="screen panel">
@@ -146,7 +177,16 @@
     <h3>Controles</h3>
     <p>📱 <b>Pulgar izquierdo:</b> moverte. <b>Pulgar derecho:</b> apuntar y disparar. Abajo al centro está la <b>barra de armas</b>: toca la que quieras para cambiarla al instante.</p>
     <p>💻 <b>Computadora:</b> WASD para moverte, mouse para apuntar y disparar, Q/E o 1‑8 para cambiar de arma, Shift para rodar, P para pausar.</p>
-    <h3>Enemigos</h3>
+    <h3>Mapas 🗺️</h3>
+    <p>📦 <b>Bodega:</b> el primer mapa, lleno de estantes y pilas de cajas. Pasa la <b>oleada 20</b> aquí para desbloquear el siguiente.</p>
+    <p>🏥 <b>Hospital:</b> pasillos y cuartos de un hospital infestado. Los zombis salen por los pasillos y por los cuartos de los pacientes. Cada mapa tiene sus propios zombis y jefes. Elige el mapa en el menú, en la tarjeta <b>JUGAR</b>.</p>
+    <h3>Zombis del Hospital 🏥</h3>
+    <p>🧑‍⚕️ <b>Enfermero:</b> el zombi base del hospital. · 🛏️ <b>Paciente fugado:</b> corre en bata, rápido y frágil (oleada 3).</p>
+    <p>💉 <b>Doctor:</b> avienta jeringas con sedante en línea recta; si te pegan te vuelves lento un momento (oleada 2).</p>
+    <p>🩸 <b>Sacasangre:</b> si te alcanza <b>te inmoviliza y te saca sangre</b> con su jeringa gigante (ella se cura). ¡Rueda para soltarte! (oleada 7).</p>
+    <p>🛒 <b>Camillero:</b> embiste con su camilla, que lo cubre de frente: dispárale de lado o por detrás (oleada 5).</p>
+    <p>☠️ <b>El Cirujano</b> (oleada 10): avienta abanicos de bisturís, pastillas y frascos de formol. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
+    <h3>Enemigos de la Bodega 📦</h3>
     <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
     <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
     <p>🤢 <b>Escupidor:</b> vomita ácido en arco. El golpe duele y el charco <b>te hace lento</b> (desde la oleada 2).</p>
@@ -361,20 +401,68 @@ const sfx = {
 const T = 40, GW = 35, GH = 25, WW = GW * T, WH = GH * T;
 const WALL = 1, SPAWN = 2, BLOCK = 3, TNT = 4;
 const grid = new Uint8Array(GW * GH);
-(function buildMap() {
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++)
-    if (x === 0 || y === 0 || x === GW - 1 || y === GH - 1) grid[y * GW + x] = WALL;
-  const doors = [];
-  for (const x of [9, 10, 11, 23, 24, 25]) { doors.push([x, 0], [x, GH - 1]); }
-  for (const y of [11, 12, 13]) { doors.push([0, y], [GW - 1, y]); }
-  for (const [x, y] of doors) grid[y * GW + x] = SPAWN;
-  const blocks = [[5, 4, 3, 2], [27, 4, 3, 2], [5, 19, 3, 2], [27, 19, 3, 2], [15, 10, 5, 1], [15, 14, 5, 1],
-    [11, 8, 1, 3], [23, 14, 1, 3], [16, 4, 3, 1], [16, 20, 3, 1], [4, 11, 1, 3], [30, 11, 1, 3]];
-  for (const [bx, by, bw, bh] of blocks)
-    for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) grid[y * GW + x] = WALL;
-})();
+// decoración de cada muro: 0 muro, 1 cajas, 2 estante, 3 cama, 4 camilla, 5 recepción, 6 gabinete
+const deco = new Uint8Array(GW * GH);
 const spawnTiles = [];
-for (let i = 0; i < grid.length; i++) if (grid[i] === SPAWN) spawnTiles.push(i);
+// ---------- Mapas ----------
+let MAP = 'bodega';
+const mapUnlocked = id => !MAPS[id] || !MAPS[id].need || (save.mapBest.bodega || 0) >= MAPS[id].need;
+const MAPS = {
+  bodega: { name: 'BODEGA', ic: '📦', ds: 'Una bodega abandonada llena de cajas', need: 0 },
+  hospital: { name: 'HOSPITAL', ic: '🏥', ds: 'Pasillos de un hospital infestado', need: 20 },
+};
+const HOSP_MAP = [
+    '###SS##########SSS##########SS#####',
+    '#......#......#.....#......#......#',
+    '#.b..b.#.b..b.#..g..#.b..b.#.b..b.#',
+    '#.b..b.#.b..b.#..g..#.b..b.#.b..b.#',
+    '#......#.......................l..#',
+    '#l.....#.......................l..#',
+    '#......#......#.....#......#......#',
+    '#......#......#.....#......#......#',
+    '#......#......#.....#......#......#',
+    '###...######...#...#...######...###',
+    '#.................................#',
+    'S.....gg......................gg..S',
+    'S...............ddd...............S',
+    'S.................................S',
+    '#.................................#',
+    '###...######...#...#...######...###',
+    '#......#......#.....#......#......#',
+    '#......#......#.....#......#......#',
+    '#......#......#.....#......#......#',
+    '#l.....#.......................l..#',
+    '#......#.......................l..#',
+    '#.b..b.#.b..b.#..g..#.b..b.#.b..b.#',
+    '#.b..b.#.b..b.#..g..#.b..b.#.b..b.#',
+    '#......#......#.....#......#......#',
+    '###SS##########SSS##########SS#####'
+  ];
+function buildMap(id) {
+  MAP = MAPS[id] ? id : 'bodega'; grid.fill(0); deco.fill(0);
+  if (MAP === 'hospital') {
+    const D = { b: 3, g: 4, d: 5, l: 6 };
+    HOSP_MAP.forEach((row, y) => [...row].forEach((ch, x) => {
+      const i = y * GW + x;
+      if (ch === '#') grid[i] = WALL; else if (ch === 'S') grid[i] = SPAWN; else if (D[ch]) { grid[i] = WALL; deco[i] = D[ch]; }
+    }));
+  } else {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++)
+      if (x === 0 || y === 0 || x === GW - 1 || y === GH - 1) grid[y * GW + x] = WALL;
+    const doors = [];
+    for (const x of [9, 10, 11, 23, 24, 25]) { doors.push([x, 0], [x, GH - 1]); }
+    for (const y of [11, 12, 13]) { doors.push([0, y], [GW - 1, y]); }
+    for (const [x, y] of doors) grid[y * GW + x] = SPAWN;
+    // obstáculos de la bodega: estantes con mercancía y pilas de cajas
+    const blocks = [[5, 4, 3, 2, 2], [27, 4, 3, 2, 2], [5, 19, 3, 2, 2], [27, 19, 3, 2, 2], [15, 10, 5, 1, 2], [15, 14, 5, 1, 2],
+      [11, 8, 1, 3, 1], [23, 14, 1, 3, 1], [16, 4, 3, 1, 1], [16, 20, 3, 1, 1], [4, 11, 1, 3, 1], [30, 11, 1, 3, 1]];
+    for (const [bx, by, bw, bh, dk] of blocks)
+      for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) { grid[y * GW + x] = WALL; deco[y * GW + x] = dk; }
+  }
+  spawnTiles.length = 0;
+  for (let i = 0; i < grid.length; i++) if (grid[i] === SPAWN) spawnTiles.push(i);
+}
+buildMap('bodega');
 const tileAt = (x, y) => {
   const gx = Math.floor(x / T), gy = Math.floor(y / T);
   if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return -1;
@@ -388,6 +476,7 @@ floor.width = WW; floor.height = WH;
 const fctx = floor.getContext('2d');
 function paintFloor() {
   fctx.clearRect(0, 0, WW, WH);
+  if (MAP === 'hospital') return paintHospital();
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
     const v = grid[y * GW + x];
     fctx.fillStyle = v === SPAWN ? '#1d1712' : ((x + y) & 1 ? '#6d5f4c' : '#665846');
@@ -409,6 +498,7 @@ function paintFloor() {
       if (Math.random() < 0.05) { fctx.fillStyle = 'rgba(40,30,20,.35)'; fctx.beginPath(); fctx.ellipse(x * T + 20, y * T + 20, rand(8, 16), rand(5, 10), rand(0, 3), 0, 6.283); fctx.fill(); }
     }
   }
+  paintBodegaExtras();
   // sombra suave al pie de los muros (oclusión ambiental)
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
     if (grid[y * GW + x] !== WALL) continue;
@@ -423,6 +513,49 @@ function paintFloor() {
       fctx.fillStyle = g; fctx.fillRect((x + 1) * T, y * T, 10, T);
     }
   }
+}
+// Bodega: líneas amarillas de los pasillos de montacargas y marcas de tarimas
+function paintBodegaExtras() {
+  fctx.fillStyle = 'rgba(230,190,40,.55)';
+  for (const y of [2.5, 21.5]) for (let x = 2; x < GW - 2; x += 1) fctx.fillRect(x * T + 4, y * T - 2, T - 10, 5);
+  for (const x of [2.5, 32.5]) for (let y = 3; y < GH - 3; y++) fctx.fillRect(x * T - 2, y * T + 4, 5, T - 10);
+  // franjas de peligro junto a las puertas
+  for (const i of spawnTiles) {
+    const gx = i % GW, gy = (i / GW) | 0, nx = gx === 0 ? 1 : gx === GW - 1 ? GW - 2 : gx, ny = gy === 0 ? 1 : gy === GH - 1 ? GH - 2 : gy;
+    for (let k = 0; k < 4; k++) { fctx.fillStyle = k % 2 ? 'rgba(20,20,20,.55)' : 'rgba(240,200,40,.6)'; fctx.fillRect(nx * T + k * 10, ny * T + (gy === 0 ? 0 : gy === GH - 1 ? T - 6 : 0), 10, gy === 0 || gy === GH - 1 ? 6 : T); }
+  }
+  // marcas de tarimas en el piso
+  for (const [x, y] of [[8, 6], [25, 6], [8, 17], [25, 17], [20, 3], [13, 20]]) {
+    fctx.strokeStyle = 'rgba(30,20,10,.35)'; fctx.lineWidth = 2; fctx.strokeRect(x * T + 4, y * T + 4, T * 2 - 8, T - 8);
+    fctx.fillStyle = 'rgba(30,20,10,.18)'; for (let k = 0; k < 4; k++) fctx.fillRect(x * T + 8 + k * 18, y * T + 6, 8, T - 12);
+  }
+}
+// Hospital: azulejo blanco-azulado, franja verde al pie de los muros, huellas y manchas de sangre
+function paintHospital() {
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const v = grid[y * GW + x];
+    fctx.fillStyle = v === SPAWN ? '#14201e' : ((x + y) & 1 ? '#b8c8c6' : '#aebfbd');
+    fctx.fillRect(x * T, y * T, T, T);
+    if (v === SPAWN) continue;
+    fctx.fillStyle = 'rgba(60,80,80,.18)'; fctx.fillRect(x * T, y * T, T, 1.5); fctx.fillRect(x * T, y * T, 1.5, T);
+    fctx.fillStyle = 'rgba(60,80,80,.12)'; fctx.fillRect(x * T + T / 2, y * T, 1, T); fctx.fillRect(x * T, y * T + T / 2, T, 1);
+    if (Math.random() < 0.2) { fctx.fillStyle = 'rgba(40,50,40,.08)'; fctx.fillRect(x * T, y * T, T, T); }
+    if (Math.random() < 0.04) { fctx.fillStyle = 'rgba(120,20,20,.35)'; fctx.beginPath(); fctx.ellipse(x * T + 20, y * T + 20, rand(6, 14), rand(4, 9), rand(0, 3), 0, 6.283); fctx.fill(); }
+  }
+  // franja verde de pasillo de hospital al pie de los muros
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    if (grid[y * GW + x] !== WALL || deco[y * GW + x]) continue;
+    if (y + 1 < GH && grid[(y + 1) * GW + x] === 0) {
+      fctx.fillStyle = 'rgba(40,140,110,.35)'; fctx.fillRect(x * T, (y + 1) * T, T, 4);
+      const g = fctx.createLinearGradient(0, (y + 1) * T, 0, (y + 1) * T + 16); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      fctx.fillStyle = g; fctx.fillRect(x * T, (y + 1) * T, T, 16);
+    }
+  }
+  // rastro de huellas de sangre por el pasillo
+  fctx.fillStyle = 'rgba(110,15,15,.45)';
+  for (let k = 0; k < 26; k++) { const x = 3 * T + k * 44, y = 12 * T + Math.sin(k * 0.7) * 30 + (k % 2 ? 8 : -8); fctx.beginPath(); fctx.ellipse(x, y, 5, 3, 0, 0, 6.283); fctx.fill(); }
+  // letrero en el piso de la recepción
+  fctx.fillStyle = 'rgba(200,40,40,.35)'; fctx.fillRect(17 * T - 5, 10 * T + 6, 10, 28); fctx.fillRect(17 * T - 14, 10 * T + 15, 28, 10);
 }
 function splat(x, y, color, n, size) {
   fctx.fillStyle = color;
@@ -578,6 +711,8 @@ function loadSave() {
   d.stats = Object.assign({ games: 0, kills: 0, bosses: 0, coinsEarned: 0, bestWave: 0, bestLevel: 0, time: 0 }, d.stats || {});
   d.sound = d.sound !== false;
   d.name = typeof d.name === 'string' ? d.name.slice(0, 12) : '';
+  d.mapBest = Object.assign({ bodega: Math.max(0, (d.stats.bestWave | 0) - 1), hospital: 0 }, d.mapBest || {}); // oleada más alta completada en cada mapa
+  d.map = d.map === 'hospital' ? 'hospital' : 'bodega';
   return d;
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
@@ -610,10 +745,10 @@ const isHost = () => NET.role === 'host';
 let evQueue = [];
 
 // ---------- Efectos visuales/sonoros (el anfitrión los reenvía a los demás) ----------
-const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armored', 'bomber', 'healer', 'leaper', 'mother', 'pylon'];
-const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11, leaper: 10, mother: 18, pylon: 16 };
+const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armored', 'bomber', 'healer', 'leaper', 'mother', 'pylon', 'nurse', 'patient', 'doctor', 'phlebo', 'orderly'];
+const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11, leaper: 10, mother: 18, pylon: 16, nurse: 11, patient: 10, doctor: 12, phlebo: 12, orderly: 16 };
 const BLOOD = { spitter: '#9acd32', boss: '#5a3a7a', thrower: '#5a2a4a' };
-const GIBS = { spitter: '#b4dc32', boss: '#9a6ad0', thrower: '#8a7a9a', armored: '#8a96a4', bomber: '#c8401a', healer: '#e8e0c8', leaper: '#5aa0a0', mother: '#c07aa0', pylon: '#7ad8ff' };
+const GIBS = { spitter: '#b4dc32', boss: '#9a6ad0', thrower: '#8a7a9a', armored: '#8a96a4', bomber: '#c8401a', healer: '#e8e0c8', leaper: '#5aa0a0', mother: '#c07aa0', pylon: '#7ad8ff', nurse: '#3ab0a8', patient: '#a8c8e8', doctor: '#f4f4f0', phlebo: '#e86a9a', orderly: '#3a6aa0' };
 const SPLAT = { spitter: 'rgba(120,160,20,.7)', boss: 'rgba(80,50,110,.8)', thrower: 'rgba(90,40,70,.75)' };
 const PCOLORS = ['#2f6fb3', '#c0392b', '#8e44ad', '#d68910'];
 // colores de las armas al máximo de estrellas
@@ -820,7 +955,8 @@ function checkMissions(dt) {
   }
 }
 function newGame() {
-  resetWorld(); pickMissions(); toasts.push({ txt: '🎯 Tienes 3 misiones: míralas en pausa', t: 4 });
+  if (!mapUnlocked(save.map)) save.map = 'bodega';
+  buildMap(save.map); resetWorld(); pickMissions(); toasts.push({ txt: '🎯 Tienes 3 misiones: míralas en pausa', t: 4 });
   P = makePlayer(NET.myId, myName(), myMeta(), 0);
   players.push(P);
   computeFlow();
@@ -843,6 +979,10 @@ const MODS = {
 const MOD_WAVE = { lluvia: 11, sangre: 13 };
 function startWave() {
   wave++;
+  if (MAP === 'bodega' && wave === 21 && (save.mapBest.bodega || 0) < 20) { // ¡completaste la oleada 20!
+    save.mapBest.bodega = 20; persist();
+    setTimeout(() => fx('banner', '🏥 ¡DESBLOQUEASTE EL HOSPITAL!\nmíralo en el menú: JUGAR → HOSPITAL', 4, 'wave'), 3200);
+  }
   const n = players.length, mul = 1 + 0.5 * (n - 1);
   for (const pl of players) {
     for (const b of pl.buffs) b.waves--;
@@ -869,9 +1009,10 @@ function startWave() {
     toSpawn = leftover + Math.round(Math.min(6 + wave, 30) * mul);
     msg += '\n☠ JEFE: ' + spawnBoss() + ' ☠';
   } else if (wave % 5 === 0) {
-    msg += wave >= 15 ? '\n★ MINI-JEFES: 2 BRUTOS + SALTADOR DORADOS ★' : '\n★ MINI-JEFE: BRUTO DORADO ★';
-    spawnEnemy('brute', true, 4, 22);
-    if (wave >= 15) { spawnEnemy('brute', true, 4, 22); spawnEnemy('leaper', true, 3, 14); }
+    const bn = MAP === 'hospital' ? 'CAMILLERO' : 'BRUTO';
+    msg += wave >= 15 ? '\n★ MINI-JEFES: 2 ' + bn + 'S + SALTADOR DORADOS ★' : '\n★ MINI-JEFE: ' + bn + ' DORADO ★';
+    spawnEnemy(mt('brute'), true, 4, 22);
+    if (wave >= 15) { spawnEnemy(mt('brute'), true, 4, 22); spawnEnemy('leaper', true, 3, 14); }
   } else if (newMut) msg += '\n🧬 ' + MUT_INFO[newMut][0] + '\n' + MUT_INFO[newMut][1];
   else if (mod) msg += '\n' + MODS[mod][0] + ' · ' + MODS[mod][1];
   waveTotal = toSpawn + enemies.length;
@@ -879,7 +1020,8 @@ function startWave() {
   waveTimeMax = waveTimer = (wave % 10 === 0 ? 75 : 28 + Math.min(wave, 20) * 1.6) + (enemies.length ? 6 : 0); waveCleared = false;
   fx('banner', msg, msg.includes('\n') ? 3 : 2.2, 'wave');
   if (wave >= 3 && wave % 3 === 0 && !boxes.length) spawnBox(); // una caja cada 3 oleadas
-  const FIRST = { 2: 'spitter', 3: 'runner', 4: 'thrower', 5: 'brute', 6: 'healer', 7: 'armored', 8: 'bomber', 10: 'boss', 11: 'leaper', 13: 'mother' };
+  const FIRST = MAP === 'hospital' ? { 2: 'doctor', 3: 'patient', 5: 'orderly', 7: 'phlebo', 8: 'bomber', 10: 'boss', 12: 'leaper' }
+    : { 2: 'spitter', 3: 'runner', 4: 'thrower', 5: 'brute', 6: 'healer', 7: 'armored', 8: 'bomber', 10: 'boss', 11: 'leaper', 13: 'mother' };
   if (FIRST[wave]) fx('newEnemy', TYPES.indexOf(FIRST[wave]));
 }
 function bossJump(e, tg, t) {
@@ -903,13 +1045,13 @@ function spawnPylons(e, n) {
 }
 function bossRing(e, off) {
   const n = 14 + (e.phase || 1) * 4, a0 = rand(0, 6.28) + off;
-  for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.283; fireballs.push({ kind: 'orb', x: e.x, y: e.y, vx: Math.cos(a) * 175, vy: Math.sin(a) * 175, life: 3.5, max: 3.5 }); }
+  for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.283; fireballs.push({ kind: MAP === 'hospital' ? 'pill' : 'orb', x: e.x, y: e.y, vx: Math.cos(a) * 175, vy: Math.sin(a) * 175, life: 3.5, max: 3.5 }); }
   fx('sfx', 'fire', 6);
 }
 // el jefe llama refuerzos alrededor suyo (desde la fase 2 incluye una bombita)
 function bossSummon(e, n) {
   for (let k = 0; k < n; k++) {
-    const type = k === 0 && e.phase >= 2 ? (e.armor && e.phase === 2 ? 'mother' : 'bomber') : Math.random() < 0.35 ? 'runner' : 'zombie';
+    const type = mt(k === 0 && e.phase >= 2 ? (e.armor && e.phase === 2 ? 'mother' : 'bomber') : Math.random() < 0.35 ? 'runner' : 'zombie');
     if (!spawnEnemy(type)) continue;
     const z = enemies[enemies.length - 1], a = rand(0, 6.28), r = rand(50, 110);
     z.x = e.x + Math.cos(a) * r; z.y = e.y + Math.sin(a) * r; collideWalls(z, false);
@@ -934,6 +1076,7 @@ function rollMutation(type) {
   if (!av.length || Math.random() > (mod === 'sangre' ? 1 : Math.min(0.5, (wave - 5) * 0.04))) return '';
   return av[(Math.random() * av.length) | 0];
 }
+const BOSS_NAMES_H = ['El Cirujano', 'La Directora', 'Doctor Muerte', 'El Forense', 'La Jefa de Quirófano'];
 const BOSS_NAMES = ['El Carnicero', 'El Coloso Blindado', 'Rey Podrido', 'El Coloso', 'Señor del Abismo'];
 function spawnBoss() {
   bossCount++;
@@ -945,7 +1088,7 @@ function spawnBoss() {
   }
   const x = (bi % GW + 0.5) * T, y = (((bi / GW) | 0) + 0.5) * T;
   const hp = 7000 * (1 + (bossCount - 1) * 0.8) * (1 + 0.5 * (players.length - 1));
-  const name = BOSS_NAMES[(bossCount - 1) % BOSS_NAMES.length] + (bossCount > BOSS_NAMES.length ? ' ' + Math.ceil(bossCount / BOSS_NAMES.length) : '');
+  const name = (MAP === 'hospital' ? BOSS_NAMES_H : BOSS_NAMES)[(bossCount - 1) % 5] + (bossCount > 5 ? ' ' + Math.ceil(bossCount / 5) : '');
   enemies.push({ id: nextId++, type: 'boss', name, x, y, r: 26, hp, max: hp, speed: 50 + bossCount * 3, dmg: 40 * bossCount ** 0.5, pts: 1000 * bossCount, xp: 60 + bossCount * 25,
     atk: 0, flash: 0, ang: 0, shoot: 2.5, walk: 0, windup: 0, charge: 0, cvx: 0, cvy: 0, phase: 1, h: 0, armor: bossCount >= 2 });
   if (bossCount >= 2) setTimeout(() => fx('toast', '🛡️ Viene blindado: las balas casi no le hacen nada. Usa 🔥 o 🔷'), 3200);
@@ -954,7 +1097,22 @@ function spawnBoss() {
 }
 // el daño de los enemigos sube cada oleada (suave al inicio, fuerte después): oleada 5 ×1.18 · 10 ×1.63 · 20 ×2.53
 const edm = () => 1 + Math.max(0, wave - 3) * 0.09;
+// equivalencias: el mismo papel en cada mapa (normal, corredor, bruto, especial)
+const mt = t => MAP === 'hospital' ? ({ zombie: 'nurse', runner: 'patient', brute: 'orderly', mother: 'phlebo', spitter: 'doctor' })[t] || t : t;
 function pickType() {
+  if (MAP === 'hospital') {
+    const o = [['nurse', mod === 'enjambre' ? 3 : Math.max(0.35, 1.05 - wave * 0.05)]];
+    if (wave >= 2) o.push(['doctor', 0.2]);
+    if (wave >= 3) o.push(['patient', mod === 'estampida' ? 4 : 0.35]);
+    if (wave >= 5) o.push(['orderly', 0.12]);
+    if (wave >= 7) o.push(['phlebo', 0.13]);
+    if (wave >= 8) o.push(['bomber', 0.1]);
+    if (wave >= 12) o.push(['leaper', 0.12]);
+    let tt = 0; for (const q of o) tt += q[1];
+    let rr = Math.random() * tt;
+    for (const q of o) { rr -= q[1]; if (rr <= 0) return q[0]; }
+    return 'nurse';
+  }
   const opts = [['zombie', mod === 'enjambre' ? 3 : Math.max(0.35, 1.05 - wave * 0.05)]];
   if (wave >= 2) opts.push(['spitter', 0.18]);
   if (wave >= 3) opts.push(['runner', mod === 'estampida' ? 4 : 0.35]);
@@ -990,6 +1148,11 @@ function spawnEnemy(force, gold, extra = 1, radius) {
       leaper: { hp: 70, speed: rand(70, 82), dmg: 16, pts: 35, xp: 8 },
       mother: { hp: 420, speed: 34, dmg: 22, pts: 80, xp: 18 },
       pylon: { hp: 1, speed: 0, dmg: 0, pts: 300, xp: 12 },
+      nurse: { hp: 48, speed: rand(54, 72), dmg: 13, pts: 10, xp: 3 },
+      patient: { hp: 30, speed: rand(110, 128), dmg: 9, pts: 15, xp: 4 },
+      doctor: { hp: 85, speed: 62, dmg: 10, pts: 30, xp: 7 },
+      phlebo: { hp: 120, speed: 66, dmg: 0, pts: 45, xp: 10 },
+      orderly: { hp: 260, speed: 44, dmg: 28, pts: 40, xp: 12 },
     }[type];
     enemies.push({ id: nextId++, type, gold: isGold, xp: base.xp * (isGold ? 3 : 1), x, y, r: radius || RADIUS[type], hp: base.hp * hpMul, max: base.hp * hpMul,
       speed: base.speed * (1 + Math.min(wave, 25) * 0.022) * (mod === 'enjambre' ? 1.15 : 1), dmg: base.dmg * edm(), pts: base.pts * (isGold ? 4 : 1),
@@ -1240,6 +1403,7 @@ function movePlayer(pl, mx, my, dt) {
   if (pl.grabT > 0) { pl.grabT -= dt; return; } // ¡te atraparon! solo rodando te sueltas
   let spd = pl.speed * (1 + bonus(pl, 'speed'));
   for (const pd of puddles) if (dist2(pd.x, pd.y, pl.x, pl.y) < (pd.r * 0.9) ** 2) { spd *= 0.45; pl.acid = 0.15; break; } // vómito: te hace lento
+  if (pl.sedT > 0) { pl.sedT -= dt; spd *= 0.6; } // jeringa con sedante
   for (const f of fires) if (dist2(f.x, f.y, pl.x, pl.y) < (f.r * 0.9) ** 2) { pl.burnT = 0.2; break; }
   pl.x += mx * spd * dt; pl.y += my * spd * dt;
   collideWalls(pl, true);
@@ -1606,6 +1770,7 @@ function damageEnemy(e, dmg, dx, dy, pl, silent, src) {
     if (m <= 0) return;
     dmg *= m;
   }
+  if (e.type === 'orderly' && src === 'bullet' && Math.cos(e.ang) * dx + Math.sin(e.ang) * dy < -0.4) { dmg *= 0.35; if (!silent) fx('ping', r0(e.x), r0(e.y)); silent = true; } // la camilla lo cubre de frente
   if (e.type === 'armored' && src === 'bullet') { dmg *= 0.3; if (!silent) fx('ping', r0(e.x), r0(e.y)); silent = true; } // casco de metal
   e.hp -= dmg * (1 + (pl ? bonus(pl, 'dmg') : 0)) * (pl && pl.fury > 0 ? 2 : 1); if (src !== 'dot') e.flash = 0.08;
   if (e.type !== 'boss' && e.type !== 'pylon' && !(e.gold && e.r > 20)) { e.x += dx * 4; e.y += dy * 4; }
@@ -1771,6 +1936,27 @@ function update(dt) {
     const d = Math.hypot(dx, dy) || 1;
     let dir = flowDir(e);
     if (!dir) dir = [dx / d, dy / d];
+    if (e.type === 'phlebo') { // SACASANGRE: te agarra, te inmoviliza y te saca sangre con una jeringa gigante
+      e.dcd = (e.dcd || 0) - dt;
+      if (e.drainT > 0) {
+        const pl = e.drainPl;
+        e.drainT -= dt; e.charge = e.drainT;
+        if (!pl || pl.dead || pl.dashT > 0 || pl.shield > 0 || dist2(pl.x, pl.y, e.x, e.y) > 80 * 80 || e.drainT <= 0) {
+          if (pl && pl.dashT > 0) fx('float', r0(pl.x), r0(pl.y) - 30, '¡TE SOLTASTE!', '#7ad3ff', pl.id);
+          e.drainT = 0; e.charge = 0; e.dcd = 3.5; e.drainPl = null;
+        } else {
+          pl.grabT = 0.25; pl.bleed = 0.3;
+          const dr = 9 * edm() * dt * Math.max(0.3, 1 - bonus(pl, 'armor'));
+          pl.hp -= dr; e.hp = Math.min(e.max * 1.5, e.hp + dr * 3); waveHits++;
+          e.hurtT = (e.hurtT || 0) - dt; if (e.hurtT <= 0) { e.hurtT = 0.45; fx('hurt', pl.id, r0(pl.x), r0(pl.y)); }
+          if (pl.hp <= 0) { playerDied(pl); e.drainT = 0; e.charge = 0; }
+          e.ang = Math.atan2(pl.y - e.y, pl.x - e.x);
+          continue; // se queda quieta mientras te saca sangre
+        }
+      } else if (e.dcd <= 0 && d < e.r + tg.r + 8 && !(tg.dashT > 0) && !(tg.shield > 0)) {
+        e.drainT = 2.4; e.drainPl = tg; e.charge = 2.4; fx('float', r0(tg.x), r0(tg.y) - 40, '🩸 ¡TE ESTÁ SACANDO SANGRE! ¡RUEDA!', '#ff6a7a', tg.id); fx('sfx', 'hurt'); continue;
+      }
+    }
     if (e.type === 'leaper') { // brinca sobre ti con aviso en el piso
       if (e.jump > 0) {
         e.jump -= dt; const k = 1 - e.jump / e.jumpMax;
@@ -1790,7 +1976,7 @@ function update(dt) {
       e.spawnT = (e.spawnT === undefined ? 3 : e.spawnT) - dt;
       if (e.spawnT <= 0) { e.spawnT = 4.5; brood(e, 2); }
     }
-    if (e.type === 'brute') {
+    if (e.type === 'brute' || e.type === 'orderly') {
       e.ccd = (e.ccd === undefined ? rand(2, 4) : e.ccd) - dt;
       if (e.windup > 0) { // aviso: banda roja hacia donde va a embestir
         e.windup -= dt; e.flash = Math.sin(e.windup * 30) > 0 ? 0.02 : 0;
@@ -1851,7 +2037,7 @@ function update(dt) {
         e.spiral -= dt; e.spT = (e.spT || 0) - dt;
         if (e.spT <= 0) {
           e.spT = 0.075; e.spA = (e.spA || 0) + 0.3; const arms = e.phase >= 3 ? 3 : 2;
-          for (let k = 0; k < arms; k++) { const aa = e.spA + k * 6.283 / arms; fireballs.push({ kind: 'orb', x: e.x, y: e.y, vx: Math.cos(aa) * 185, vy: Math.sin(aa) * 185, life: 3.5, max: 3.5 }); }
+          for (let k = 0; k < arms; k++) { const aa = e.spA + k * 6.283 / arms; fireballs.push({ kind: MAP === 'hospital' ? 'pill' : 'orb', x: e.x, y: e.y, vx: Math.cos(aa) * 185, vy: Math.sin(aa) * 185, life: 3.5, max: 3.5 }); }
           if (Math.random() < 0.3) fx('sfx', 'fire');
         }
         continue;
@@ -1875,9 +2061,15 @@ function update(dt) {
         let opts = ['charge', 'ring', 'slam'];
         if (e.phase >= 2) opts.push('summon', 'spiral', 'charge');
         if (e.phase >= 3) opts = ['hops', 'hops', 'hops', 'spiral', 'rain', 'charge', 'summon']; // fase final: casi puros saltos
+        if (MAP === 'hospital') opts.push('scalpels', 'scalpels');
         const pick = opts[(Math.random() * opts.length) | 0];
         e.shoot = e.phase === 1 ? rand(2.2, 3.0) : e.phase === 2 ? rand(1.8, 2.5) : rand(0.9, 1.4);
         if (pick === 'hops') { e.hops = e.armor ? 2 : 3; bossJump(e, tg, 0.7); continue; }
+        if (pick === 'scalpels') { // abanico de bisturís hacia ti
+          const a0 = Math.atan2(dy, dx), n = 5 + 2 * (e.phase || 1);
+          for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * 0.13; fireballs.push({ kind: 'scalpel', x: e.x, y: e.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, life: 2.6, max: 2.6 }); }
+          fx('sfx', 'slash', 5); continue;
+        }
         if (pick === 'charge' && d < 480 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.windup = e.phase >= 3 ? 0.6 : 0.8; e.ang = Math.atan2(dy, dx); e.chained = false; }
         else if (pick === 'slam') bossJump(e, tg, e.phase >= 3 ? 0.8 : 1.0); else if (pick === 'summon') bossSummon(e, 3 + e.phase);
         else if (pick === 'spiral') { e.spiral = e.phase >= 3 ? 2.6 : 2.0; fx('sfx', 'fire', 4); }
@@ -1886,7 +2078,7 @@ function update(dt) {
             const tx = tg.x + rand(-150, 150), ty = tg.y + rand(-110, 110);
             if (tileAt(tx, ty) === WALL) continue;
             const dd = Math.hypot(tx - e.x, ty - e.y) || 1, life = 1.1 + k * 0.08;
-            fireballs.push({ kind: 'acid', x: e.x, y: e.y, vx: (tx - e.x) / life, vy: (ty - e.y) / life, life, max: life });
+            fireballs.push({ kind: MAP === 'hospital' ? 'vial' : 'acid', x: e.x, y: e.y, vx: (tx - e.x) / life, vy: (ty - e.y) / life, life, max: life });
             zones.push({ x: r0(tx), y: r0(ty), r: 30, t: life, max: life, k: 1 });
           }
           fx('sfx', 'spit', 6);
@@ -1903,7 +2095,7 @@ function update(dt) {
     }
     const vl = Math.hypot(vx, vy) || 1;
     let spd = e.speed * (straggle ? 1.6 : 1);
-    const ranged = e.type === 'spitter' || e.type === 'thrower' || e.type === 'healer';
+    const ranged = e.type === 'spitter' || e.type === 'thrower' || e.type === 'healer' || e.type === 'doctor';
     if (ranged && d < 190 && lineOfSight(e.x, e.y, tg.x, tg.y)) spd *= 0.2;
     e.x += vx / vl * spd * dt; e.y += vy / vl * spd * dt;
     e.ang = Math.atan2(dy, dx);
@@ -1911,7 +2103,7 @@ function update(dt) {
       if (pl.dead || (pl.shield > 0 && !pl.choosing)) continue; // inmortal tras elegir carta: atraviesa zombis
       const qx = e.x - pl.x, qy = e.y - pl.y, qd = Math.hypot(qx, qy) || 0.01, rr = e.r + pl.r;
       if (qd < rr) { e.x += qx / qd * (rr - qd); e.y += qy / qd * (rr - qd); }
-      if (qd < rr + 5 && e.type !== 'bomber' && e.type !== 'spitter' && e.type !== 'thrower' && e.type !== 'healer') pl.grabN++;
+      if (qd < rr + 5 && e.type !== 'bomber' && e.type !== 'spitter' && e.type !== 'thrower' && e.type !== 'healer' && e.type !== 'doctor' && e.type !== 'phlebo') pl.grabN++;
       if (pl.dashT > 0 && qd < rr + 10) { e.x += qx / qd * 18; e.y += qy / qd * 18; } // rodar empuja a los que atraviesas
     }
     e.hitTile = -1;
@@ -1934,6 +2126,15 @@ function update(dt) {
           fx('sfx', 'spit'); e.mouthT = 0.3;
         }
         e.shoot = rand(2, 3.4);
+      }
+    } else if (e.type === 'doctor') { // avienta jeringas con sedante en línea recta
+      e.shoot -= dt;
+      if (e.shoot <= 0) {
+        if (d < 400 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
+          const a0 = Math.atan2(tg.y - e.y, tg.x - e.x), n = wave >= 12 ? 3 : 1;
+          for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * 0.2; fireballs.push({ kind: 'syringe', x: e.x, y: e.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, life: 1.5, max: 1.5 }); }
+          fx('sfx', 'throw'); e.mouthT = 0.3; e.shoot = rand(2.2, 3.2);
+        } else e.shoot = 0.4;
       }
     } else if (e.type === 'bomber') {
       // corre hacia ti y se prende: medio segundo después revienta
@@ -2001,7 +2202,7 @@ function update(dt) {
       }
       continue;
     }
-    if (f.kind === 'acid') {
+    if (isLob(f.kind)) {
       if (f.life <= 0) {
         fx('splash', r0(f.x), r0(f.y));
         if (tileAt(f.x, f.y) !== WALL) {
@@ -2015,7 +2216,7 @@ function update(dt) {
     if (ftv === WALL) { f.life = 0; continue; }
     if (ftv === BLOCK) { damageBlock(tileIdx(f.x, f.y), 30); f.life = 0; continue; }
     if (ftv === TNT) { triggerTNT(tileIdx(f.x, f.y)); f.life = 0; continue; }
-    for (const pl of players) if (!pl.dead && dist2(f.x, f.y, pl.x, pl.y) < (pl.r + 6) ** 2) { hurtPlayer(pl, (f.kind === 'orb' ? 18 : 14) * edm()); f.life = 0; break; }
+    for (const pl of players) if (!pl.dead && dist2(f.x, f.y, pl.x, pl.y) < (pl.r + 6) ** 2) { hurtPlayer(pl, ({ orb: 18, pill: 16, scalpel: 17, syringe: 12 }[f.kind] || 14) * edm()); if (f.kind === 'syringe') { pl.sedT = 1.4; fx('float', r0(pl.x), r0(pl.y) - 30, '💉 ¡SEDANTE!', '#9ae8ff', pl.id); } f.life = 0; break; }
   }
   fireballs = fireballs.filter(f => f.life > 0);
   // los charcos de vómito ya no hacen daño: solo te alentan (se calcula al moverte)
@@ -2256,7 +2457,7 @@ function addRemote(conn) {
     pl.remote = true; pl.seen = performance.now(); players.push(pl);
     fx('toast', pl.name + ' se unió');
   }
-  conn.send({ t: 'welcome', id: pl.id, code: NET.code });
+  conn.send({ t: 'welcome', id: pl.id, code: NET.code, map: MAP });
 }
 function hostOnClose(conn) {
   NET.conns = NET.conns.filter(c => c !== conn);
@@ -2278,7 +2479,8 @@ function hostEndGame() {
   for (const c of NET.conns) if (c.open) c.send(fin);
   endRun(false);
 }
-const FB_KINDS = ['orb', 'acid', 'molotov'];
+const FB_KINDS = ['orb', 'acid', 'molotov', 'syringe', 'scalpel', 'pill', 'vial'];
+const isLob = k => k === 'acid' || k === 'vial'; // en arco y dejan charco
 function buildSnap() {
   return {
     t: 's', w: wave, wt: waveTotal, ts: toSpawn, wd: (toSpawn <= 0 && enemies.length === 0) ? r1(Math.max(0, waveDelay)) : 0,
@@ -2347,7 +2549,7 @@ function clientOnData(d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'welcome') {
     NET.myId = d.id; NET.sentCards = 0; NET.cardsAck = 0; NET.lastSnap = performance.now();
-    resetWorld(); state = 'play'; show(null); last = performance.now();
+    buildMap(d.map === 'hospital' ? 'hospital' : 'bodega'); resetWorld(); state = 'play'; show(null); last = performance.now();
   } else if (d.t === 'wait') {
     go('net'); $('netmain').hidden = true; $('netroom').hidden = true;
     netStatus('Conectado a la sala ' + NET.code + '. Esperando a que el anfitrión empiece…');
@@ -2527,11 +2729,38 @@ function drawPerson(o, opts) {
   // cabeza
   const hz = 18 * s;
   box(o.x, o.y, 16 * s, 13 * s, 14 * s, hz, head, flash);
+  if (opts.gurney && !flash) { // camilla que empuja el Camillero (lo cubre de frente)
+    const ax = Math.cos(o.ang), ay = Math.sin(o.ang), cx = o.x + ax * 20 * s, cy = o.y + ay * 12 * s;
+    ctx.save(); ctx.translate(cx, cy - 8 * s); ctx.rotate(Math.atan2(ay * 0.6, ax));
+    ctx.fillStyle = '#6a7680'; ctx.fillRect(-4 * s, -11 * s, 8 * s, 22 * s);
+    ctx.fillStyle = '#eef2f4'; ctx.fillRect(-3 * s, -10 * s, 7 * s, 20 * s);
+    ctx.fillStyle = 'rgba(160,20,20,.7)'; ctx.fillRect(-1 * s, -3 * s, 4 * s, 6 * s);
+    ctx.restore();
+  }
+  if (opts.dots && !flash) { ctx.fillStyle = 'rgba(40,70,140,.6)'; for (const [dx, dy] of [[-5, -20], [2, -17], [-2, -10], [5, -12], [-6, -6]]) ctx.fillRect(o.x + dx * s, o.y + dy * s, 2 * s, 2 * s); } // bata de paciente
+  if (opts.coat && !flash) { // bata blanca de doctor con estetoscopio
+    ctx.fillStyle = '#d0d4d8'; ctx.fillRect(o.x - 1 * s, o.y - 24 * s, 2 * s, 18 * s);
+    ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.arc(o.x, o.y - 20 * s, 5 * s, 0.2, Math.PI - 0.2); ctx.stroke();
+    ctx.fillStyle = '#9aa4b0'; ctx.beginPath(); ctx.arc(o.x + 3 * s, o.y - 13 * s, 1.8 * s, 0, 6.283); ctx.fill();
+  }
+  if (opts.bigSyringe && !flash) { // jeringa gigante de la Sacasangre (se llena con tu sangre)
+    const ax = Math.cos(o.ang), sx = o.x + ax * 12 * s, sy = o.y - 18 * s, full = o.charge > 0 ? 0.4 + 0.6 * (1 - (o.charge % 2.4) / 2.4) : 0.25;
+    ctx.fillStyle = '#e8f4f8'; ctx.fillRect(sx - 3 * s, sy - 12 * s, 6 * s, 18 * s);
+    ctx.fillStyle = '#d82a3a'; ctx.fillRect(sx - 2 * s, sy + 6 * s - 17 * s * full, 4 * s, 17 * s * full);
+    ctx.fillStyle = '#9aa4b0'; ctx.fillRect(sx - 4 * s, sy - 14 * s, 8 * s, 2 * s); ctx.fillRect(sx - 0.5 * s, sy + 6 * s, 1 * s, 7 * s);
+  }
   if (opts.band && !flash) { ctx.fillStyle = opts.band; ctx.fillRect(o.x - 8 * s, o.y - 25.5 * s - 9 * s, 16 * s, 3 * s); ctx.fillRect(o.x - 10 * s, o.y - 34 * s, 3 * s, 5 * s); } // paliacate del Corredor
   if (opts.crest && !flash) { // cresta de picos del Saltador
     ctx.fillStyle = opts.crest;
     for (const k of [-5, 0, 5]) { ctx.beginPath(); ctx.moveTo(o.x + k * s - 3 * s, o.y - 38.5 * s); ctx.lineTo(o.x + k * s, o.y - (47 - Math.abs(k) * 0.6) * s); ctx.lineTo(o.x + k * s + 3 * s, o.y - 38.5 * s); ctx.fill(); }
   }
+  if (opts.cap && !flash) { // gorro de enfermería / quirófano
+    ctx.fillStyle = opts.cap; ctx.fillRect(o.x - 8 * s, o.y - 39 * s, 16 * s, 6 * s);
+    if (opts.capCross) { ctx.fillStyle = '#e02a2a'; ctx.fillRect(o.x - 1 * s, o.y - 38.5 * s, 2 * s, 5 * s); ctx.fillRect(o.x - 2.5 * s, o.y - 37 * s, 5 * s, 2 * s); }
+  }
+  if (opts.bun && !flash) { ctx.fillStyle = '#5a4a3a'; ctx.beginPath(); ctx.arc(o.x, o.y - 41 * s, 4.5 * s, 0, 6.283); ctx.fill(); ctx.fillRect(o.x - 8 * s, o.y - 39 * s, 16 * s, 4 * s); }
+  if (opts.bandage && !flash) { ctx.fillStyle = '#f4f4ee'; ctx.fillRect(o.x - 8 * s, o.y - 36 * s, 16 * s, 3 * s); ctx.fillStyle = '#c83a3a'; ctx.fillRect(o.x + 2 * s, o.y - 36 * s, 3 * s, 3 * s); }
+  if (opts.mirror && !flash) { ctx.fillStyle = '#d8dde4'; ctx.beginPath(); ctx.arc(o.x - 4 * s, o.y - 35 * s, 3 * s, 0, 6.283); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 5 * s, o.y - 36 * s, 1.5 * s, 1.5 * s); }
   if (!behind && !flash) {
     // cara: ojos en la cara frontal según dirección
     const ex = Math.cos(o.ang) * 3 * s;
@@ -2544,6 +2773,8 @@ function drawPerson(o, opts) {
       ctx.fillStyle = '#1f2a08'; ctx.fillRect(o.x + ex - 4 * s, fy + 4 * s, 8 * s, (3 + open) * s);
       ctx.fillStyle = '#c8f04a'; ctx.fillRect(o.x + ex + 1 * s, fy + (7 + open) * s, 2 * s, 3 * s);
     } else if (opts.mouth) { ctx.fillStyle = opts.mouth; ctx.fillRect(o.x + ex - 3 * s, fy + 5 * s, 6 * s, 2 * s); }
+    if (opts.mask) { ctx.fillStyle = opts.mask; ctx.fillRect(o.x + ex - 6 * s, fy + 3.5 * s, 12 * s, 5 * s); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(o.x + ex - 6 * s, fy + 5 * s, 12 * s, 1 * s); }
+    if (opts.glasses) { ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1 * s; ctx.strokeRect(o.x + ex - 6 * s, fy - 1 * s, 5 * s, 5 * s); ctx.strokeRect(o.x + ex + 1 * s, fy - 1 * s, 5 * s, 5 * s); }
   }
   if (opts.spit && !flash) {
     // pústulas
@@ -2591,10 +2822,22 @@ function drawPerson(o, opts) {
     ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.arc(tx, ty, f, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffe46a'; ctx.beginPath(); ctx.arc(tx, ty + 1, f * 0.5, 0, 6.283); ctx.fill();
   }
 }
+const BOSS_LOOK_H = { body: '#3a8a6a', head: '#8d9aa8', legs: '#1a3a2a', eyes: '#ff3a3a', cap: '#3a8a6a', mask: '#9ad8c0', bw: 1.15, s: 2.3, gun: 14, gunColor: '#dfe8f0', arms: true };
+const ARMOR_LOOK_H = { body: '#f4f4f0', head: '#a8b4a0', legs: '#2a2a3a', eyes: '#ff5a2a', coat: true, glasses: true, bun: true, bw: 1.2, s: 2.4, helmet: false };
 const ARMOR_LOOK = { body: '#56606c', head: '#8a96a4', legs: '#22262c', eyes: '#ff5a2a', spit: true, pus: '#ffb060', helmet: true, bw: 1.2, s: 2.4 };
 function drawPylon(e, now) {
   const bob = Math.sin(now / 300 + e.id) * 3, bs = enemies.find(o => o.type === 'boss');
   shadow(e.x, e.y, 14);
+  if (MAP === 'hospital') { // máquina de soporte vital conectada a la Directora
+    if (bs) { ctx.strokeStyle = `rgba(120,255,160,${0.4 + 0.2 * Math.sin(now / 80)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(e.x, e.y - 40); ctx.lineTo(bs.x, bs.y - 50 - (bs.h || 0)); ctx.stroke(); }
+    ctx.fillStyle = e.flash > 0 ? '#fff' : '#6a7680'; ctx.fillRect(e.x - 12, e.y - 26, 24, 26);
+    ctx.fillStyle = '#1a2224'; ctx.fillRect(e.x - 14, e.y - 50, 28, 24);
+    ctx.strokeStyle = '#5aff8a'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let k = 0; k <= 24; k++) { const t = (k + now / 40) % 24, yy = k % 8 === 4 ? -8 : k % 8 === 5 ? 6 : 0; if (k) ctx.lineTo(e.x - 12 + k, e.y - 38 + yy); else ctx.moveTo(e.x - 12, e.y - 38); }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - 16, e.y - 60, 32, 4); ctx.fillStyle = '#5aff8a'; ctx.fillRect(e.x - 16, e.y - 60, 32 * clamp(e.hp / e.max, 0, 1), 4);
+    return;
+  }
   ctx.globalCompositeOperation = 'lighter';
   if (bs) { ctx.strokeStyle = `rgba(120,220,255,${0.35 + 0.2 * Math.sin(now / 80)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(e.x, e.y - 30 - bob); ctx.lineTo(bs.x, bs.y - 50 - (bs.h || 0)); ctx.stroke(); }
   const g = ctx.createRadialGradient(e.x, e.y - 28, 0, e.x, e.y - 28, 40); g.addColorStop(0, 'rgba(120,220,255,.5)'); g.addColorStop(1, 'rgba(120,220,255,0)'); ctx.fillStyle = g; ctx.fillRect(e.x - 40, e.y - 68, 80, 80);
@@ -2616,6 +2859,11 @@ const ENEMY_LOOK = {
   bomber: { body: '#e04a1a', head: '#b6c47a', legs: '#3a2018', eyes: '#ffe040', mouth: '#2a0a0a', bomb: true, bw: 1.15 },
   leaper: { body: '#2e5a5a', head: '#7ab0a0', legs: '#1a2a2a', eyes: '#7affff', mouth: '#102020', bw: 0.9, crest: '#3ad8c8', arms: true, longArms: 1.2 },
   mother: { body: '#8a4a6a', head: '#c08aa0', legs: '#3a2030', eyes: '#ffe0f0', mouth: '#3a0a1a', spit: true, pus: '#f0a0d0', bw: 1.4, s: 1.5, belly: true },
+  nurse: { body: '#3ab0a8', head: '#8fae6a', legs: '#2a8a84', eyes: '#c22', mouth: '#3a1a1a', arms: true, cap: '#eef4f4', capCross: true, mask: '#c8e8f0' },
+  patient: { body: '#a8c8e8', head: '#a8c07a', legs: '#d8b898', eyes: '#ff3', mouth: '#3a1a1a', arms: true, longArms: 1.3, bw: 0.85, bandage: true, dots: true },
+  doctor: { body: '#f4f4f0', head: '#9ab87a', legs: '#2a3a5a', eyes: '#1a1a1a', mouth: '#3a1a1a', coat: true, glasses: true, mirror: true, gun: 11, gunColor: '#9ae8ff' },
+  phlebo: { body: '#e86a9a', head: '#8fae6a', legs: '#b84a7a', eyes: '#ff3a3a', mouth: '#3a0a1a', cap: '#ffd8e8', bigSyringe: true, bw: 1.1 },
+  orderly: { body: '#3a6aa0', head: '#748c55', legs: '#22324a', eyes: '#f22', mouth: '#2a0a0a', s: 1.4, bw: 1.2, arms: true, armCol: '#5a7a48', gurney: true },
   healer: { body: '#f4f0e4', head: '#8fae6a', legs: '#4a4a52', eyes: '#2a6a2a', mouth: '#3a1a1a', cross: true, halo: true },
 };
 
@@ -2637,7 +2885,7 @@ function draw() {
     const tt = now / 300;
     for (let i = 0; i < 3; i++) { const bx = pd.x + Math.cos(tt + i * 2.1 + pd.x) * pd.r * 0.5, by = pd.y + Math.sin(tt * 1.3 + i * 2.1) * pd.r * 0.3; ctx.fillRect(bx - 1.5, by - 1.5, 3, 3); }
   }
-  for (const e of enemies) if (e.windup > 0 && (e.type === 'brute' || e.type === 'boss')) { // banda de embestida
+  for (const e of enemies) if (e.windup > 0 && (e.type === 'brute' || e.type === 'orderly' || e.type === 'boss')) { // banda de embestida
     const L = e.type === 'boss' ? 300 : 250, wdt = e.r * 2 + 10, a = 0.25 + 0.2 * Math.sin(performance.now() / 50);
     ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang);
     ctx.fillStyle = `rgba(255,40,30,${a})`; ctx.fillRect(0, -wdt / 2, L, wdt);
@@ -2666,6 +2914,12 @@ function draw() {
     const k = clamp(1 - h.t / 0.8, 0, 1);
     ctx.strokeStyle = `rgba(80,230,120,${0.7 * (1 - k)})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(h.x, h.y, 140 * k, 80 * k, 0, 0, 6.283); ctx.stroke();
+  }
+  for (const e of enemies) if (e.type === 'phlebo' && e.charge > 0) { // tubo de sangre hacia ti
+    const pl = nearestPlayer(e.x, e.y); if (!pl) continue;
+    const x0 = e.x + Math.cos(e.ang) * 12, y0 = e.y - 24, x1 = pl.x, y1 = pl.y - 16;
+    ctx.strokeStyle = 'rgba(240,240,240,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + 20, x1, y1); ctx.stroke();
+    ctx.strokeStyle = '#c81a2a'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]); ctx.lineDashOffset = performance.now() / 20; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
   for (const e of enemies) if (e.type === 'bomber' && e.windup > 0) {
     ctx.strokeStyle = `rgba(255,60,40,${0.4 + 0.4 * Math.sin(performance.now() / 40)})`; ctx.lineWidth = 2;
@@ -2726,18 +2980,10 @@ function draw() {
   list.sort((a, b) => a.y - b.y);
   const WALLH = 28;
   for (const it of list) {
-    if (it.k === 'w') {
-      const x = it.gx * T, y = it.gy * T;
-      const below = it.gy + 1 < GH && grid[(it.gy + 1) * GW + it.gx] === WALL;
-      if (!below) { ctx.fillStyle = '#3d342c'; ctx.fillRect(x, y + T - WALLH, T, WALLH); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x, y + T - WALLH + 13, T, 2); }
-      ctx.fillStyle = '#857565'; ctx.fillRect(x, y - WALLH, T, T);
-      ctx.fillStyle = '#958574'; ctx.fillRect(x + 3, y - WALLH + 3, T - 6, T - 6);
-      ctx.fillStyle = 'rgba(255,245,225,.18)'; ctx.fillRect(x + 3, y - WALLH + 3, T - 6, 2); ctx.fillRect(x + 3, y - WALLH + 3, 2, T - 6);
-      ctx.strokeStyle = 'rgba(30,22,15,.55)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y - WALLH + 0.5, T - 1, T - 1);
-    } else if (it.k === 'e' && it.o.type === 'pylon') {
+    if (it.k === 'w') drawWallTile(it.gx, it.gy, WALLH); else if (it.k === 'e' && it.o.type === 'pylon') {
       drawPylon(it.o, now);
     } else if (it.k === 'e') {
-      const e = it.o, L = e.armor ? ARMOR_LOOK : ENEMY_LOOK[e.type], sc = (L.s || 1) * (e.r / RADIUS[e.type]);
+      const e = it.o, hp_ = MAP === 'hospital' && e.type === 'boss', L = e.armor ? (hp_ ? ARMOR_LOOK_H : ARMOR_LOOK) : hp_ ? BOSS_LOOK_H : ENEMY_LOOK[e.type], sc = (L.s || 1) * (e.r / RADIUS[e.type]);
       if (e.gold) { // zombi dorado: brillo
         ctx.globalCompositeOperation = 'lighter';
         const g = ctx.createRadialGradient(e.x, e.y - 14 * sc, 0, e.x, e.y - 14 * sc, 34 * sc);
@@ -2907,6 +3153,23 @@ function draw() {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 5, 2.5, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#8fb81e'; ctx.beginPath(); ctx.arc(f.x, f.y - h, 6, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#e0ff7a'; ctx.beginPath(); ctx.arc(f.x - 1.5, f.y - h - 1.5, 2.5, 0, 6.283); ctx.fill();
+    } else if (f.kind === 'vial') { // frasco de formol en arco
+      const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 40 * Math.sin(Math.PI * k) * Math.min(1, f.max);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 5, 2.5, 0, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.translate(f.x, f.y - h); ctx.rotate(now / 90);
+      ctx.fillStyle = '#d8eef4'; ctx.fillRect(-4, -6, 8, 11); ctx.fillStyle = '#8fd81e'; ctx.fillRect(-3, -1, 6, 5); ctx.fillStyle = '#5a6670'; ctx.fillRect(-3, -9, 6, 3);
+      ctx.restore();
+    } else if (f.kind === 'syringe' || f.kind === 'scalpel') { // jeringa / bisturí volando derecho
+      const a = Math.atan2(f.vy, f.vx);
+      ctx.save(); ctx.translate(f.x, f.y - 14); ctx.rotate(a);
+      if (f.kind === 'syringe') { ctx.fillStyle = '#eef6fa'; ctx.fillRect(-9, -2.5, 12, 5); ctx.fillStyle = '#5ac8ff'; ctx.fillRect(-7, -1.5, 8, 3); ctx.fillStyle = '#9aa4b0'; ctx.fillRect(-12, -3.5, 3, 7); ctx.fillStyle = '#c8d0d8'; ctx.fillRect(3, -0.5, 8, 1); }
+      else { ctx.fillStyle = '#e8eef4'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(0, -3); ctx.lineTo(-2, 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#5a6670'; ctx.fillRect(-10, -1.5, 9, 3); }
+      ctx.restore();
+    } else if (f.kind === 'pill') { // pastilla de dos colores
+      ctx.save(); ctx.translate(f.x, f.y - 14); ctx.rotate(now / 120 + f.x);
+      ctx.fillStyle = '#e83a5a'; ctx.beginPath(); ctx.arc(-3, 0, 4, Math.PI / 2, Math.PI * 1.5); ctx.fill(); ctx.fillRect(-3, -4, 3, 8);
+      ctx.fillStyle = '#f4f4f4'; ctx.beginPath(); ctx.arc(3, 0, 4, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.fillRect(0, -4, 3, 8);
+      ctx.restore();
     } else if (f.kind === 'molotov') { // botella de fuego girando en arco
       const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 40 * Math.sin(Math.PI * k) * Math.min(1, f.max);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 5, 2.5, 0, 0, 6.283); ctx.fill();
@@ -2964,6 +3227,82 @@ function draw() {
   else if (P && (state === 'pause' || state === 'cards')) { ctx.globalAlpha = 0.25; drawHUD(); ctx.globalAlpha = 1; }
 }
 
+// Muros y muebles de cada mapa (todos estorban igual; cambia cómo se ven)
+function drawWallTile(gx, gy, WALLH) {
+  const i = gy * GW + gx, x = gx * T, y = gy * T, dk = deco[i], hosp = MAP === 'hospital';
+  const same = (dx, dy) => { const j = (gy + dy) * GW + gx + dx; return gx + dx >= 0 && gx + dx < GW && gy + dy >= 0 && gy + dy < GH && grid[j] === WALL && deco[j] === dk; };
+  const below = gy + 1 < GH && grid[(gy + 1) * GW + gx] === WALL && (!dk || same(0, 1));
+  const seed = (i * 9301 + 49297) % 233280 / 233280;
+  if (dk === 1) { // pila de cajas de madera
+    const h = 24 + (seed * 3 | 0) * 8;
+    ctx.fillStyle = '#6a4422'; ctx.fillRect(x + 2, y + T - h, T - 4, h);
+    ctx.fillStyle = '#4a2e14'; for (const yy of [8, 16]) if (yy < h) ctx.fillRect(x + 2, y + T - h + yy, T - 4, 2);
+    ctx.fillStyle = '#b8803e'; ctx.fillRect(x + 2, y + T - h - T + 8, T - 4, T - 8);
+    ctx.strokeStyle = '#7a5226'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 5, y + T - h - T + 11); ctx.lineTo(x + T - 5, y + T - h - 3); ctx.moveTo(x + T - 5, y + T - h - T + 11); ctx.lineTo(x + 5, y + T - h - 3); ctx.stroke();
+    ctx.strokeStyle = '#4a2e14'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 2.5, y + T - h - T + 8.5, T - 5, T - 9);
+    if (seed < 0.4) { ctx.fillStyle = 'rgba(20,20,20,.55)'; ctx.font = '8px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(seed < 0.2 ? '⚠' : 'FRÁGIL', x + T / 2, y + T - h / 2 + 3); }
+    return;
+  }
+  if (dk === 2) { // estante metálico con mercancía
+    const H = 44;
+    ctx.fillStyle = '#2a3340'; ctx.fillRect(x, y + T - H, T, H);
+    ctx.fillStyle = '#e87a1a'; ctx.fillRect(x, y + T - H, T, 3); ctx.fillRect(x, y + T - H + 20, T, 3); ctx.fillRect(x, y + T - 3, T, 3);
+    const cols = ['#b8803e', '#5a7aa8', '#a83a3a', '#c8b47a', '#5a8a4a'];
+    for (const [yy, k] of [[4, 0], [24, 1]]) for (let q = 0; q < 2; q++) { ctx.fillStyle = cols[((seed * 10 | 0) + q + k * 2) % 5]; ctx.fillRect(x + 3 + q * 18, y + T - H + yy, 15, 15); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x + 3 + q * 18, y + T - H + yy + 11, 15, 4); }
+    ctx.fillStyle = '#e87a1a'; if (!same(-1, 0)) ctx.fillRect(x, y + T - H, 3, H); if (!same(1, 0)) ctx.fillRect(x + T - 3, y + T - H, 3, H);
+    ctx.fillStyle = '#3a4554'; ctx.fillRect(x, y + T - H - T + 14, T, T - 14);
+    return;
+  }
+  if (dk === 3) { // cama de hospital (con almohada en la cabecera)
+    const top = !same(0, -1);
+    ctx.fillStyle = '#7a8a94'; ctx.fillRect(x + 4, y + T - 12, T - 8, 12);
+    ctx.fillStyle = '#e8eef0'; ctx.fillRect(x + 4, y - 4, T - 8, T - 4);
+    ctx.fillStyle = '#9ac8e0'; ctx.fillRect(x + 4, y + (top ? 14 : -4), T - 8, top ? T - 22 : T - 4);
+    if (top) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 8, y - 1, T - 16, 11); ctx.fillStyle = '#b0bcc4'; ctx.fillRect(x + 3, y - 10, T - 6, 6); }
+    if (seed < 0.35) { ctx.fillStyle = 'rgba(140,20,20,.6)'; ctx.beginPath(); ctx.ellipse(x + 14 + seed * 20, y + 10, 6, 4, 0, 0, 6.283); ctx.fill(); }
+    return;
+  }
+  if (dk === 4) { // camilla de metal
+    ctx.fillStyle = '#5a6670'; ctx.fillRect(x + 5, y + T - 10, 3, 10); ctx.fillRect(x + T - 8, y + T - 10, 3, 10);
+    ctx.fillStyle = '#a8b4bc'; ctx.fillRect(x + 2, y + 4, T - 4, T - 12);
+    ctx.fillStyle = '#f0f4f4'; ctx.fillRect(x + 4, y + 2, T - 8, T - 14);
+    ctx.fillStyle = 'rgba(140,20,20,.5)'; if (seed > 0.5) ctx.fillRect(x + 10, y + 8, 12, 6);
+    return;
+  }
+  if (dk === 5) { // recepción
+    ctx.fillStyle = '#5a3a22'; ctx.fillRect(x, y + T - 22, T, 22);
+    ctx.fillStyle = '#8a6a48'; ctx.fillRect(x, y - 6, T, T - 16);
+    ctx.fillStyle = '#d8c8a8'; ctx.fillRect(x, y - 6, T, 3);
+    if (!same(-1, 0) && same(1, 0)) { ctx.fillStyle = '#2a2e34'; ctx.fillRect(x + 8, y - 22, 20, 16); ctx.fillStyle = '#3ad8a8'; ctx.fillRect(x + 10, y - 20, 16, 11); ctx.fillStyle = '#1a1a1a'; ctx.fillRect(x + 16, y - 6, 4, 4); }
+    if (same(-1, 0) && same(1, 0)) { ctx.fillStyle = '#e8e0c8'; ctx.fillRect(x + 6, y - 2, 14, 10); ctx.fillStyle = '#c83a3a'; ctx.fillRect(x + 24, y - 3, 6, 8); }
+    return;
+  }
+  if (dk === 6) { // gabinete de medicinas
+    ctx.fillStyle = '#7a8a96'; ctx.fillRect(x + 2, y + T - 46, T - 4, 46);
+    ctx.fillStyle = '#a8b8c4'; ctx.fillRect(x + 2, y + T - 46 - 8, T - 4, 10);
+    ctx.fillStyle = '#d8e4ec'; ctx.fillRect(x + 6, y + T - 42, T - 12, 16); ctx.fillStyle = '#e84a4a'; ctx.fillRect(x + 16, y + T - 39, 6, 10); ctx.fillRect(x + 14, y + T - 37, 10, 6);
+    ctx.fillStyle = '#5a6670'; ctx.fillRect(x + 6, y + T - 22, T - 12, 18);
+    return;
+  }
+  if (hosp) { // muro de hospital: verde menta con franja blanca
+    if (!below) { ctx.fillStyle = '#4a8a78'; ctx.fillRect(x, y + T - WALLH, T, WALLH); ctx.fillStyle = '#e8f0ec'; ctx.fillRect(x, y + T - WALLH + 8, T, 4); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(x, y + T - 4, T, 4); }
+    ctx.fillStyle = '#7ab8a4'; ctx.fillRect(x, y - WALLH, T, T);
+    ctx.fillStyle = '#8cc8b4'; ctx.fillRect(x + 3, y - WALLH + 3, T - 6, T - 6);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x + 3, y - WALLH + 3, T - 6, 2);
+    ctx.strokeStyle = 'rgba(20,50,40,.45)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y - WALLH + 0.5, T - 1, T - 1);
+    return;
+  }
+  // muro de la bodega: lámina corrugada oxidada
+  if (!below) {
+    ctx.fillStyle = '#4a3a2e'; ctx.fillRect(x, y + T - WALLH, T, WALLH);
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; for (let k = 0; k < T; k += 6) ctx.fillRect(x + k, y + T - WALLH, 3, WALLH);
+    if (seed < 0.3) { ctx.fillStyle = 'rgba(160,80,30,.35)'; ctx.fillRect(x + seed * 30, y + T - WALLH + 6, 10, 14); }
+  }
+  ctx.fillStyle = '#857565'; ctx.fillRect(x, y - WALLH, T, T);
+  ctx.fillStyle = '#958574'; ctx.fillRect(x + 3, y - WALLH + 3, T - 6, T - 6);
+  ctx.fillStyle = 'rgba(255,245,225,.18)'; ctx.fillRect(x + 3, y - WALLH + 3, T - 6, 2); ctx.fillRect(x + 3, y - WALLH + 3, 2, T - 6);
+  ctx.strokeStyle = 'rgba(30,22,15,.55)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y - WALLH + 0.5, T - 1, T - 1);
+}
 // Bloques de madera de tu fortaleza y cajas de dinamita
 function drawBlock(gx, gy, now) {
   const i = gy * GW + gx, x = gx * T, y = gy * T, H2 = 24, tnt = grid[i] === TNT;
@@ -3174,6 +3513,11 @@ const WARN_INFO = {
   bomber: ['BOMBITA', '¡Si te revienta cerca te MATA! Mátalo de lejos o en medio de la horda.'],
   healer: ['CURANDERO', 'Cura a los zombis de su alrededor. ¡Mátalo primero!'],
   brute: ['BRUTO', 'Enorme y resistente. Pega durísimo de cerca.'],
+  nurse: ['ENFERMERO', 'El zombi base del hospital. Lento pero no te suelta.'],
+  patient: ['PACIENTE FUGADO', 'Corre en bata por los pasillos. Rápido y frágil.'],
+  doctor: ['DOCTOR', 'Avienta jeringas con sedante: si te pegan, te alentas. ¡Muévete de lado!'],
+  phlebo: ['SACASANGRE', '¡Te agarra y te saca sangre con una jeringa gigante! Rueda 💨 para soltarte.'],
+  orderly: ['CAMILLERO', 'Embiste con su camilla y lo cubre de frente: dispárale de lado o por detrás.'],
   leaper: ['SALTADOR', 'Brinca sobre ti desde lejos. Mira el círculo rojo y quítate (o rueda).'],
   mother: ['MADRE DE LA HORDA', 'Lenta y gorda: suelta corredores sin parar y al morir revienta en más. ¡Prioridad!'],
   boss: ['JEFE MUTANTE', '3 fases: embiste, salta sobre ti, llama refuerzos y se enfurece. ¡Mira el suelo!'],
@@ -3467,7 +3811,7 @@ function drawHUD() {
   { // botón de RODAR con su recarga
     const db = b.dash, cx = db.x + db.w / 2, cy = db.y + db.h / 2, cd = Math.max(0, P.dashCd || 0), ready = cd <= 0;
     // ¿hay peligro? te atraparon o un bruto/jefe te va a embestir cerca
-    const danger = P.grabT > 0 || dashHint > 0 || enemies.some(e => e.windup > 0 && (e.type === 'brute' || e.type === 'boss') && dist2(e.x, e.y, P.x, P.y) < 340 * 340);
+    const danger = P.grabT > 0 || dashHint > 0 || enemies.some(e => e.windup > 0 && (e.type === 'brute' || e.type === 'orderly' || e.type === 'boss') && dist2(e.x, e.y, P.x, P.y) < 340 * 340);
     const pulse = danger && ready ? 1 + 0.12 * Math.sin(performance.now() / 70) : 1, R0 = 30 * pulse;
     if (danger && ready) { ctx.fillStyle = 'rgba(122,211,255,.25)'; ctx.beginPath(); ctx.arc(cx, cy, R0 + 10, 0, 6.283); ctx.fill(); }
     ctx.fillStyle = ready ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 6.283); ctx.fill();
@@ -3588,7 +3932,8 @@ function endRun(quit, title) {
   const me = P || { level: 1, kills: 0 };
   const earned = coinsFor();
   const prevBest = save.runs.length ? save.runs[0].score : 0;
-  const run = { score, wave, level: me.level, kills: me.kills, coins: earned, date: Date.now(), mp: isMP() ? players.length : 0 };
+  const run = { score, wave, level: me.level, kills: me.kills, coins: earned, date: Date.now(), mp: isMP() ? players.length : 0, map: MAP };
+  save.mapBest[MAP] = Math.max(save.mapBest[MAP] || 0, wave - 1);
   save.coins += earned;
   const st = save.stats;
   st.games++; st.kills += me.kills; st.bosses += bossKills; st.coinsEarned += earned; st.time += runTime;
@@ -3609,7 +3954,7 @@ function endRun(quit, title) {
 function gameOver() { endRun(false); }
 function updateBest() {
   const b = save.runs.length ? save.runs[0] : null;
-  $('best').textContent = b ? `Récord: ${fmt(b.score)} puntos · oleada ${b.wave}` : '';
+  $('best').textContent = b ? `Récord: ${fmt(b.score)} puntos · oleada ${b.wave}` : 'Aquí verás tus mejores partidas';
   refreshCoins();
 }
 function renderShop() {
@@ -3641,11 +3986,11 @@ function renderRecords() {
   const lastRun = save.runs.reduce((a, r) => r.date > a.date ? r : a, save.runs[0]);
   t.innerHTML = '<tr><th>#</th><th>Puntos</th><th>Oleada</th><th>Nivel</th><th>Bajas</th><th>Fecha</th></tr>' +
     save.runs.map((r, i) => `<tr class="${r === lastRun ? 'me' : ''}"><td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td><td><b>${fmt(r.score)}</b>${r.mp ? ' 👥' : ''}</td><td>${r.wave}</td><td>${r.level}</td><td>${r.kills}</td>` +
-      `<td>${new Date(r.date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</td></tr>`).join('');
+      `<td>${r.map === 'hospital' ? '🏥 ' : '📦 '}${new Date(r.date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</td></tr>`).join('');
 }
 function renderSettings() { $('sound').textContent = save.sound ? '🔊 Sonido: Sí' : '🔇 Sonido: No'; }
 function go(id) {
-  if (id === 'menu') { if (isMP()) netClose(); if (state !== 'menu') resetWorld(); state = 'menu'; updateBest(); }
+  if (id === 'menu') { if (isMP()) netClose(); if (state !== 'menu' || MAP !== save.map) { buildMap(mapUnlocked(save.map) ? save.map : 'bodega'); resetWorld(); } state = 'menu'; updateBest(); renderMapSel(); }
   if (id === 'shop') renderShop();
   if (id === 'records') renderRecords();
   if (id === 'settings') renderSettings();
@@ -3653,6 +3998,68 @@ function go(id) {
   refreshCoins(); show(id);
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); go(b.dataset.go); });
+// ---------- Menú deslizable ----------
+const MENU_PAL = { k: '#15110e', G: '#7ab04a', g: '#5a8a3a', r: '#e8282a', w: '#f0f0e0', c: '#7ad8ff', s: '#f0d2a8', b: '#2f6fb3', q: '#c0392b', y: '#ffcf4a', o: '#c88a1a', l: '#b8c0cc' };
+const MENU_IC = {
+  zombie: ['....kkkkkkkk....', '...kGGGGGGGGk...', '..kGGGGGGGGGGk..', '.kGGgGGGGGGgGGk.', '.kGGGGGGGGGGGGk.', '.kGrrkGGGGkrrGk.', '.kGrrkGGGGkrrGk.', '.kGGGGGGGGGGGGk.', '.kGGGGGkkGGGGGk.', '.kGGGGGGGGGGGGk.', '.kGGkwkwkwkGGGk.', '.kGGkkkkkkkGGGk.', '..kGGGGGGGGGGk..', '...kGGGGGGGGk...', '....kkkkkkkk....', '................'],
+  online: ['................', '....cccccccc....', '..cc........cc..', '.c....cccc....c.', '....cc....cc....', '......cccc......', '................', '..kkkk....kkkk..', '.kssssk..kssssk.', '.kskskk..kskskk.', '.kssssk..kssssk.', '..kkkk....kkkk..', '.kbbbbk..kqqqqk.', 'kbbbbbbkkqqqqqqk', 'kbbbbbbkkqqqqqqk', 'kkkkkkkkkkkkkkkk'],
+  coin: ['................', '.....kkkkkk.....', '...kkyyyyyykk...', '..kyyyoooooyyk..', '.kyyoyyyyyyoyyk.', '.kyoyyykkyyyoyk.', '.kyoyykyyyyyoyk.', '.kyoyyykkyyyoyk.', '.kyoyyyyykyyoyk.', '.kyoyykkkyyyoyk.', '.kyyoyyyyyyoyyk.', '..kyyyoooooyyk..', '...kkyyyyyykk...', '.....kkkkkk.....', '................', '................'],
+  trophy: ['................', '..kkkkkkkkkkkk..', '.kkyyyyyyyyyykk.', 'ky.kyyyyyyyyk.yk', 'ky.kyyyyyyyyk.yk', '.ky.kyyyyyyk.yk.', '..kkkyyyyyykkk..', '.....kyyyyk.....', '......kyyk......', '......kyyk......', '.....kkyykk.....', '....kyyyyyyk....', '....kooooook....', '...kkkkkkkkkk...', '................', '................'],
+  gear: ['................', '.......kk.......', '...kk.kllk.kk...', '...kllkllkllk...', '....kllllllk....', '.kkkllllllllkkk.', '.kllllkkkkllllk.', '..klllk..klllk..', '..klllk..klllk..', '.kllllkkkkllllk.', '.kkkllllllllkkk.', '....kllllllk....', '...kllkllkllk...', '...kk.kllk.kk...', '.......kk.......', '................'],
+  help: ['................', '....kkkkkkk.....', '...kyyyyyyyk....', '..kyykkkkkyyk...', '..kyk.....kyyk..', '...k.....kyyk...', '........kyyk....', '.......kyyk.....', '......kyyk......', '......kyyk......', '......kkkk......', '................', '......kkkk......', '......kyyk......', '......kkkk......', '................'],
+};
+function paintIcon(c, rows) {
+  if (!c || !rows) return;
+  c.width = rows[0].length; c.height = rows.length; const g = c.getContext('2d');
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (MENU_PAL[ch]) { g.fillStyle = MENU_PAL[ch]; g.fillRect(x, y, 1, 1); } }));
+}
+document.querySelectorAll('.sic').forEach(c => paintIcon(c, MENU_IC[c.dataset.ic]));
+paintIcon($('logoic'), MENU_IC.zombie);
+const car = $('carousel'), slides = [...car.children];
+slides.forEach((sl, i) => { const d = document.createElement('b'); d.onclick = () => goSlide(i); $('dots').appendChild(d); });
+function curSlide() {
+  const cx = car.scrollLeft + car.clientWidth / 2; let best = 0, bd = 1e9;
+  slides.forEach((sl, i) => { const d = Math.abs(sl.offsetLeft + sl.offsetWidth / 2 - cx); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+let slideNow = 0;
+function markSlide() {
+  const k = curSlide();
+  if (k !== slideNow) { slideNow = k; if (state === 'menu') tone(700 + k * 60, 900 + k * 60, 0.04, 0.06, 'triangle'); }
+  slides.forEach((sl, i) => sl.classList.toggle('cur', i === k));
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === k));
+}
+function goSlide(k) { k = clamp(k, 0, slides.length - 1); const sl = slides[k]; car.scrollTo({ left: sl.offsetLeft + sl.offsetWidth / 2 - car.clientWidth / 2, behavior: 'smooth' }); }
+car.addEventListener('scroll', () => requestAnimationFrame(markSlide), { passive: true });
+addEventListener('resize', () => setTimeout(() => { goSlide(slideNow); markSlide(); }, 120));
+$('carprev').onclick = () => { initAudio(); goSlide(curSlide() - 1); };
+$('carnext').onclick = () => { initAudio(); goSlide(curSlide() + 1); };
+// tocar una tarjeta de al lado la centra (no activa su botón)
+slides.forEach((sl, i) => sl.addEventListener('click', e => { if (!sl.classList.contains('cur')) { e.stopPropagation(); e.preventDefault(); initAudio(); goSlide(i); } }, true));
+addEventListener('keydown', e => {
+  if (state !== 'menu' || !$('menu').classList.contains('on')) return;
+  if (e.code === 'ArrowRight') goSlide(curSlide() + 1);
+  else if (e.code === 'ArrowLeft') goSlide(curSlide() - 1);
+  else if (e.code === 'Enter') { const b = slides[curSlide()].querySelector('button.big'); if (b) b.click(); }
+});
+// elegir mapa
+function renderMapSel() {
+  const el = $('mapsel'); el.innerHTML = '';
+  for (const id in MAPS) {
+    const m = MAPS[id], ok = mapUnlocked(id), b = document.createElement('button');
+    b.className = 'mapc' + (save.map === id ? ' sel' : '') + (ok ? '' : ' lock');
+    b.innerHTML = `${ok ? m.ic : '🔒'} ${m.name}<small>${ok ? (save.mapBest[id] ? 'Récord: oleada ' + save.mapBest[id] : m.ds.split(' ').slice(0, 3).join(' ')) : 'Pasa la oleada ' + m.need + ' en la Bodega'}</small>`;
+    b.onclick = e => {
+      e.stopPropagation(); initAudio();
+      if (!ok) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); tone(200, 140, 0.08, 0.15); return; }
+      sfx.click(); save.map = id; persist(); buildMap(id); resetWorld(); renderMapSel();
+    };
+    el.appendChild(b);
+  }
+}
+renderMapSel();
+if (mapUnlocked(save.map) && save.map !== MAP) { buildMap(save.map); resetWorld(); }
+requestAnimationFrame(() => { car.scrollLeft = 0; markSlide(); });
 $('play').onclick = () => { netClose(); startGame(); };
 $('online').onclick = () => { initAudio(); sfx.click(); go('net'); netStatus(''); };
 $('again').onclick = () => {
