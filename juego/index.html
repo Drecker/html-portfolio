@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.19.0">
+<meta name="game-version" content="1.20.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -1085,19 +1085,31 @@ function hudButtons() {
   return {
     pause: { x: W - safe.r - 52, y: safe.t + 10, w: 42, h: 42 },
     weapon: weaponBar(),
-    dash: { x: W - safe.r - 100, y: H - safe.b - 232, w: 68, h: 68 },
-    dashHit: { x: W - safe.r - 116, y: H - safe.b - 248, w: 100, h: 100 },
+    dash: { x: W - safe.r - 100, y: dashY(), w: 68, h: 68 },
+    dashHit: { x: W - safe.r - 116, y: dashY() - 16, w: 100, h: 100 },
   };
 }
 // barra con tus armas: tocas la que quieres (ya no hay que pasar una por una)
+const dashY = () => H - safe.b - (H > W ? 190 : 232);
+// lo más bajo que pueden llegar los avisos sin chocar con los controles
+const hudLow = () => H > W ? dashY() - 14 : hudButtons().weapon.y;
 function weaponSlots() {
   const ids = P ? WEAPONS.map((w, i) => i).filter(i => P.unlocked[i]) : [0];
+  if (H > W) { // vertical: columna a la derecha, lejos de donde descansan los pulgares
+    const n = Math.max(1, ids.length), gap = 5, top = safe.t + 118, bottom = dashY() - 16;
+    const sz = clamp(Math.floor((bottom - top - gap * (n - 1)) / n), 30, 46), tot = n * sz + (n - 1) * gap, x = W - safe.r - sz - 8, y0 = bottom - tot;
+    return ids.map((wi, k) => ({ wi, x, y: y0 + k * (sz + gap), w: sz, h: sz }));
+  }
   const n = Math.max(1, ids.length), gap = 5, sz = Math.max(36, Math.min(50, Math.floor((Math.min(W - 24, 560) - gap * (n - 1)) / n)));
   const tot = n * sz + (n - 1) * gap, x0 = W / 2 - tot / 2, y = H - safe.b - sz - 12;
   return ids.map((wi, k) => ({ wi, x: x0 + k * (sz + gap), y, w: sz, h: sz }));
 }
 function weaponBar() { const sl = weaponSlots(), a = sl[0], z = sl[sl.length - 1]; return { x: a.x, y: a.y, w: z.x + z.w - a.x, h: a.h }; }
-function slotAt(x, y) { for (const s of weaponSlots()) if (x >= s.x - 3 && x <= s.x + s.w + 3 && y >= s.y - 16 && y <= H) return s; return null; }
+function slotAt(x, y) {
+  const v = H > W;
+  for (const s of weaponSlots()) if (v ? x >= s.x - 8 && x <= W && y >= s.y - 2 && y <= s.y + s.h + 2 : x >= s.x - 3 && x <= s.x + s.w + 3 && y >= s.y - 16 && y <= H) return s;
+  return null;
+}
 function tapSlot(s) { if (s.wi === P.w) { floats.push({ x: P.x, y: P.y - 34, t: 0.6, txt: WEAPONS[s.wi].name, c: rarCol(starOf(P, s.wi)) }); return; } selectWeapon(s.wi); }
 const inRect = (x, y, r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 const canAct = () => P && !P.dead && state === 'play' && !cardsOpen;
@@ -1243,9 +1255,10 @@ function updateCam(dt) {
   if (!f) return;
   const vw = viewW(), vh = viewH();
   const look = f === P && !P.dead ? 38 : 0; // la cámara se adelanta hacia donde apuntas
-  let tx = f.x + Math.cos(f.ang || 0) * look - vw / 2, ty = f.y + Math.sin(f.ang || 0) * look - vh / 2;
+  const lift = H > W ? vh * 0.12 : 0; // vertical: el personaje queda arriba de tus pulgares
+  let tx = f.x + Math.cos(f.ang || 0) * look - vw / 2, ty = f.y + Math.sin(f.ang || 0) * look - vh / 2 + lift;
   tx = vw >= WW ? (WW - vw) / 2 : clamp(tx, 0, WW - vw);
-  ty = vh >= WH ? (WH - vh) / 2 : clamp(ty, -30, WH - vh);
+  ty = vh >= WH ? (WH - vh) / 2 + lift : clamp(ty, -30, WH - vh + lift);
   const k = 1 - Math.exp(-dt * 10);
   cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
 }
@@ -3265,7 +3278,7 @@ function drawWarn(top, colX, colW) {
   const a = clamp(warn.t / 0.4, 0, 1) * clamp((3.6 - warn.t) / 0.25, 0, 1);
   const slide = (1 - clamp((3.6 - warn.t) / 0.25, 0, 1)) * -30;
   const compact = H < 420, bw = Math.min(380, colW), bh = compact ? 74 : 100, bx = colX - bw / 2;
-  const by = Math.min(top, hudButtons().weapon.y - 34 - bh) + slide;
+  const by = Math.min(top, hudLow() - 34 - bh) + slide;
   ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(30,8,6,.88)'; roundRect(bx, by, bw, bh, 14); ctx.fill();
   const pulse = 0.55 + 0.45 * Math.abs(Math.sin(performance.now() / 180));
@@ -3395,7 +3408,7 @@ function drawHUD() {
     ctx.font = 'bold 14px -apple-system,sans-serif';
     const below = bannerT > 0 ? H * 0.22 + 26 + (banner.split('\n').length - 1) * 28 : 0;
     const tw = ctx.measureText(t.txt).width + 24, ty = Math.max(panelBottom, below) + 8 + i * 26;
-    if (ty + 22 > hudButtons().weapon.y - 30) return;
+    if (ty + 22 > hudLow() - 30) return;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; roundRect(colX - tw / 2, ty, tw, 22, 11); ctx.fill();
     ctx.fillStyle = '#b9e34a'; ctx.fillText(t.txt, colX, ty + 16);
   });
@@ -3418,9 +3431,13 @@ function drawHUD() {
   }
   { // nombre y rareza del arma que traes
     const st = starOf(P, P.w); ctx.textAlign = 'center'; ctx.font = '11px ' + FONT; ctx.lineWidth = 3; ctx.strokeStyle = '#140c06';
-    const t = w.name.toUpperCase() + ' · ' + RAR[st][0]; ctx.strokeText(t, W / 2, wb.y - 7); ctx.fillStyle = rarCol(st); ctx.fillText(t, W / 2, wb.y - 7);
+    const t = w.name.toUpperCase() + ' · ' + RAR[st][0];
+    if (H > W) { // vertical: el nombre va a la izquierda del arma elegida
+      const sl = weaponSlots().find(q => q.wi === P.w) || weaponSlots()[0]; ctx.textAlign = 'right'; ctx.font = '10px ' + FONT;
+      ctx.strokeText(t, sl.x - 8, sl.y + sl.h / 2 + 4); ctx.fillStyle = rarCol(st); ctx.fillText(t, sl.x - 8, sl.y + sl.h / 2 + 4); ctx.textAlign = 'center';
+    } else { ctx.strokeText(t, W / 2, wb.y - 7); ctx.fillStyle = rarCol(st); ctx.fillText(t, W / 2, wb.y - 7); }
   }
-  const wbTop = wb.y - 14;
+  const wbTop = H > W ? dashY() - 44 : wb.y - 14;
   if (boxes.some(b => !b.open)) { // aviso de caja misteriosa
     ctx.globalAlpha = 0.75 + 0.25 * Math.sin(performance.now() / 200);
     ctx.font = '10px ' + FONT; ctx.fillStyle = '#ffe46a'; ctx.lineWidth = 3; ctx.strokeStyle = '#1a0e05';
