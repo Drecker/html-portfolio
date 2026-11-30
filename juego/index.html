@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.17.0">
+<meta name="game-version" content="1.18.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -2118,6 +2118,7 @@ function cosmetic(dt) {
   for (const e of enemies) {
     if (e.charge > 0 && Math.random() < 0.5) addP(e.x, e.y + 10, rand(-40, 40), rand(-40, 40), 0.4, '#8a7a6a', 5);
     if (e.burn > 0 && Math.random() < 0.5) addP(e.x + rand(-8, 8), e.y - rand(0, 20), rand(-10, 10), -rand(30, 70), 0.35, Math.random() < 0.5 ? '#ffb030' : '#ff5a1a', 4);
+    if (e.type === 'bomber' && Math.random() < 0.4) addP(e.x + 10, e.y - 75, rand(-40, 40), -rand(20, 70), 0.3, Math.random() < 0.5 ? '#ffe46a' : '#ff7a2a', 2.5);
     if (e.gold && Math.random() < 0.15) addP(e.x + rand(-10, 10), e.y - rand(5, 30), 0, -20, 0.5, '#fff0a0', 2);
   }
   for (const f of fires) if (Math.random() < 0.9) addP(f.x + rand(-f.r, f.r) * 0.8, f.y + rand(-f.r, f.r) * 0.45, rand(-10, 10), -rand(40, 90), 0.45, Math.random() < 0.5 ? '#ffb030' : '#ff5a1a', rand(3, 6));
@@ -2540,11 +2541,26 @@ function drawPerson(o, opts) {
     ctx.fillStyle = flash ? '#ddd' : '#6a7682'; ctx.fillRect(o.x - 9 * s, topY + 6 * s, 18 * s, 3 * s);
     ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(o.x - 7 * s, topY - 2 * s, 5 * s, 2 * s);
   }
-  if (opts.bomb && !flash) { // chaleco con cartuchos y foco que parpadea
-    const by2 = o.y - 5.5 * s - 19 * s;
-    ctx.fillStyle = '#c8281e'; for (const k of [-6, -2, 2]) ctx.fillRect(o.x + k * s, by2 + 2 * s, 3 * s, 8 * s);
-    ctx.fillStyle = (o.windup > 0 ? Math.floor(performance.now() / 60) % 2 : Math.floor(performance.now() / 300) % 2) ? '#ff2a1a' : '#5a1008';
-    ctx.beginPath(); ctx.arc(o.x + 6 * s, by2 + 4 * s, 2.2 * s, 0, 6.283); ctx.fill();
+  if (opts.bomb) { // BOMBITA: carga una bomba negra gigante sobre la cabeza con la mecha encendida
+    const now = performance.now(), fast = o.windup > 0, by2 = o.y - 5.5 * s - 19 * s;
+    ctx.fillStyle = '#c8281e'; for (const k of [-6, -2, 2]) ctx.fillRect(o.x + k * s, by2 + 2 * s, 3 * s, 8 * s); // cartuchos en el pecho
+    const bx = o.x, byy = o.y - 52 * s, R = 9.5 * s * (fast ? 1 + 0.12 * Math.sin(now / 40) : 1);
+    ctx.fillStyle = flash ? '#fff' : '#1c1c22'; ctx.beginPath(); ctx.arc(bx, byy, R, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(bx - R * 0.35, byy - R * 0.35, R * 0.28, 0, 6.283); ctx.fill();
+    ctx.fillStyle = (fast ? Math.floor(now / 60) % 2 : Math.floor(now / 300) % 2) ? '#ff2a1a' : '#7a1008'; // calavera roja que parpadea
+    ctx.font = 'bold ' + Math.round(10 * s) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('☠', bx, byy + 3.5 * s);
+    ctx.strokeStyle = '#c8a060'; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(bx + R * 0.6, byy - R * 0.7); ctx.quadraticCurveTo(bx + R * 1.3, byy - R * 1.5, bx + R * 0.9, byy - R * 1.9); ctx.stroke();
+    const sx = bx + R * 0.9, sy = byy - R * 1.9, fl = (fast ? 5 : 3.2) * s * (0.7 + 0.3 * Math.sin(now / 35));
+    ctx.fillStyle = '#ffe46a'; ctx.beginPath(); ctx.arc(sx, sy, fl, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ff6a1a'; ctx.beginPath(); ctx.arc(sx, sy, fl * 0.55, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#1c1c22'; ctx.fillRect(o.x - 9 * s, o.y - 42 * s, 3 * s, 8 * s); ctx.fillRect(o.x + 6 * s, o.y - 42 * s, 3 * s, 8 * s); // brazos sosteniendo
+  }
+  if (opts.halo && !flash) { // aureola verde del curandero
+    ctx.strokeStyle = `rgba(90,240,130,${0.7 + 0.3 * Math.sin(performance.now() / 200)})`; ctx.lineWidth = 2.5 * s;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y - 44 * s, 8 * s, 3 * s, 0, 0, 6.283); ctx.stroke();
+  }
+  if (opts.plate && !flash) { // escudo de metal del Blindado
+    const ax = Math.cos(o.ang), ay = Math.sin(o.ang);
+    if (ay > -0.3) { ctx.fillStyle = '#8a96a4'; ctx.fillRect(o.x + ax * 8 * s - 6 * s, o.y + ay * 4 * s - 22 * s, 12 * s, 15 * s); ctx.fillStyle = '#5a6470'; ctx.fillRect(o.x + ax * 8 * s - 6 * s, o.y + ay * 4 * s - 9 * s, 12 * s, 2 * s); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(o.x + ax * 8 * s - 4 * s, o.y + ay * 4 * s - 20 * s, 3 * s, 9 * s); }
   }
   if (opts.cross && !flash) { // cruz verde de curandero
     const by2 = o.y - 5.5 * s - 19 * s;
@@ -2574,14 +2590,14 @@ const ENEMY_LOOK = {
   zombie: { body: '#3f5a7a', head: '#8fae6a', legs: '#3b3a4f', eyes: '#c22', mouth: '#3a1a1a', arms: true },
   runner: { body: '#d8a028', head: '#b6c47a', legs: '#4a3020', eyes: '#ff3', mouth: '#3a1a1a', band: '#d82a1a', bw: 0.8, arms: true, longArms: 1.3 },
   brute: { body: '#5a3a2a', head: '#748c55', legs: '#2c2c3c', eyes: '#f22', mouth: '#2a0a0a', s: 1.45, bw: 1.25, spikes: true, arms: true, armCol: '#5a6a48' },
-  spitter: { body: '#5f6e22', head: '#a9bc3a', legs: '#3a3a22', eyes: '#f4f4d0', spit: true, bw: 1.3, s: 1.12 },
+  spitter: { body: '#8ac828', head: '#c8e040', legs: '#3a3a22', eyes: '#f4f4d0', spit: true, bw: 1.45, s: 1.12 },
   boss: { body: '#4e3a62', head: '#8d7aa8', legs: '#221830', eyes: '#c6ff3a', spit: true, pus: '#c890e8', bw: 1.15, s: 2.3 },
   thrower: { body: '#7a3a1a', head: '#c49a6a', legs: '#2c2018', eyes: '#ffcc00', mouth: '#2a0a0a', gun: 10, gunColor: '#3a8a3a', bw: 1.1, torch: true },
-  armored: { body: '#5a6470', head: '#8fae6a', legs: '#2c2c34', eyes: '#ff3a2a', mouth: '#2a0a0a', helmet: true, bw: 1.15, s: 1.1 },
-  bomber: { body: '#9a2a18', head: '#b6c47a', legs: '#3a2018', eyes: '#ffe040', mouth: '#2a0a0a', bomb: true },
+  armored: { body: '#5a6470', head: '#8fae6a', legs: '#2c2c34', eyes: '#ff3a2a', mouth: '#2a0a0a', helmet: true, bw: 1.15, s: 1.1, plate: true },
+  bomber: { body: '#e04a1a', head: '#b6c47a', legs: '#3a2018', eyes: '#ffe040', mouth: '#2a0a0a', bomb: true, bw: 1.15 },
   leaper: { body: '#2e5a5a', head: '#7ab0a0', legs: '#1a2a2a', eyes: '#7affff', mouth: '#102020', bw: 0.9, crest: '#3ad8c8', arms: true, longArms: 1.2 },
   mother: { body: '#8a4a6a', head: '#c08aa0', legs: '#3a2030', eyes: '#ffe0f0', mouth: '#3a0a1a', spit: true, pus: '#f0a0d0', bw: 1.4, s: 1.5, belly: true },
-  healer: { body: '#e8e0c8', head: '#8fae6a', legs: '#4a4a52', eyes: '#2a6a2a', mouth: '#3a1a1a', cross: true },
+  healer: { body: '#f4f0e4', head: '#8fae6a', legs: '#4a4a52', eyes: '#2a6a2a', mouth: '#3a1a1a', cross: true, halo: true },
 };
 
 function draw() {
@@ -2704,6 +2720,7 @@ function draw() {
         ctx.fillStyle = g; ctx.fillRect(e.x - 34 * sc, e.y - 48 * sc, 68 * sc, 68 * sc);
         ctx.globalCompositeOperation = 'source-over';
       }
+      if (e.type === 'bomber' && !e.mu) { const pu = 0.45 + 0.35 * Math.sin(now / 110 + e.id); ctx.strokeStyle = `rgba(255,50,30,${pu})`; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.r + 8, (e.r + 8) * 0.55, 0, 0, 6.283); ctx.stroke(); ctx.setLineDash([]); }
       if (e.mu) { // mutante: anillo de color en el piso
         const c = MUT_COL[e.mu], pu = 0.5 + 0.35 * Math.sin(now / 120 + e.id);
         ctx.strokeStyle = `rgba(${c},${pu})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.r + 7, (e.r + 7) * 0.55, 0, 0, 6.283); ctx.stroke();
@@ -3147,9 +3164,11 @@ function closeReveal() { if (!reveal) return; reveal = null; $('revealgo').class
 document.getElementById('revealgo').onclick = () => { sfx.pick(); closeReveal(); };
 // Demostración: tu personaje dispara la nueva arma contra 3 zombis de prueba
 const DEMO_W = () => Math.min(W - 30, 420), DEMO_H = () => H < 500 ? 74 : 110;
+// los zombis de prueba se ponen al alcance del arma (el lanzallamas es de corto alcance)
+const demoZX = (w, st) => w.id === 'flame' ? 96 + (st >= 2 ? 14 : 0) + (st >= 4 ? 16 : 0) : w.id === 'shotgun' ? Math.min(DEMO_W() - 110, 210) : DEMO_W() - 110;
 function updateDemo(dt) {
   const d = reveal && reveal.demo; if (!d) return;
-  const w = WEAPONS[reveal.wi], st = reveal.st, dw = DEMO_W(), dh = DEMO_H(), y0 = dh * 0.78, zx = dw - 110;
+  const w = WEAPONS[reveal.wi], st = reveal.st, dw = DEMO_W(), dh = DEMO_H(), y0 = dh * 0.78, zx = demoZX(w, st);
   d.cd -= dt;
   if (d.cd <= 0 && w.id !== 'build') {
     d.cd = { pistol: 0.55 / (1 + 0.1 * (st - 1)), uzi: 0.1, shotgun: 0.8, flame: 0.05, rail: 0.9 }[w.id] || 0.5;
@@ -3166,7 +3185,7 @@ function updateDemo(dt) {
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     const zi = Math.floor((b.x - zx) / 38);
     if (b.x > zx - 6 && zi >= 0 && zi < 3 && !(b.hit & (1 << zi))) {
-      b.hit |= 1 << zi; d.z[zi].fl = 0.08;
+      b.hit |= 1 << zi; d.z[zi].fl = 0.08; if (b.flame) d.z[zi].burn = 0.6;
       for (let k = 0; k < 3; k++) d.sp.push({ x: b.x, y: b.y - 14, vx: rand(-60, 60), vy: rand(-90, 10), t: 0.35, c: st >= 2 ? rarCol(st) : '#ffd9a0' });
       const pierce = b.flame || (w.id === 'pistol' && st >= 2) || (w.id === 'uzi' && st >= 3) || (w.id === 'shotgun' && st >= 3);
       if (!pierce || (w.id !== 'pistol' || st < 5) && zi >= (w.id === 'uzi' && st >= 5 ? 2 : 1)) b.life = 0;
@@ -3176,10 +3195,10 @@ function updateDemo(dt) {
   d.bl = d.bl.filter(b => b.life > 0);
   for (const m of d.bm) m.t -= dt; d.bm = d.bm.filter(m => m.t > 0);
   for (const q of d.sp) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.t -= dt; } d.sp = d.sp.filter(q => q.t > 0);
-  for (const z of d.z) z.fl -= dt;
+  for (const z of d.z) { z.fl -= dt; if (z.burn > 0) { z.burn -= dt; if (Math.random() < 0.5) d.sp.push({ x: zx + 10 + d.z.indexOf(z) * 38 + rand(-6, 6), y: y0 - rand(10, 30), vx: rand(-10, 10), vy: -rand(30, 70), t: 0.4, c: st >= 4 ? rarCol(st) : '#ff8a2a' }); } }
 }
 function drawDemo(x, y) {
-  const d = reveal.demo, w = WEAPONS[reveal.wi], st = reveal.st, dw = DEMO_W(), dh = DEMO_H(), y0 = dh * 0.78, zx = dw - 110, now = performance.now();
+  const d = reveal.demo, w = WEAPONS[reveal.wi], st = reveal.st, dw = DEMO_W(), dh = DEMO_H(), y0 = dh * 0.78, zx = demoZX(w, st), now = performance.now();
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = 'rgba(20,14,8,.85)'; roundRect(0, 0, dw, dh, 12); ctx.fill();
   ctx.strokeStyle = `rgba(${rarRGB(st)},.8)`; ctx.lineWidth = 2; ctx.stroke();
