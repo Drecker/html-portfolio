@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.21.0">
+<meta name="game-version" content="1.22.0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -178,7 +178,7 @@
     <p>📱 <b>Pulgar izquierdo:</b> moverte. <b>Pulgar derecho:</b> apuntar y disparar. Abajo al centro está la <b>barra de armas</b>: toca la que quieras para cambiarla al instante.</p>
     <p>💻 <b>Computadora:</b> WASD para moverte, mouse para apuntar y disparar, Q/E o 1‑8 para cambiar de arma, Shift para rodar, P para pausar.</p>
     <h3>Mapas 🗺️</h3>
-    <p>📦 <b>Bodega:</b> el primer mapa, lleno de estantes y pilas de cajas. Pasa la <b>oleada 20</b> aquí para desbloquear el siguiente.</p>
+    <p>📦 <b>Bodega:</b> el primer mapa, con contenedores de carga y pilas de cajas. Pasa la <b>oleada 20</b> aquí para desbloquear el siguiente.</p>
     <p>🏥 <b>Hospital:</b> pasillos y cuartos de un hospital infestado. Los zombis salen por los pasillos y por los cuartos de los pacientes. Cada mapa tiene sus propios zombis y jefes. Elige el mapa en el menú, en la tarjeta <b>JUGAR</b>.</p>
     <h3>Zombis del Hospital 🏥</h3>
     <p>🧑‍⚕️ <b>Enfermero:</b> el zombi base del hospital. · 🛏️ <b>Paciente fugado:</b> corre en bata, rápido y frágil (oleada 3).</p>
@@ -238,7 +238,7 @@
     <p>🌐 Toca <b>EN LÍNEA</b> → <b>CREAR SALA</b> y comparte el código de 4 letras (o el enlace) con tus amigos. Ellos tocan <b>EN LÍNEA</b>, escriben el código y entran, incluso con la partida ya empezada. Hasta 4 jugadores.</p>
     <p>💀 Si caes, reapareces al empezar la siguiente oleada. Pierden cuando caen todos.</p>
     <h3>Progreso</h3>
-    <p>⭐ Los enemigos sueltan <b>gemas de experiencia</b> 💎 (azul, verde, morada y dorada según cuánto valen): ve por ellas. Al terminar la oleada todas vuelan hacia ti. En línea, a tus compañeros les toca la mitad. Cada nivel eliges una de 3 <b>tarjetas</b> y recuperas 25% de vida; cada 5 niveles te curas por completo. En línea eres <b>inmortal mientras eliges</b> (hasta 12 s) y 3 s después para escapar entre los zombis.</p>
+    <p>⭐ Los enemigos sueltan <b>gemas de experiencia</b> 💎 (azul, verde, morada y dorada según cuánto valen): ve por ellas. <b>Duran 12 segundos</b>: parpadean antes de desaparecer y, si no las recoges, se pierden. En línea, a tus compañeros les toca la mitad. Cada nivel eliges una de 3 <b>tarjetas</b> y recuperas 25% de vida; cada 5 niveles te curas por completo. En línea eres <b>inmortal mientras eliges</b> (hasta 12 s) y 3 s después para escapar entre los zombis.</p>
     <p>🪙 Al terminar cada partida ganas <b>monedas</b> según tus puntos, la oleada y los jefes vencidos. Úsalas en <b>Mejoras</b> para empezar más fuerte.</p>
     <p>🔥 Encadena bajas rápido para subir el <b>combo</b> y multiplicar tus puntos.</p>
   </div>
@@ -1248,19 +1248,20 @@ function hudButtons() {
   return {
     pause: { x: W - safe.r - 52, y: safe.t + 10, w: 42, h: 42 },
     weapon: weaponBar(),
-    dash: { x: W - safe.r - 100, y: dashY(), w: 68, h: 68 },
-    dashHit: { x: W - safe.r - 116, y: dashY() - 16, w: 100, h: 100 },
+    dash: { x: W - safe.r - 84, y: dashY(), w: 68, h: 68 },
+    dashHit: { x: W - safe.r - 94, y: dashY() - 10, w: 88, h: 88 },
   };
 }
 // barra con tus armas: tocas la que quieres (ya no hay que pasar una por una)
-const dashY = () => H - safe.b - (H > W ? 190 : 232);
+// RODAR va pegado al borde derecho, arriba de donde descansan los pulgares (así no lo tocas sin querer)
+const dashY = () => H > W ? Math.round(H * 0.5) : Math.max(safe.t + 112, H - safe.b - 262);
 // lo más bajo que pueden llegar los avisos sin chocar con los controles
-const hudLow = () => H > W ? dashY() - 14 : hudButtons().weapon.y;
+const hudLow = () => H > W ? H - safe.b - 200 : hudButtons().weapon.y;
 function weaponSlots() {
   const ids = P ? WEAPONS.map((w, i) => i).filter(i => P.unlocked[i]) : [0];
-  if (H > W) { // vertical: columna a la derecha, lejos de donde descansan los pulgares
-    const n = Math.max(1, ids.length), gap = 5, top = safe.t + 118, bottom = dashY() - 16;
-    const sz = clamp(Math.floor((bottom - top - gap * (n - 1)) / n), 30, 46), tot = n * sz + (n - 1) * gap, x = W - safe.r - sz - 8, y0 = bottom - tot;
+  if (H > W) { // vertical: columna en el borde izquierdo (RODAR queda solo a la derecha)
+    const n = Math.max(1, ids.length), gap = 5, top = safe.t + 118, bottom = Math.round(H * 0.6);
+    const sz = clamp(Math.floor((bottom - top - gap * (n - 1)) / n), 30, 46), tot = n * sz + (n - 1) * gap, x = safe.l + 8, y0 = top;
     return ids.map((wi, k) => ({ wi, x, y: y0 + k * (sz + gap), w: sz, h: sz }));
   }
   const n = Math.max(1, ids.length), gap = 5, sz = Math.max(36, Math.min(50, Math.floor((Math.min(W - 24, 560) - gap * (n - 1)) / n)));
@@ -1270,7 +1271,7 @@ function weaponSlots() {
 function weaponBar() { const sl = weaponSlots(), a = sl[0], z = sl[sl.length - 1]; return { x: a.x, y: a.y, w: z.x + z.w - a.x, h: a.h }; }
 function slotAt(x, y) {
   const v = H > W;
-  for (const s of weaponSlots()) if (v ? x >= s.x - 8 && x <= W && y >= s.y - 2 && y <= s.y + s.h + 2 : x >= s.x - 3 && x <= s.x + s.w + 3 && y >= s.y - 16 && y <= H) return s;
+  for (const s of weaponSlots()) if (v ? x >= 0 && x <= s.x + s.w + 8 && y >= s.y - 2 && y <= s.y + s.h + 2 : x >= s.x - 3 && x <= s.x + s.w + 3 && y >= s.y - 16 && y <= H) return s;
   return null;
 }
 function tapSlot(s) { if (s.wi === P.w) { floats.push({ x: P.x, y: P.y - 34, t: 0.6, txt: WEAPONS[s.wi].name, c: rarCol(starOf(P, s.wi)) }); return; } selectWeapon(s.wi); }
@@ -1511,15 +1512,16 @@ function dropOrbs(x, y, v) {
   for (let k = 0; k < n; k++) orbs.push({ x: x + (n > 1 ? rand(-30, 30) : 0), y: y + (n > 1 ? rand(-30, 30) : 0), v: v / n, t: 0, fly: 0 });
   if (orbs.length > 220) { const o = orbs.shift(); orbs[orbs.length - 1].v += o.v; } // juntamos las viejas
 }
+const ORB_LIFE = 12; // si no recoges la gema en 12 segundos, se desvanece
 function updateOrbs(dt) {
-  const vacuum = toSpawn <= 0 && !enemies.length; // oleada limpia: todas vuelan hacia ti
   for (const o of orbs) {
     o.t += dt;
+    if (o.t > ORB_LIFE && !o.fly) { o.done = true; continue; }
     let pl = null, bd = 1e12;
     for (const q of players) { if (q.dead) continue; const d = dist2(q.x, q.y, o.x, o.y); if (d < bd) { bd = d; pl = q; } }
     if (!pl) continue;
     const pull = 70 * (1 + bonus(pl, 'magnet'));
-    if (vacuum || o.fly || bd < pull * pull) {
+    if (o.fly || bd < pull * pull) {
       o.fly = Math.min(900, (o.fly || 160) + 1400 * dt);
       const d = Math.sqrt(bd) || 1; o.x += (pl.x - o.x) / d * o.fly * dt; o.y += (pl.y - o.y) / d * o.fly * dt;
       if (d < 16) { o.done = true; for (const q of players) gainXp(q, o.v * (q === pl ? 1 : 0.5)); fx('orb', pl.id, orbTier(o.v)); }
@@ -2494,7 +2496,7 @@ function buildSnap() {
     zn: zones.map(z => [z.x, z.y, z.r, r2(z.t), r2(z.max), z.k]),
     bu: bullets.map(b => [r0(b.x), r0(b.y), r0(b.vx), r0(b.vy), b.ci, r2(b.life), b.st || 1, b.blade ? 1 : 0]),
     mn: mines.map(m => [r0(m.x), r0(m.y), m.arm > 0 ? 0 : 1]),
-    xo: orbs.map(o => [r0(o.x), r0(o.y), orbTier(o.v)]),
+    xo: orbs.map(o => [r0(o.x), r0(o.y), orbTier(o.v), r1(ORB_LIFE - o.t)]),
     fb: fireballs.map(f => [r0(f.x), r0(f.y), r0(f.vx), r0(f.vy), FB_KINDS.indexOf(f.kind), r2(f.life), r2(f.max)]),
     pd: puddles.map(p => [r0(p.x), r0(p.y), p.r, r1(p.t), p.max]),
     pk: pickups.map(p => [r0(p.x), r0(p.y), p.kind === 'hp' ? 1 : 0, r1(p.t), p.wi === undefined ? -1 : p.wi]),
@@ -2606,7 +2608,7 @@ function applySnap(s) {
   });
   bullets = s.bu.map(a => ({ x: a[0], y: a[1], px: a[0] - a[2] / 60, py: a[1] - a[3] / 60, vx: a[2], vy: a[3], ci: a[4], life: a[5], st: a[6] || 1, blade: !!a[7], max: a[7] ? 0.42 : (WEAPONS[a[4]] && WEAPONS[a[4]].life) || 1, flame: WEAPONS[a[4]] && WEAPONS[a[4]].id === 'flame' }));
   mines = (s.mn || []).map(a => ({ x: a[0], y: a[1], arm: a[2] ? 0 : 1 }));
-  orbs = (s.xo || []).map(a => ({ x: a[0], y: a[1], tier: a[2] }));
+  orbs = (s.xo || []).map(a => ({ x: a[0], y: a[1], tier: a[2], left: a[3] }));
   fireballs = s.fb.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], kind: FB_KINDS[a[4]] || 'orb', life: a[5], max: a[6] }));
   puddles = s.pd.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4] }));
   pickups = s.pk.map(a => ({ x: a[0], y: a[1], kind: a[2] ? 'hp' : 'ammo', t: a[3], wi: a[4] === undefined ? -1 : a[4] }));
@@ -2892,7 +2894,9 @@ function draw() {
     ctx.fillStyle = `rgba(255,80,60,${a + 0.2})`; ctx.beginPath(); ctx.moveTo(L + 18, 0); ctx.lineTo(L - 6, -wdt / 2 - 6); ctx.lineTo(L - 6, wdt / 2 + 6); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
-  for (const o of orbs) { // gemas de experiencia
+  for (const o of orbs) { // gemas de experiencia (parpadean cuando están por desaparecer)
+    const left = o.left !== undefined ? o.left : ORB_LIFE - o.t;
+    if (left < 3 && Math.floor(now / (left < 1.2 ? 70 : 140)) % 2) continue;
     const tr = o.tier !== undefined ? o.tier : orbTier(o.v), c = ORB_COL[tr], r = 3.5 + tr * 1.3, bob = Math.sin(now / 200 + o.x) * 2, y = o.y - 6 - bob;
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, r, r * 0.45, 0, 0, 6.283); ctx.fill();
     ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(o.x, y - r * 1.4); ctx.lineTo(o.x + r, y); ctx.lineTo(o.x, y + r * 1.1); ctx.lineTo(o.x - r, y); ctx.closePath(); ctx.fill();
@@ -3243,14 +3247,31 @@ function drawWallTile(gx, gy, WALLH) {
     if (seed < 0.4) { ctx.fillStyle = 'rgba(20,20,20,.55)'; ctx.font = '8px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(seed < 0.2 ? '⚠' : 'FRÁGIL', x + T / 2, y + T - h / 2 + 3); }
     return;
   }
-  if (dk === 2) { // estante metálico con mercancía
-    const H = 44;
-    ctx.fillStyle = '#2a3340'; ctx.fillRect(x, y + T - H, T, H);
-    ctx.fillStyle = '#e87a1a'; ctx.fillRect(x, y + T - H, T, 3); ctx.fillRect(x, y + T - H + 20, T, 3); ctx.fillRect(x, y + T - 3, T, 3);
-    const cols = ['#b8803e', '#5a7aa8', '#a83a3a', '#c8b47a', '#5a8a4a'];
-    for (const [yy, k] of [[4, 0], [24, 1]]) for (let q = 0; q < 2; q++) { ctx.fillStyle = cols[((seed * 10 | 0) + q + k * 2) % 5]; ctx.fillRect(x + 3 + q * 18, y + T - H + yy, 15, 15); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x + 3 + q * 18, y + T - H + yy + 11, 15, 4); }
-    ctx.fillStyle = '#e87a1a'; if (!same(-1, 0)) ctx.fillRect(x, y + T - H, 3, H); if (!same(1, 0)) ctx.fillRect(x + T - 3, y + T - H, 3, H);
-    ctx.fillStyle = '#3a4554'; ctx.fillRect(x, y + T - H - T + 14, T, T - 14);
+  if (dk === 2) { // contenedor de carga corrugado (cada contenedor de un color)
+    let lx = gx, ty = gy;
+    while (lx > 0 && deco[gy * GW + lx - 1] === 2) lx--;
+    while (ty > 0 && deco[(ty - 1) * GW + gx] === 2) ty--;
+    const pal = [['#c8503a', '#8e3424', 'ZMB'], ['#3a7ac0', '#24528a', 'CARGO'], ['#4a9a5a', '#2e6a3a', 'Z-LINE'], ['#d0a03a', '#946c1e', 'ZBX']][(lx * 13 + ty * 7 + (ty > 12 ? 1 : 0)) % 4];
+    const H = 50, front = !same(0, 1), L = !same(-1, 0), Rr = !same(1, 0), Tt = !same(0, -1);
+    if (front) { // cara frontal con nervaduras
+      ctx.fillStyle = pal[1]; ctx.fillRect(x, y + T - H, T, H);
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; for (let k = 3; k < T; k += 6) ctx.fillRect(x + k, y + T - H + 4, 2, H - 8);
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x, y + T - H, T, 3);
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x, y + T - 4, T, 4);
+      if (Rr) { // puertas con barras de cierre
+        ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + T - 16, y + T - H + 4, 1.5, H - 8);
+        ctx.fillStyle = '#d8dce0'; for (const k of [10, 5]) { ctx.fillRect(x + T - k, y + T - H + 6, 2, H - 12); ctx.fillRect(x + T - k - 2, y + T - H / 2, 6, 3); }
+      }
+      if (L) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x, y + T - H, 3, H); }
+      if (!L && !Rr && same(-1, 0) && same(1, 0) && (gx - lx) % 3 === 1) { // letrero pintado
+        ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '9px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(pal[2], x + T / 2, y + T - H / 2 + 3);
+      }
+    }
+    ctx.fillStyle = pal[0]; ctx.fillRect(x, y - H, T, T); // techo
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 4; k < T; k += 8) ctx.fillRect(x, y - H + k, T, 2);
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    if (L) ctx.fillRect(x, y - H, 3, T); if (Rr) ctx.fillRect(x + T - 3, y - H, 3, T); if (Tt) ctx.fillRect(x, y - H, T, 3);
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; if (Tt) ctx.fillRect(x + 3, y - H + 3, T - 6, 2);
     return;
   }
   if (dk === 3) { // cama de hospital (con almohada en la cabecera)
@@ -3776,12 +3797,12 @@ function drawHUD() {
   { // nombre y rareza del arma que traes
     const st = starOf(P, P.w); ctx.textAlign = 'center'; ctx.font = '11px ' + FONT; ctx.lineWidth = 3; ctx.strokeStyle = '#140c06';
     const t = w.name.toUpperCase() + ' · ' + RAR[st][0];
-    if (H > W) { // vertical: el nombre va a la izquierda del arma elegida
-      const sl = weaponSlots().find(q => q.wi === P.w) || weaponSlots()[0]; ctx.textAlign = 'right'; ctx.font = '10px ' + FONT;
-      ctx.strokeText(t, sl.x - 8, sl.y + sl.h / 2 + 4); ctx.fillStyle = rarCol(st); ctx.fillText(t, sl.x - 8, sl.y + sl.h / 2 + 4); ctx.textAlign = 'center';
+    if (H > W) { // vertical: el nombre va a la derecha del arma elegida
+      const sl = weaponSlots().find(q => q.wi === P.w) || weaponSlots()[0]; ctx.textAlign = 'left'; ctx.font = '10px ' + FONT;
+      ctx.strokeText(t, sl.x + sl.w + 8, sl.y + sl.h / 2 + 4); ctx.fillStyle = rarCol(st); ctx.fillText(t, sl.x + sl.w + 8, sl.y + sl.h / 2 + 4); ctx.textAlign = 'center';
     } else { ctx.strokeText(t, W / 2, wb.y - 7); ctx.fillStyle = rarCol(st); ctx.fillText(t, W / 2, wb.y - 7); }
   }
-  const wbTop = H > W ? dashY() - 44 : wb.y - 14;
+  const wbTop = H > W ? H - safe.b - 190 : wb.y - 14;
   if (boxes.some(b => !b.open)) { // aviso de caja misteriosa
     ctx.globalAlpha = 0.75 + 0.25 * Math.sin(performance.now() / 200);
     ctx.font = '10px ' + FONT; ctx.fillStyle = '#ffe46a'; ctx.lineWidth = 3; ctx.strokeStyle = '#1a0e05';
