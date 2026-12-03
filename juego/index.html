@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.24.1">
+<meta name="game-version" content="1.25.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -245,7 +245,7 @@
     <p>💉 <b>Doctor:</b> avienta jeringas con sedante en línea recta; si te pegan te vuelves lento un momento (oleada 2).</p>
     <p>🩸 <b>Sacasangre:</b> si te alcanza <b>te inmoviliza y te saca sangre</b> con su jeringa gigante (ella se cura). ¡Rueda para soltarte! (oleada 7).</p>
     <p>🛒 <b>Camillero:</b> embiste con su camilla, que lo cubre de frente: dispárale de lado o por detrás (oleada 5).</p>
-    <p>☠️ <b>El Cirujano</b> (oleada 10): avienta abanicos de bisturís, pastillas y frascos de formol. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
+    <p>☠️ <b>El Doctor Bigotón</b> (oleada 10): un doctor de farmacia gordito, bigotón y muy poderoso. Avienta <b>pastillotas gigantes</b> que explotan al caer (círculo rojo), abanicos de jeringas con sedante, anillos de pastillas y en la fase 2 hace su <b>bailecito</b> girando y lanzando pastillas para todos lados. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
     <h3>Enemigos de la Bodega 📦</h3>
     <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
     <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
@@ -1137,7 +1137,8 @@ function rollMutation(type) {
   if (!av.length || Math.random() > (mod === 'sangre' ? 1 : Math.min(0.5, (wave - 5) * 0.04))) return '';
   return av[(Math.random() * av.length) | 0];
 }
-const BOSS_NAMES_H = ['El Cirujano', 'La Directora', 'Doctor Muerte', 'El Forense', 'La Jefa de Quirófano'];
+const BOSS_NAMES_H = ['El Doctor Bigotón', 'La Directora', 'El Cirujano', 'Doctor Muerte', 'La Jefa de Quirófano'];
+const isBigoton = e => e && e.type === 'boss' && MAP === 'hospital' && String(e.name || '').startsWith('El Doctor Bigotón');
 const BOSS_NAMES = ['El Carnicero', 'El Coloso Blindado', 'Rey Podrido', 'El Coloso', 'Señor del Abismo'];
 function spawnBoss() {
   bossCount++;
@@ -1148,7 +1149,7 @@ function spawnBoss() {
     if (d > bd) { bd = d; bi = i; }
   }
   const x = (bi % GW + 0.5) * T, y = (((bi / GW) | 0) + 0.5) * T;
-  const hp = 7000 * (1 + (bossCount - 1) * 0.8) * (1 + 0.5 * (players.length - 1));
+  const hp = 7000 * (1 + (bossCount - 1) * 0.8) * (1 + 0.5 * (players.length - 1)) * (MAP === 'hospital' && bossCount % 5 === 1 ? 1.3 : 1); // el Doctor Bigotón aguanta más
   const name = (MAP === 'hospital' ? BOSS_NAMES_H : BOSS_NAMES)[(bossCount - 1) % 5] + (bossCount > 5 ? ' ' + Math.ceil(bossCount / 5) : '');
   enemies.push({ id: nextId++, type: 'boss', name, x, y, r: 26, hp, max: hp, speed: 50 + bossCount * 3, dmg: 40 * bossCount ** 0.5, pts: 1000 * bossCount, xp: 60 + bossCount * 25,
     atk: 0, flash: 0, ang: 0, shoot: 2.5, walk: 0, windup: 0, charge: 0, cvx: 0, cvy: 0, phase: 1, h: 0, armor: bossCount >= 2 });
@@ -2099,7 +2100,8 @@ function update(dt) {
       if (e.spiral > 0) { // espiral de baba
         e.spiral -= dt; e.spT = (e.spT || 0) - dt;
         if (e.spT <= 0) {
-          e.spT = 0.075; e.spA = (e.spA || 0) + 0.3; const arms = e.phase >= 3 ? 3 : 2;
+          e.spT = 0.075; e.spA = (e.spA || 0) + 0.3; const arms = e.dance > 0 ? 4 : e.phase >= 3 ? 3 : 2;
+          if (e.dance > 0) { e.dance -= 0.075; e.ang = e.spA * 2.5; }
           for (let k = 0; k < arms; k++) { const aa = e.spA + k * 6.283 / arms; fireballs.push({ kind: MAP === 'hospital' ? 'pill' : 'orb', x: e.x, y: e.y, vx: Math.cos(aa) * 185, vy: Math.sin(aa) * 185, life: 3.5, max: 3.5 }); }
           if (Math.random() < 0.3) fx('sfx', 'fire');
         }
@@ -2124,10 +2126,28 @@ function update(dt) {
         let opts = ['charge', 'ring', 'slam'];
         if (e.phase >= 2) opts.push('summon', 'spiral', 'charge');
         if (e.phase >= 3) opts = ['hops', 'hops', 'hops', 'spiral', 'rain', 'charge', 'summon']; // fase final: casi puros saltos
-        if (MAP === 'hospital') opts.push('scalpels', 'scalpels');
+        if (isBigoton(e)) opts.push('capsules', 'capsules', 'syringes', e.phase >= 2 ? 'dance' : 'capsules');
+        else if (MAP === 'hospital') opts.push('scalpels', 'scalpels');
         const pick = opts[(Math.random() * opts.length) | 0];
         e.shoot = e.phase === 1 ? rand(2.2, 3.0) : e.phase === 2 ? rand(1.8, 2.5) : rand(0.9, 1.4);
         if (pick === 'hops') { e.hops = e.armor ? 2 : 3; bossJump(e, tg, 0.7); continue; }
+        if (pick === 'capsules') { // pastillotas gigantes que caen en arco y explotan
+          const n = 3 + (e.phase || 1);
+          for (let k = 0; k < n; k++) {
+            const tx = tg.x + (k ? rand(-120, 120) : 0), ty = tg.y + (k ? rand(-90, 90) : 0); if (tileAt(tx, ty) === WALL) continue;
+            const life = 1.0 + k * 0.12; fireballs.push({ kind: 'capsule', x: e.x, y: e.y, vx: (tx - e.x) / life, vy: (ty - e.y) / life, life, max: life });
+            zones.push({ x: r0(tx), y: r0(ty), r: 62, t: life, max: life, k: 0 });
+          }
+          fx('sfx', 'throw', 4); continue;
+        }
+        if (pick === 'syringes') { // abanico de jeringas con sedante
+          const a0 = Math.atan2(dy, dx), n = 5 + 2 * (e.phase || 1);
+          for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * 0.12; fireballs.push({ kind: 'syringe', x: e.x, y: e.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, life: 2.6, max: 2.6 }); }
+          fx('sfx', 'throw', 4); continue;
+        }
+        if (pick === 'dance') { // ¡el bailecito!: gira y lanza pastillas en 4 brazos
+          e.spiral = 3.2; e.dance = 3.2; fx('banner', '💃 ¡EL BAILECITO DEL DOCTOR!', 1.6, null); fx('sfx', 'fire', 6); continue;
+        }
         if (pick === 'scalpels') { // abanico de bisturís hacia ti
           const a0 = Math.atan2(dy, dx), n = 5 + 2 * (e.phase || 1);
           for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * 0.13; fireballs.push({ kind: 'scalpel', x: e.x, y: e.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, life: 2.6, max: 2.6 }); }
@@ -2262,6 +2282,14 @@ function update(dt) {
         fx('fireLand', r0(f.x), r0(f.y));
         fires.push({ x: f.x, y: f.y, r: 36, t: 3.5, max: 3.5 });
         for (const pl of players) if (!pl.dead && dist2(f.x, f.y, pl.x, pl.y) < (26 + pl.r) ** 2) hurtPlayer(pl, 10 * edm());
+      }
+      continue;
+    }
+    if (f.kind === 'capsule') {
+      if (f.life <= 0 && f.life > -5) {
+        f.life = -9; fx('mineBoom', r0(f.x), r0(f.y));
+        for (const pl of players) if (!pl.dead && dist2(f.x, f.y, pl.x, pl.y) < (62 + pl.r) ** 2) hurtPlayer(pl, 26 * edm(), true);
+        for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; fireballs.push({ kind: 'pill', x: f.x, y: f.y, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 1.2, max: 1.2 }); }
       }
       continue;
     }
@@ -2567,7 +2595,7 @@ function hostEndGame() {
   for (const c of NET.conns) if (c.open) c.send(fin);
   endRun(false);
 }
-const FB_KINDS = ['orb', 'acid', 'molotov', 'syringe', 'scalpel', 'pill', 'vial'];
+const FB_KINDS = ['orb', 'acid', 'molotov', 'syringe', 'scalpel', 'pill', 'vial', 'capsule'];
 const isLob = k => k === 'acid' || k === 'vial'; // en arco y dejan charco
 function buildSnap() {
   return {
@@ -2853,6 +2881,7 @@ function drawPerson(o, opts) {
     ctx.fillStyle = opts.cap; ctx.fillRect(o.x - 8 * s, o.y - 39 * s, 16 * s, 6 * s);
     if (opts.capCross) { ctx.fillStyle = '#e02a2a'; ctx.fillRect(o.x - 1 * s, o.y - 38.5 * s, 2 * s, 5 * s); ctx.fillRect(o.x - 2.5 * s, o.y - 37 * s, 5 * s, 2 * s); }
   }
+  if (opts.whiteHair && !flash) { ctx.fillStyle = '#f0f0ec'; ctx.fillRect(o.x - 9 * s, o.y - 36 * s, 3 * s, 8 * s); ctx.fillRect(o.x + 6 * s, o.y - 36 * s, 3 * s, 8 * s); ctx.fillRect(o.x - 6 * s, o.y - 39.5 * s, 12 * s, 2 * s); }
   if (opts.bun && !flash) { ctx.fillStyle = '#5a4a3a'; ctx.beginPath(); ctx.arc(o.x, o.y - 41 * s, 4.5 * s, 0, 6.283); ctx.fill(); ctx.fillRect(o.x - 8 * s, o.y - 39 * s, 16 * s, 4 * s); }
   if (opts.bandage && !flash) { ctx.fillStyle = '#f4f4ee'; ctx.fillRect(o.x - 8 * s, o.y - 36 * s, 16 * s, 3 * s); ctx.fillStyle = '#c83a3a'; ctx.fillRect(o.x + 2 * s, o.y - 36 * s, 3 * s, 3 * s); }
   if (opts.mirror && !flash) { ctx.fillStyle = '#d8dde4'; ctx.beginPath(); ctx.arc(o.x - 4 * s, o.y - 35 * s, 3 * s, 0, 6.283); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 5 * s, o.y - 36 * s, 1.5 * s, 1.5 * s); }
@@ -2869,6 +2898,10 @@ function drawPerson(o, opts) {
       ctx.fillStyle = '#c8f04a'; ctx.fillRect(o.x + ex + 1 * s, fy + (7 + open) * s, 2 * s, 3 * s);
     } else if (opts.mouth) { ctx.fillStyle = opts.mouth; ctx.fillRect(o.x + ex - 3 * s, fy + 5 * s, 6 * s, 2 * s); }
     if (opts.mask) { ctx.fillStyle = opts.mask; ctx.fillRect(o.x + ex - 6 * s, fy + 3.5 * s, 12 * s, 5 * s); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(o.x + ex - 6 * s, fy + 5 * s, 12 * s, 1 * s); }
+    if (opts.mustache) { // bigotazo
+      ctx.fillStyle = '#e8e8e4'; ctx.fillRect(o.x + ex - 7 * s, fy + 3.5 * s, 14 * s, 3.5 * s); ctx.fillRect(o.x + ex - 9 * s, fy + 5 * s, 4 * s, 3 * s); ctx.fillRect(o.x + ex + 5 * s, fy + 5 * s, 4 * s, 3 * s);
+      ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(o.x + ex - 7 * s, fy + 6 * s, 14 * s, 1 * s);
+    }
     if (opts.glasses) { ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1 * s; ctx.strokeRect(o.x + ex - 6 * s, fy - 1 * s, 5 * s, 5 * s); ctx.strokeRect(o.x + ex + 1 * s, fy - 1 * s, 5 * s, 5 * s); }
   }
   if (opts.spit && !flash) {
@@ -2917,6 +2950,7 @@ function drawPerson(o, opts) {
     ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.arc(tx, ty, f, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffe46a'; ctx.beginPath(); ctx.arc(tx, ty + 1, f * 0.5, 0, 6.283); ctx.fill();
   }
 }
+const BOSS_LOOK_BIG = { body: '#f4f4f0', head: '#b8c890', legs: '#3a4a6a', eyes: '#ff3a3a', mouth: '#3a1a1a', coat: true, glasses: true, mustache: true, whiteHair: true, bw: 1.55, s: 2.45, belly: true, arms: true, armCol: '#f4f4f0' };
 const BOSS_LOOK_H = { body: '#3a8a6a', head: '#8d9aa8', legs: '#1a3a2a', eyes: '#ff3a3a', cap: '#3a8a6a', mask: '#9ad8c0', bw: 1.15, s: 2.3, gun: 14, gunColor: '#dfe8f0', arms: true };
 const ARMOR_LOOK_H = { body: '#f4f4f0', head: '#a8b4a0', legs: '#2a2a3a', eyes: '#ff5a2a', coat: true, glasses: true, bun: true, bw: 1.2, s: 2.4, helmet: false };
 const ARMOR_LOOK = { body: '#56606c', head: '#8a96a4', legs: '#22262c', eyes: '#ff5a2a', spit: true, pus: '#ffb060', helmet: true, bw: 1.2, s: 2.4 };
@@ -3080,7 +3114,7 @@ function draw() {
     if (it.k === 'w') drawWallTile(it.gx, it.gy, WALLH); else if (it.k === 'e' && it.o.type === 'pylon') {
       drawPylon(it.o, now);
     } else if (it.k === 'e') {
-      const e = it.o, hp_ = MAP === 'hospital' && e.type === 'boss', L = e.armor ? (hp_ ? ARMOR_LOOK_H : ARMOR_LOOK) : hp_ ? BOSS_LOOK_H : ENEMY_LOOK[e.type], sc = (L.s || 1) * (e.r / RADIUS[e.type]);
+      const e = it.o, hp_ = MAP === 'hospital' && e.type === 'boss', L = e.armor ? (hp_ ? ARMOR_LOOK_H : ARMOR_LOOK) : hp_ ? (isBigoton(e) ? BOSS_LOOK_BIG : BOSS_LOOK_H) : ENEMY_LOOK[e.type], sc = (L.s || 1) * (e.r / RADIUS[e.type]);
       if (e.gold) { // zombi dorado: brillo
         ctx.globalCompositeOperation = 'lighter';
         const g = ctx.createRadialGradient(e.x, e.y - 14 * sc, 0, e.x, e.y - 14 * sc, 34 * sc);
@@ -3250,6 +3284,14 @@ function draw() {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 5, 2.5, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#8fb81e'; ctx.beginPath(); ctx.arc(f.x, f.y - h, 6, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#e0ff7a'; ctx.beginPath(); ctx.arc(f.x - 1.5, f.y - h - 1.5, 2.5, 0, 6.283); ctx.fill();
+    } else if (f.kind === 'capsule') { // pastillota gigante girando en arco
+      const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 70 * Math.sin(Math.PI * k);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 9, 4, 0, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.translate(f.x, f.y - h); ctx.rotate(now / 70);
+      ctx.fillStyle = '#e83a5a'; ctx.beginPath(); ctx.arc(-6, 0, 8, Math.PI / 2, Math.PI * 1.5); ctx.fill(); ctx.fillRect(-6, -8, 6, 16);
+      ctx.fillStyle = '#ffe46a'; ctx.beginPath(); ctx.arc(6, 0, 8, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.fillRect(0, -8, 6, 16);
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(-9, -5, 12, 2);
+      ctx.restore();
     } else if (f.kind === 'vial') { // frasco de formol en arco
       const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 40 * Math.sin(Math.PI * k) * Math.min(1, f.max);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 5, 2.5, 0, 0, 6.283); ctx.fill();
