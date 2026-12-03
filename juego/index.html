@@ -8,7 +8,54 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.23.1">
+<meta name="game-version" content="1.23.2">
+<script>
+// Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
+// la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
+(function () {
+  var meta = document.querySelector('meta[name="game-version"]'), V = meta ? meta.content : '0';
+  window.GAME_VERSION = V;
+  // muestra en pantalla los errores de JavaScript (en el iPhone no hay consola para verlos)
+  var shown = {};
+  window.zbReport = function (msg) {
+    msg = String(msg || 'Error').slice(0, 160);
+    if (shown[msg] || !document.body) return; shown[msg] = 1;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 6px);z-index:999;background:#6a1a12;color:#fff;font:12px/1.3 -apple-system,sans-serif;padding:6px 10px;border-radius:8px;opacity:.92';
+    d.textContent = '⚠️ v' + V + ' ' + msg + ' (toca para cerrar)';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  };
+  window.addEventListener('error', function (e) {
+    if (!e || !e.message || e.message === 'Script error.') return;
+    window.zbReport(e.message + (e.lineno ? ' · línea ' + e.lineno : ''));
+  });
+  if (location.protocol === 'file:' || !window.fetch) return;
+  var newer = function (a, b) { // ¿a es más nueva que b?
+    a = a.split('.'); b = b.split('.');
+    for (var i = 0; i < 3; i++) { var x = +a[i] || 0, y = +b[i] || 0; if (x !== y) return x > y; }
+    return false;
+  };
+  var lastCheck = 0;
+  function check() {
+    if (Date.now() - lastCheck < 20000) return; lastCheck = Date.now();
+    fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/name="game-version" content="([^"]+)"/);
+      if (!m || !newer(m[1], V)) return;
+      // en partida no se recarga de golpe (se revisa otra vez al volver al juego)
+      try { if (window.zbCanReload && !window.zbCanReload()) { lastCheck = 0; return; } } catch (e) { }
+      var tried = null; try { tried = sessionStorage.getItem('bloq_reload'); sessionStorage.setItem('bloq_reload', m[1]); } catch (e) { }
+      if (tried === m[1]) return; // evita recargar en bucle
+      var q = new URLSearchParams(location.search); q.set('v', m[1]);
+      location.replace(location.pathname + '?' + q.toString());
+    }).catch(function () { });
+  }
+  check();
+  // la app agregada a la pantalla de inicio se queda abierta días: revisa otra vez cada que vuelves a ella
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -70,12 +117,17 @@
   #rotate .scr{font-size:34px}
   @keyframes rotPh{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
   @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+  html.vok #rotate{display:none}
+  #rotate .small{margin-top:18px}
+  #rotok{font-size:15px;padding:9px 18px;margin-top:6px}
   .pix{image-rendering:pixelated;image-rendering:crisp-edges;position:static;inset:auto;display:block;touch-action:auto}
   #menu .logo{display:flex;align-items:center;justify-content:center;gap:.22em;font-size:clamp(26px,min(10vmin,9vw),76px);margin:0 0 2px}
   #logoic{width:1.25em;height:1.25em;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
   .carwrap{position:relative;width:100vw;display:flex;align-items:center}
-  #carousel{--sw:min(70vw,290px);position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50vw - var(--sw) / 2);width:100%;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #carousel{--sw:min(70vw,290px);position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0;width:100%;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #carousel::-webkit-scrollbar{display:none}
+  /* espacio a los lados para poder centrar la primera y la última tarjeta (Safari ignora el padding derecho al desplazar) */
+  #carousel::before,#carousel::after{content:'';flex:0 0 calc(50vw - var(--sw) / 2 - 14px)}
   .slide{flex:0 0 var(--sw);scroll-snap-align:center;box-sizing:border-box;border-radius:22px;padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at 50% 20%,rgba(120,80,30,.55),rgba(26,18,12,.96) 70%);border:3px solid rgba(255,207,74,.3);box-shadow:0 10px 30px rgba(0,0,0,.55);transition:transform .25s,opacity .25s,border-color .25s;transform:scale(.84);opacity:.45}
   .slide.cur{transform:scale(1);opacity:1;border-color:#ffcf4a}
@@ -291,7 +343,7 @@
 </div>
 
 <button id="revealgo" class="big">¡VAMOS! 🔥</button>
-<div id="rotate"><div class="ph"><div class="scr">🧟</div></div><h2>GIRA TU TELÉFONO</h2><p>Zombichos se juega en <b>horizontal</b> 📱↻</p></div>
+<div id="rotate"><div class="ph"><div class="scr">🧟</div></div><h2>GIRA TU TELÉFONO</h2><p>Zombichos se juega en <b>horizontal</b> 📱↻</p><p class="small">¿No gira? Quita el bloqueo de rotación en el Centro de control.</p><button id="rotok" class="sec">Jugar en vertical</button></div>
 <div id="cards" class="screen">
   <h2 id="cardtitle">¡NIVEL 5!</h2>
   <p id="cardsub">Elige una mejora</p>
@@ -313,26 +365,19 @@
 <script>
 "use strict";
 // ---------- Versión: si hay una más nueva publicada, recarga sola ----------
-const VERSION = document.querySelector('meta[name="game-version"]').content;
+const VERSION = window.GAME_VERSION || document.querySelector('meta[name="game-version"]').content;
 document.getElementById('ver').textContent = 'v' + VERSION;
-(async function checkUpdate() {
-  if (location.protocol === 'file:') return;
-  try {
-    const res = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
-    const m = (await res.text()).match(/name="game-version" content="([^"]+)"/);
-    if (!m || m[1] === VERSION) return;
-    if (sessionStorage.getItem('bloq_reload') === m[1]) return; // evita recargar en bucle
-    sessionStorage.setItem('bloq_reload', m[1]);
-    const q = new URLSearchParams(location.search); q.set('v', m[1]);
-    location.replace(location.pathname + '?' + q.toString());
-  } catch (e) { }
-})();
+// (la revisión de versiones nuevas está en el <script> del <head>)
 // ---------- Setup ----------
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, SCALE = 1;
 const safe = { t: 0, r: 0, b: 0, l: 0 };
 // en teléfono vertical el juego se pausa y pide girar (en Android y en la app instalada se intenta bloquear en horizontal)
-const portraitPhone = () => matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
+// si el teléfono tiene bloqueada la rotación, el jugador puede elegir "Jugar en vertical" (se recuerda en esta sesión)
+const vertOK = () => document.documentElement.classList.contains('vok');
+try { if (sessionStorage.getItem('zb_vertical') === '1') document.documentElement.classList.add('vok'); } catch (e) { }
+document.getElementById('rotok').onclick = () => { document.documentElement.classList.add('vok'); try { sessionStorage.setItem('zb_vertical', '1'); } catch (e) { } };
+const portraitPhone = () => !vertOK() && !!window.matchMedia && matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
 function lockLandscape() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }
 addEventListener('pointerdown', lockLandscape, { once: true });
 function resize() {
@@ -360,8 +405,9 @@ const r0 = v => Math.round(v), r1 = v => Math.round(v * 10) / 10, r2 = v => Math
 
 // ---------- Audio (WebAudio, se activa con el primer toque) ----------
 let AC = null, noiseBuf = null, master = null;
-function initAudio() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+function initAudio() { try { initAudio0(); } catch (e) { } } // si el audio falla, el juego sigue
+function initAudio0() {
+  if (AC) { if (AC.state === 'suspended') { const r = AC.resume(); if (r && r.catch) r.catch(() => { }); } return; }
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return;
   AC = new C();
@@ -4032,6 +4078,7 @@ function go(id) {
   if (id === 'settings') renderSettings();
   if (id === 'net') { $('pname').value = save.name; if (!isMP()) { $('netmain').hidden = false; $('netroom').hidden = true; } }
   refreshCoins(); show(id);
+  if (id === 'menu') requestAnimationFrame(markSlide);
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); go(b.dataset.go); });
 // ---------- Menú deslizable ----------
@@ -4053,25 +4100,47 @@ document.querySelectorAll('.sic').forEach(c => paintIcon(c, MENU_IC[c.dataset.ic
 paintIcon($('logoic'), MENU_IC.zombie);
 const car = $('carousel'), slides = [...car.children];
 slides.forEach((sl, i) => { const d = document.createElement('b'); d.onclick = () => goSlide(i); $('dots').appendChild(d); });
+// todo se mide en pantalla en el momento (getBoundingClientRect), sin depender de offsetLeft ni del padding del carrusel
+function slideOff(sl) { const c = car.getBoundingClientRect(), r = sl.getBoundingClientRect(); return (r.left + r.width / 2) - (c.left + c.width / 2); }
 function curSlide() {
-  const cx = car.scrollLeft + car.clientWidth / 2; let best = 0, bd = 1e9;
-  slides.forEach((sl, i) => { const d = Math.abs(sl.offsetLeft + sl.offsetWidth / 2 - cx); if (d < bd) { bd = d; best = i; } });
+  let best = 0, bd = Infinity;
+  slides.forEach((sl, i) => { const d = Math.abs(slideOff(sl)); if (d < bd) { bd = d; best = i; } });
   return best;
 }
 let slideNow = 0;
 function markSlide() {
+  if (!car.clientWidth) return; // el menú está oculto: no se puede medir
   const k = curSlide();
   if (k !== slideNow) { slideNow = k; if (state === 'menu') tone(700 + k * 60, 900 + k * 60, 0.04, 0.06, 'triangle'); }
   slides.forEach((sl, i) => sl.classList.toggle('cur', i === k));
   [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === k));
 }
-function goSlide(k) { k = clamp(k, 0, slides.length - 1); const sl = slides[k]; car.scrollTo({ left: sl.offsetLeft + sl.offsetWidth / 2 - car.clientWidth / 2, behavior: 'smooth' }); }
+let slideFix = 0;
+function goSlide(k) {
+  k = clamp(k, 0, slides.length - 1);
+  if (!car.clientWidth) return;
+  const from = car.scrollLeft, to = clamp(from + slideOff(slides[k]), 0, Math.max(0, car.scrollWidth - car.clientWidth));
+  try { car.scrollTo({ left: to, behavior: 'smooth' }); } catch (e) { car.scrollLeft = to; }
+  // Safari a veces no hace el desplazamiento suave en carruseles con scroll-snap: si no se movió, salta directo
+  clearTimeout(slideFix);
+  slideFix = setTimeout(() => { if (Math.abs(car.scrollLeft - from) < 2 && Math.abs(to - from) > 4) car.scrollLeft = to; markSlide(); }, 450);
+}
 car.addEventListener('scroll', () => requestAnimationFrame(markSlide), { passive: true });
 addEventListener('resize', () => setTimeout(() => { goSlide(slideNow); markSlide(); }, 120));
 $('carprev').onclick = () => { initAudio(); goSlide(curSlide() - 1); };
 $('carnext').onclick = () => { initAudio(); goSlide(curSlide() + 1); };
-// tocar una tarjeta de al lado la centra (no activa su botón)
-slides.forEach((sl, i) => sl.addEventListener('click', e => { if (!sl.classList.contains('cur')) { e.stopPropagation(); e.preventDefault(); initAudio(); goSlide(i); } }, true));
+// tocar una tarjeta de al lado la centra (no activa su botón). Se decide midiendo en ese momento, no con la clase "cur":
+// la tarjeta del centro (o una que ya no se puede centrar más, p. ej. en una orilla) siempre deja usar su botón.
+// Si ya se intentó centrarla y el carrusel no se movió (Safari con scroll-snap), el segundo toque también pasa.
+let slideTry = null;
+slides.forEach((sl, i) => sl.addEventListener('click', e => {
+  if (i === curSlide()) return;
+  const to = clamp(car.scrollLeft + slideOff(sl), 0, Math.max(0, car.scrollWidth - car.clientWidth));
+  if (Math.abs(to - car.scrollLeft) < 8) return;
+  if (slideTry && slideTry.i === i && Math.abs(slideTry.left - car.scrollLeft) < 8) return;
+  slideTry = { i, left: car.scrollLeft };
+  e.stopPropagation(); e.preventDefault(); initAudio(); goSlide(i);
+}, true));
 addEventListener('keydown', e => {
   if (state !== 'menu' || !$('menu').classList.contains('on')) return;
   if (e.code === 'ArrowRight') goSlide(curSlide() + 1);
@@ -4095,7 +4164,7 @@ function renderMapSel() {
 }
 renderMapSel();
 if (mapUnlocked(save.map) && save.map !== MAP) { buildMap(save.map); resetWorld(); }
-requestAnimationFrame(() => { car.scrollLeft = 0; markSlide(); });
+requestAnimationFrame(() => { car.scrollLeft = 0; slides[0].classList.add('cur'); markSlide(); });
 $('play').onclick = () => { netClose(); startGame(); };
 $('online').onclick = () => { initAudio(); sfx.click(); go('net'); netStatus(''); };
 $('again').onclick = () => {
@@ -4139,7 +4208,12 @@ if (linkCode) {
 resetWorld(); // fondo del menú
 if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) $('tip').style.display = 'none';
 let last = performance.now();
+window.zbCanReload = () => !inGame() && !isMP(); // la auto-actualización no recarga a media partida
 function loop(now) {
+  requestAnimationFrame(loop); // primero: si un cuadro falla, el juego no se congela
+  try { frame(now); } catch (e) { if (window.zbReport) zbReport(e && e.message); console.error(e); }
+}
+function frame(now) {
   const dt = clamp((now - last) / 1000, 0, 1 / 30); // nunca negativo (el primer cuadro puede llegar con hora anterior)
   last = now;
   if (reveal && reveal.hold && state === 'play') { state = 'reveal'; sticks.move = sticks.aim = null; mouse.down = false; setTimeout(() => reveal && $('revealgo').classList.add('on'), 450); }
@@ -4152,7 +4226,6 @@ function loop(now) {
   if (isHost() && live) netTick(dt);
   cosmetic(dt);
   draw();
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 </script>
