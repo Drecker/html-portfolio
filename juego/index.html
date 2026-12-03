@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.23.2">
+<meta name="game-version" content="1.24.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -2450,11 +2450,19 @@ function loadPeerLib() {
     document.head.appendChild(s);
   });
 }
-function peerOpts() {
+// Servidores para conectar teléfonos en redes distintas (otro wifi, datos móviles):
+// STUN encuentra la ruta directa; si los routers la bloquean, TURN pasa los datos por un servidor (puertos 80/443 casi nunca están bloqueados)
+const ICE_SERVERS = [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
+  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' },
+];
+function peerOpts(relayOnly) {
   // ?peer=host:puerto permite usar un servidor de señalización propio (pruebas)
   const h = new URLSearchParams(location.search).get('peer');
-  if (h) { const [host, port] = h.split(':'); return { host, port: +port || 9000, path: '/', secure: location.protocol === 'https:', debug: 0 }; }
-  return { debug: 0 };
+  const o = h ? (() => { const [host, port] = h.split(':'); return { host, port: +port || 9000, path: '/', secure: location.protocol === 'https:', debug: 0 }; })() : { debug: 0 };
+  o.config = { iceServers: ICE_SERVERS, iceTransportPolicy: relayOnly ? 'relay' : 'all', sdpSemantics: 'unified-plan' };
+  return o;
 }
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const genCode = () => Array.from({ length: 4 }, () => CODE_CHARS[(Math.random() * CODE_CHARS.length) | 0]).join('');
@@ -2586,20 +2594,26 @@ function netTick(dt) {
 }
 
 // ---------- Red: invitado ----------
-async function joinRoom(raw) {
+async function joinRoom(raw, relayOnly) {
   const code = String(raw || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   if (code.length !== 4) return netStatus('El código tiene 4 letras.');
   netClose(); saveName(); initAudio();
-  netStatus('Conectando a la sala ' + code + '…');
+  netStatus(relayOnly ? 'Probando por el servidor de respaldo (para redes distintas)…' : 'Conectando a la sala ' + code + '…');
   try { await loadPeerLib(); } catch (e) { return netStatus('No se pudo cargar el modo en línea.'); }
-  const peer = new Peer(peerOpts());
+  const peer = new Peer(peerOpts(relayOnly));
   Object.assign(NET, { role: 'client', peer, code, conns: [], sentCards: 0, lastPc: 0 });
   peer.on('open', id => {
     if (NET.peer !== peer) return;
     NET.myId = id;
     const conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
     NET.hostConn = conn;
-    const to = setTimeout(() => { if (NET.hostConn === conn && !conn.open) { netClose(); netStatus('No se pudo conectar con la sala ' + code + '.'); } }, 15000);
+    // si en 12 s no conecta (routers que bloquean la conexión directa), reintenta una vez pasando por el servidor de respaldo
+    const to = setTimeout(() => {
+      if (NET.hostConn !== conn || conn.open) return;
+      if (!relayOnly) { joinRoom(code, true); return; }
+      netClose(); netStatus('No se pudo conectar con la sala ' + code + '. Revisa que el anfitrión siga en la sala y que los dos tengan buena señal; si sigue fallando, prueben con datos móviles en uno de los teléfonos.');
+    }, relayOnly ? 20000 : 12000);
+    setTimeout(() => { if (NET.hostConn === conn && !conn.open && !relayOnly) netStatus('Buscando la mejor ruta entre las dos redes…'); }, 4000);
     conn.on('open', () => { clearTimeout(to); conn.send({ t: 'hello', name: myName(), meta: myMeta() }); netStatus('¡Conectado! Entrando…'); });
     conn.on('data', d => clientOnData(d));
     conn.on('close', () => { if (NET.hostConn === conn) clientLost(); });
