@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.23.0">
+<meta name="game-version" content="1.23.1">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -336,7 +336,8 @@ const portraitPhone = () => matchMedia('(orientation:portrait) and (pointer:coar
 function lockLandscape() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }
 addEventListener('pointerdown', lockLandscape, { once: true });
 function resize() {
-  if (portraitPhone() && typeof state !== 'undefined' && state === 'play' && typeof isMP === 'function' && !isMP()) setTimeout(() => { try { pauseGame(); } catch (e) { } }, 0);
+  // se revisa después de que el juego terminó de cargar (si abres en vertical, aquí todavía no existe la partida)
+  if (portraitPhone()) setTimeout(() => { try { if (state === 'play' && !isMP()) pauseGame(); } catch (e) { } }, 0);
   DPR = Math.min(window.devicePixelRatio || 1, innerWidth * innerHeight < 500000 ? 3 : 2);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
