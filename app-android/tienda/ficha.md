@@ -32,7 +32,13 @@ Gana monedas en cada partida y mejora daño, cadencia, vida, armadura, velocidad
 🏥 DOS MAPAS
 La Bodega y el Hospital (se desbloquea al pasar la oleada 20).
 
-✔ Sin anuncios
+🇲🇽 ¡SKINS MEXICANOS!
+Viste a tu sobreviviente como El Luchador Zombicida, el Mariachi del Apocalipsis, La Catrina Brava, El Taquero Veloz o el Guerrero Jaguar. Son solo de estilo: se ganan con monedas del juego o se compran.
+
+📺 ¿TE ALCANZARON? ¡REVIVE!
+Mira un video y regresa a la pelea con la vida llena. También puedes ganar monedas gratis o duplicar las de tu partida.
+
+✔ Gratis para jugar, sin pagar para ganar
 ✔ Funciona sin internet
 ✔ Partidas rápidas, perfectas para cualquier momento
 
@@ -46,21 +52,62 @@ Zombis, Disparos, Supervivencia, Arcade, Casual
 - Violencia: sí, violencia caricaturesca/fantástica contra criaturas no humanas (zombis de bloques). Hay algo de "sangre" pixelada.
 - Lenguaje soez, sexo, drogas, apuestas: no.
 - Interacción entre usuarios: el modo en línea está oculto por ahora ("Próximamente"); si se activa, se debe actualizar el cuestionario.
-- Compras dentro de la app: no.
+- Compras dentro de la app: **sí** (artículos digitales). Contiene anuncios: **sí**.
 Resultado esperado: alrededor de PEGI 12 / Teen (adolescentes).
 
 ## Público objetivo
 Recomendado: 13+ (para no entrar al programa de Familias, que tiene reglas extra).
 
-## Seguridad de los datos: respuestas sugeridas
-- ¿La app recopila o comparte datos de usuario? **No.**
-- El progreso se guarda solo en el teléfono (no sale del dispositivo).
-- No hay cuentas, anuncios ni analítica.
+## Contenido de la app (Play Console)
+- **Anuncios:** Sí, la app contiene anuncios.
+- **Compras dentro de la app:** Sí (se marca solo al crear los productos).
 - Política de privacidad: https://drecker.github.io/html-portfolio/privacidad/
+
+## Seguridad de los datos: respuestas sugeridas (por el SDK de Google AdMob)
+- ¿La app recopila o comparte datos de usuario? **Sí.**
+- ¿Los datos se cifran en tránsito? **Sí.** ¿Se pueden pedir que se borren? No hay cuenta; el progreso está solo en el teléfono (responder "No" o explicar que no hay datos en servidor propio).
+- Tipos de datos (todos **recopilados y compartidos**, no opcionales, para **Publicidad o marketing**, **Estadísticas** y **Prevención de fraudes, seguridad y cumplimiento**):
+  - Ubicación → **Ubicación aproximada** (por la IP).
+  - Identificadores de dispositivo u otros → **ID de dispositivo u otros IDs** (ID de publicidad).
+  - Actividad en la app → **Interacciones con la app**.
+  - Información y rendimiento de la app → **Registros de fallas** y **Diagnóstico**.
+- Compras: las procesa Google Play; la app no ve datos de pago (no se declara "Información financiera").
+- El progreso del juego (monedas, mejoras, skins) se guarda solo en el teléfono.
+
+## Productos para crear en Play Console (Monetizar > Productos > Productos integrados)
+Los **ID deben ser exactamente estos** (el juego los busca por nombre). Precios sugeridos en pesos mexicanos; Google convierte a otras monedas.
+
+| ID del producto | Nombre | Qué da | Precio sugerido |
+|---|---|---|---|
+| `paquete_inicio` | Paquete de inicio | 12,000 monedas + sin anuncios + skin Luchador (una sola vez) | $59 MXN |
+| `monedas_2000` | Bolsita de monedas | 2,000 monedas | $19 MXN |
+| `monedas_6500` | Costal de monedas | 6,500 monedas | $49 MXN |
+| `monedas_15000` | Cofre de monedas | 15,000 monedas | $99 MXN |
+| `monedas_40000` | Tesoro azteca | 40,000 monedas | $199 MXN |
+| `quitar_anuncios` | Sin anuncios | Quita los anuncios entre partidas (los videos con premio siguen siendo opcionales) | $49 MXN |
+| `paquete_fiesta` | Fiesta Mexicana | Los 5 skins | $79 MXN |
+| `skin_luchador` | Skin El Luchador Zombicida | 1 skin | $29 MXN |
+| `skin_mariachi` | Skin Mariachi del Apocalipsis | 1 skin | $29 MXN |
+| `skin_catrina` | Skin La Catrina Brava | 1 skin | $29 MXN |
+| `skin_taquero` | Skin El Taquero Veloz | 1 skin | $29 MXN |
+| `skin_jaguar` | Skin Guerrero Jaguar | 1 skin | $29 MXN |
+
+Los paquetes de monedas son **consumibles** (se pueden comprar muchas veces); los demás se compran una vez y se recuperan solos si reinstalas la app.
+
+## Anuncios: AdMob
+1. Crea tu cuenta en https://admob.google.com (con la misma cuenta de Google de Play Console) y llena tus datos de pago e impuestos.
+2. Agrega la app (Android, "Zombichos: Horda Mutante"). Te da un **ID de app** (`ca-app-pub-XXXX~YYYY`).
+3. Crea 2 bloques de anuncios: **Bonificado** (videos con premio) e **Intersticial** (entre partidas). Cada uno te da un ID `ca-app-pub-XXXX/ZZZZ`.
+4. Cambia los IDs de PRUEBA por los tuyos:
+   - `juego-base/index.html` → `MON_CFG.rewarded`, `MON_CFG.interstitial` y pon `testing: false`.
+   - `app-android/android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID`.
+5. **app-ads.txt:** AdMob pide un archivo `app-ads.txt` en la raíz del sitio de desarrollador que pongas en Play Console. Como el repo vive en `drecker.github.io/html-portfolio`, hay que crear el repo `Drecker/drecker.github.io` (sitio raíz) con el archivo `app-ads.txt` que te da AdMob, y poner `https://drecker.github.io` como sitio web en la ficha. Sin esto los anuncios funcionan, pero AdMob paga menos.
+6. **Nunca** des clic a tus propios anuncios reales (Google puede cerrar la cuenta). Para probar, usa los IDs de prueba o registra tu teléfono como dispositivo de prueba en AdMob.
 
 ## Archivos de esta carpeta
 | Archivo | Uso en Play Console |
 |---|---|
 | icono_512.png | Ícono de la app (512×512) |
 | imagen_destacada_1024x500.png | Imagen destacada / Feature graphic (1024×500) |
-| captura_1 … captura_7 (1920×1080) | Capturas de pantalla de teléfono y tableta |
+| captura_1 … captura_8 (1920×1080) | Capturas de pantalla de teléfono y tableta (la 8 presume los skins) |
+| promo_skins_vertical.png (1080×1920) | Para TikTok / historias / anuncios, no va en Play Console |

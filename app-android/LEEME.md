@@ -41,7 +41,8 @@ cd android
 1. Crea la cuenta de desarrollador (pago único de 25 USD) y verifica tu identidad.
 2. Crea la app: nombre "Zombichos: Horda Mutante", idioma español (Latinoamérica), juego, gratis.
 3. Llena la ficha con `tienda/ficha.md` y sube las imágenes de `tienda/`.
-4. Llena "Contenido de la app": política de privacidad, anuncios (no), clasificación, público objetivo y seguridad de datos.
+4. Llena "Contenido de la app": política de privacidad, anuncios (**sí**), clasificación, público objetivo y seguridad de datos (respuestas en `tienda/ficha.md`).
+4b. Crea los productos integrados con los ID exactos de `tienda/ficha.md` (Monetizar > Productos). Para eso Play Console pide primero subir un `.aab` que tenga el permiso de facturación (este ya lo tiene) y una cuenta de comerciante (Payments profile).
 5. **Prueba cerrada**: sube el `.aab`, invita al menos a **12 testers** (por correo de Google) y deja que tengan la app instalada **14 días seguidos**.
 6. Después pide el acceso a **Producción** y publica.
 
@@ -49,3 +50,10 @@ cd android
 1. Haz los cambios en `juego-base/` y sube `game-version`.
 2. Sube `versionCode` (+1) y `versionName` en `android/app/build.gradle`.
 3. `npm run sync` y `./gradlew bundleRelease`, y sube el nuevo `.aab` a Play Console.
+
+## Anuncios y compras (v1.41)
+- Anuncios: plugin `@capacitor-community/admob`. Compras: `@capgo/native-purchases` (Google Play Billing).
+- Los IDs de AdMob que vienen en el código son los **de prueba de Google**: muestran anuncios de ejemplo y no pagan. Antes de publicar, cámbialos (pasos en `tienda/ficha.md`, sección "Anuncios: AdMob").
+- Toda la lógica está en `juego-base/index.html`, buscando `MON_CFG`, `SKINS`, `PRODUCTS` y `MON`.
+- En la web normal no hay anuncios ni compras (los skins se compran con monedas del juego). Para probar la tienda en el navegador abre `juego-base/?prueba`: simula anuncios y compras sin cobrar nada.
+- Para probar compras reales sin pagar: en Play Console > Configuración > Pruebas de licencia agrega tu correo; tus compras serán de prueba.
