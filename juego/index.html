@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.25.0">
+<meta name="game-version" content="1.26.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -246,6 +246,9 @@
     <p>🩸 <b>Sacasangre:</b> si te alcanza <b>te inmoviliza y te saca sangre</b> con su jeringa gigante (ella se cura). ¡Rueda para soltarte! (oleada 7).</p>
     <p>🛒 <b>Camillero:</b> embiste con su camilla, que lo cubre de frente: dispárale de lado o por detrás (oleada 5).</p>
     <p>☠️ <b>El Doctor Bigotón</b> (oleada 10): un doctor de farmacia gordito, bigotón y muy poderoso. Avienta <b>pastillotas gigantes</b> que explotan al caer (círculo rojo), abanicos de jeringas con sedante, anillos de pastillas y en la fase 2 hace su <b>bailecito</b> girando y lanzando pastillas para todos lados. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
+    <h3>Infectados especiales ☣️ (idea de @DE_GONI)</h3>
+    <p>Cada <b>3 oleadas</b>, en cualquier mapa, llega un infectado especial <b>al azar</b> (desde la oleada 12 llegan dos). Tienen anillo morado, su nombre arriba y dan muchos puntos, mucha experiencia y a veces una caja misteriosa.</p>
+    <p>🤢 <b>El Panzón:</b> al morir revienta y deja ácido por todos lados (mátalo de lejos). · 😱 <b>El Gritón:</b> grita y llama a la horda. · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra (dispárale o rueda). · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso (desde la oleada 9).</p>
     <h3>Enemigos de la Bodega 📦</h3>
     <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
     <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
@@ -806,10 +809,14 @@ const isHost = () => NET.role === 'host';
 let evQueue = [];
 
 // ---------- Efectos visuales/sonoros (el anfitrión los reenvía a los demás) ----------
-const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armored', 'bomber', 'healer', 'leaper', 'mother', 'pylon', 'nurse', 'patient', 'doctor', 'phlebo', 'orderly'];
-const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11, leaper: 10, mother: 18, pylon: 16, nurse: 11, patient: 10, doctor: 12, phlebo: 12, orderly: 16 };
+const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armored', 'bomber', 'healer', 'leaper', 'mother', 'pylon', 'nurse', 'patient', 'doctor', 'phlebo', 'orderly', 'panzon', 'griton', 'jalador', 'jinete', 'mastodonte'];
+// Infectados especiales (idea de @DE_GONI): uno al azar cada 3 oleadas en cualquier mapa
+const SPEC = ['panzon', 'griton', 'jalador', 'jinete', 'mastodonte'];
+const isSpec = t => SPEC.includes(t);
+const SPEC_NAME = { panzon: 'EL PANZÓN', griton: 'EL GRITÓN', jalador: 'EL JALADOR', jinete: 'EL JINETE', mastodonte: 'EL MASTODONTE' };
+const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11, leaper: 10, mother: 18, pylon: 16, nurse: 11, patient: 10, doctor: 12, phlebo: 12, orderly: 16, panzon: 19, griton: 12, jalador: 12, jinete: 9, mastodonte: 25 };
 const BLOOD = { spitter: '#9acd32', boss: '#5a3a7a', thrower: '#5a2a4a' };
-const GIBS = { spitter: '#b4dc32', boss: '#9a6ad0', thrower: '#8a7a9a', armored: '#8a96a4', bomber: '#c8401a', healer: '#e8e0c8', leaper: '#5aa0a0', mother: '#c07aa0', pylon: '#7ad8ff', nurse: '#3ab0a8', patient: '#a8c8e8', doctor: '#f4f4f0', phlebo: '#e86a9a', orderly: '#3a6aa0' };
+const GIBS = { spitter: '#b4dc32', boss: '#9a6ad0', thrower: '#8a7a9a', armored: '#8a96a4', bomber: '#c8401a', healer: '#e8e0c8', leaper: '#5aa0a0', mother: '#c07aa0', pylon: '#7ad8ff', nurse: '#3ab0a8', patient: '#a8c8e8', doctor: '#f4f4f0', phlebo: '#e86a9a', orderly: '#3a6aa0', panzon: '#8ab83a', griton: '#8a5aa8', jalador: '#6a6a4a', jinete: '#7a9a5a', mastodonte: '#6a6a72' };
 const SPLAT = { spitter: 'rgba(120,160,20,.7)', boss: 'rgba(80,50,110,.8)', thrower: 'rgba(90,40,70,.75)' };
 const PCOLORS = ['#2f6fb3', '#c0392b', '#8e44ad', '#d68910'];
 // colores de las armas al máximo de estrellas
@@ -898,6 +905,8 @@ const FX = {
     for (let i = 0; i < 16; i++) { const a = rand(0, 6.28), v = rand(60, 240); addP(x, y, Math.cos(a) * v, Math.sin(a) * v, rand(0.2, 0.5), ['#ffdf5a', '#ff8a2a', '#555'][i % 3], rand(3, 6)); }
   },
   orb(pid, tier) { if (!isMe(pid)) return; const n = performance.now(); if (n - orbSnd > 45) { orbSnd = n; const f = 900 + Math.min(combo, 20) * 40 + tier * 200; tone(f, f * 1.5, 0.05, 0.06, 'sine'); } },
+  special(ti) { warn = { ti, t: 3.85, spec: 1 }; tone(220, 110, 0.5, 0.2, 'sawtooth'); setTimeout(() => tone(330, 165, 0.4, 0.18, 'sawtooth'), 250); },
+  scream(x, y) { flashes.push({ x, y, r: 200, t: 0.4, max: 0.4, c: '190,110,255' }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; addP(x, y - 20, Math.cos(a) * 260, Math.sin(a) * 260, 0.4, '#c88aff', 4); } tone(900, 180, 0.6, 0.18, 'sawtooth'); shake = Math.max(shake, 6); },
   newEnemy(ti) { warn = { ti, t: 3.85 }; }, // aviso de nuevo zombi (aparece tras el letrero de oleada)
   hurt(pid, x, y) { splat(x, y, 'rgba(110,14,14,.5)', 6, 12); if (isMe(pid)) { shake = Math.max(shake, 7); sfx.hurt(); hurtFlash = 0.35; } },
   level(pid, x, y, lv) {
@@ -960,7 +969,7 @@ function triggerTNT(idx, owner, delay) {
   tntQ.push({ idx, owner, t: delay === undefined ? 0.05 : delay });
 }
 let wave = 0, waveTotal = 1, toSpawn = 0, spawnTimer = 0, waveDelay = 0, score = 0, combo = 1, comboTimer = 0, kills = 0, shake = 0, flowTimer = 0;
-let orbs = [], orbSnd = 0, zones = [], mines = [], minis = [], zaps = [], rainT = 0;
+let specQ = [], lastSpec = '', orbs = [], orbSnd = 0, zones = [], mines = [], minis = [], zaps = [], rainT = 0;
 let flashes = [], hitStop = 0, heals = [], waveHits = 0, noHitWaves = 0, dashes = 0, perfects = 0, grabs = 0, dashHint = 0;
 let waveTimer = 0, waveTimeMax = 1, waveCleared = true, turrets = [], missions = [], missionCoins = 0, missionT = 0, streakTxt = '', streakT = 0, earlyClears = 0, boxesOpened = 0, goldKills = 0, maxCombo = 0;
 let reveal = null, banner = '', bannerT = 0, bannerMax = 1, warn = null, bossCount = 0, bossKills = 0, runTime = 0, nextId = 1, hurtFlash = 0, cardsOpen = false;
@@ -981,7 +990,7 @@ function resetWorld() {
   paintFloor();
   enemies = []; bullets = []; fireballs = []; puddles = []; particles = []; pickups = []; beams = []; floats = []; toasts = [];
   boxes = []; rolls = []; grants = []; slashes = []; fires = []; tntQ = []; mod = ''; modLast = ''; clearBlocks();
-  orbs = []; zones = []; mines = []; minis = []; zaps = []; rainT = 0; heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
+  specQ = []; lastSpec = ''; orbs = []; zones = []; mines = []; minis = []; zaps = []; rainT = 0; heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
   waveTimer = 0; waveTimeMax = 1; waveCleared = true; turrets = []; missions = []; missionCoins = 0; missionT = 0; streakTxt = ''; streakT = 0; earlyClears = 0; boxesOpened = 0; goldKills = 0; maxCombo = 0;
   wave = 0; waveTotal = 1; toSpawn = 0; spawnTimer = 0; waveDelay = 1.5; score = 0; combo = 1; comboTimer = 0; kills = 0; shake = 0; flowTimer = 0;
   reveal = null; $('revealgo').classList.remove('on'); banner = ''; bannerT = 0; warn = null; flashes = []; hitStop = 0; bossCount = 0; bossKills = 0; runTime = 0; nextId = 1; hurtFlash = 0; cardsOpen = false; evQueue = [];
@@ -1081,6 +1090,10 @@ function startWave() {
   waveTimeMax = waveTimer = (wave % 10 === 0 ? 75 : 28 + Math.min(wave, 20) * 1.6) + (enemies.length ? 6 : 0); waveCleared = false;
   fx('banner', msg, msg.includes('\n') ? 3 : 2.2, 'wave');
   if (wave >= 3 && wave % 3 === 0 && !boxes.length) spawnBox(); // una caja cada 3 oleadas
+  if (wave >= 3 && wave % 3 === 0) { // infectados especiales: tipo al azar (no se repite el de la vez pasada)
+    const pool = SPEC.filter(t => t !== lastSpec && (t !== 'mastodonte' || wave >= 9)), n = wave >= 12 ? 2 : 1;
+    for (let k = 0; k < n && pool.length; k++) { const t = pool.splice((Math.random() * pool.length) | 0, 1)[0]; specQ.push({ type: t, t: 5 + k * 7 }); lastSpec = t; }
+  }
   const FIRST = MAP === 'hospital' ? { 2: 'doctor', 3: 'patient', 5: 'orderly', 7: 'phlebo', 8: 'bomber', 10: 'boss', 12: 'leaper' }
     : { 2: 'spitter', 3: 'runner', 4: 'thrower', 5: 'brute', 6: 'healer', 7: 'armored', 8: 'bomber', 10: 'boss', 11: 'leaper', 13: 'mother' };
   if (FIRST[wave]) fx('newEnemy', TYPES.indexOf(FIRST[wave]));
@@ -1132,7 +1145,7 @@ const MUT_INFO = {
 };
 const MUT_COL = { veloz: '255,220,60', toxico: '140,240,60', explosivo: '255,70,40', regenera: '255,110,220', gigante: '255,150,40' };
 function rollMutation(type) {
-  if (type === 'boss' || type === 'bomber' || type === 'pylon' || wave < 6) return '';
+  if (type === 'boss' || type === 'bomber' || type === 'pylon' || isSpec(type) || wave < 6) return '';
   const av = MUTS.filter(m => m && wave >= MUT_WAVE[m] && !(m === 'gigante' && type === 'mother'));
   if (!av.length || Math.random() > (mod === 'sangre' ? 1 : Math.min(0.5, (wave - 5) * 0.04))) return '';
   return av[(Math.random() * av.length) | 0];
@@ -1196,7 +1209,7 @@ function spawnEnemy(force, gold, extra = 1, radius) {
     const x = (i % GW + 0.5) * T, y = (((i / GW) | 0) + 0.5) * T;
     if (players.some(p => !p.dead && dist2(x, y, p.x, p.y) < 180 * 180)) continue;
     const type = force || pickType();
-    const isGold = gold || (wave >= 3 && type !== 'boss' && type !== 'pylon' && Math.random() < (mod === 'oro' ? 0.22 : 0.05));
+    const isGold = gold || (wave >= 3 && type !== 'boss' && type !== 'pylon' && !isSpec(type) && Math.random() < (mod === 'oro' ? 0.22 : 0.05));
     const hpMul = (1 + (wave - 1) * 0.14 + Math.max(0, wave - 8) * 0.07) * (1 + 0.25 * (players.length - 1)) * (mod === 'enjambre' ? 0.5 : 1) * (isGold ? 2.5 : 1) * extra;
     const base = {
       zombie: { hp: 45, speed: rand(52, 70), dmg: 13, pts: 10, xp: 3 },
@@ -1215,6 +1228,11 @@ function spawnEnemy(force, gold, extra = 1, radius) {
       doctor: { hp: 85, speed: 62, dmg: 10, pts: 30, xp: 7 },
       phlebo: { hp: 120, speed: 66, dmg: 0, pts: 45, xp: 10 },
       orderly: { hp: 260, speed: 44, dmg: 28, pts: 40, xp: 12 },
+      panzon: { hp: 320, speed: 42, dmg: 12, pts: 400, xp: 45 },
+      griton: { hp: 260, speed: 34, dmg: 8, pts: 400, xp: 45 },
+      jalador: { hp: 230, speed: 52, dmg: 8, pts: 400, xp: 45 },
+      jinete: { hp: 150, speed: 125, dmg: 0, pts: 400, xp: 45 },
+      mastodonte: { hp: 1500, speed: 50, dmg: 40, pts: 800, xp: 90 },
     }[type];
     enemies.push({ id: nextId++, type, gold: isGold, xp: base.xp * (isGold ? 3 : 1), x, y, r: radius || RADIUS[type], hp: base.hp * hpMul, max: base.hp * hpMul,
       speed: base.speed * (1 + Math.min(wave, 25) * 0.022) * (mod === 'enjambre' ? 1.15 : 1), dmg: base.dmg * edm(), pts: base.pts * (isGold ? 4 : 1),
@@ -1458,6 +1476,10 @@ function tryDash() {
 }
 function movePlayer(pl, mx, my, dt) {
   if (pl.dashCd > 0) pl.dashCd -= dt;
+  if (pl.rideT > 0 && !(pl.dashT > 0)) { // el Jinete te maneja: tus controles van al revés y te jala para todos lados
+    const t = performance.now() / 1000, a = (mx || my ? Math.atan2(my, mx) + Math.PI : t * 1.7) + Math.sin(t * 2.3) * 0.9;
+    mx = Math.cos(a) * 0.85; my = Math.sin(a) * 0.85;
+  }
   if (pl.dashT > 0) { // rodando
     pl.dashT -= dt; pl.x += pl.dashVx * dt; pl.y += pl.dashVy * dt; collideWalls(pl, true); pl.walk += dt * 30;
     if (Math.random() < 0.6) addP(pl.x, pl.y, rand(-20, 20), rand(-20, 20), 0.25, '#d8c8a0', 3);
@@ -1837,13 +1859,24 @@ function damageEnemy(e, dmg, dx, dy, pl, silent, src) {
   if (e.type === 'orderly' && src === 'bullet' && Math.cos(e.ang) * dx + Math.sin(e.ang) * dy < -0.4) { dmg *= 0.35; if (!silent) fx('ping', r0(e.x), r0(e.y)); silent = true; } // la camilla lo cubre de frente
   if (e.type === 'armored' && src === 'bullet') { dmg *= 0.3; if (!silent) fx('ping', r0(e.x), r0(e.y)); silent = true; } // casco de metal
   e.hp -= dmg * (1 + (pl ? bonus(pl, 'dmg') : 0)) * (pl && pl.fury > 0 ? 2 : 1); if (src !== 'dot') e.flash = 0.08;
-  if (e.type !== 'boss' && e.type !== 'pylon' && !(e.gold && e.r > 20)) { e.x += dx * 4; e.y += dy * 4; }
+  if (e.type !== 'boss' && e.type !== 'pylon' && e.type !== 'mastodonte' && !(e.gold && e.r > 20) && !(e.rideT > 0)) { e.x += dx * 4; e.y += dy * 4; }
   if (!silent) fx('hit', r0(e.x), r0(e.y), r2(dx), r2(dy), TYPES.indexOf(e.type));
   if (e.hp <= 0) killEnemy(e, pl);
 }
 function killEnemy(e, pl) {
   if (e.type === 'bomber' && !e.boomed) { e.boomed = true; explode(e.x, e.y, pl, 2); }
   if (e.type === 'mother') brood(e, 4);
+  if (e.type === 'panzon') { // revienta y deja ácido por todo su alrededor
+    fx('splash', r0(e.x), r0(e.y)); fx('mineBoom', r0(e.x), r0(e.y));
+    puddles.push({ x: e.x, y: e.y, r: 40, t: 7, max: 7 });
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, x = e.x + Math.cos(a) * 72, y = e.y + Math.sin(a) * 72; if (tileAt(x, y) !== WALL) puddles.push({ x, y, r: 32, t: 7, max: 7 }); }
+    for (const q of players) if (!q.dead && dist2(e.x, e.y, q.x, q.y) < 95 * 95) hurtPlayer(q, 18 * edm(), true);
+  }
+  if (isSpec(e.type)) {
+    if (e.ridePl) e.ridePl.rideT = 0;
+    fx('float', r0(e.x), r0(e.y) - 50, '☣ ¡' + SPEC_NAME[e.type] + ' ELIMINADO!', '#d88aff');
+    if (!boxes.length && Math.random() < 0.35) spawnBox(e.x, e.y);
+  }
   if (e.mu === 'explosivo' && !e.boomed) { e.boomed = true; explode(e.x, e.y, pl, true); }
   if (e.mu === 'toxico' && tileAt(e.x, e.y) !== WALL) { puddles.push({ x: e.x, y: e.y, r: 42, t: 6, max: 6 }); fx('splash', r0(e.x), r0(e.y)); }
   kills++;
@@ -2000,6 +2033,77 @@ function update(dt) {
     const d = Math.hypot(dx, dy) || 1;
     let dir = flowDir(e);
     if (!dir) dir = [dx / d, dy / d];
+    if (e.type === 'jinete') { // EL JINETE: se te sube encima y te maneja; rueda para tumbarlo
+      e.rcd = (e.rcd || 0) - dt;
+      if (e.rideT > 0) {
+        const pl = e.ridePl; e.rideT -= dt;
+        if (!pl || pl.dead || pl.dashT > 0 || pl.shield > 0 || e.rideT <= 0) {
+          if (pl) { pl.rideT = 0; if (pl.dashT > 0) fx('float', r0(pl.x), r0(pl.y) - 40, '¡TE LO QUITASTE DE ENCIMA!', '#7ad3ff', pl.id); e.x = pl.x + rand(-50, 50); e.y = pl.y + rand(-50, 50); collideWalls(e, false); }
+          e.rideT = 0; e.rcd = 4; e.charge = 0; e.h = 0; e.ridePl = null;
+        } else {
+          pl.rideT = 0.35; e.x = pl.x; e.y = pl.y + 1; e.h = 24; e.charge = 1; e.ang = pl.ang;
+          e.hurtT = (e.hurtT || 0) - dt; if (e.hurtT <= 0) { e.hurtT = 0.55; hurtPlayer(pl, 5 * edm(), true); }
+          continue;
+        }
+      } else if (e.rcd <= 0 && d < e.r + tg.r + 8 && !(tg.dashT > 0) && !(tg.shield > 0) && !(tg.rideT > 0)) {
+        e.rideT = 4; e.ridePl = tg; fx('float', r0(tg.x), r0(tg.y) - 46, '🐒 ¡SE TE SUBIÓ EL JINETE! ¡RUEDA!', '#ffb46a', tg.id); fx('sfx', 'hurt'); continue;
+      }
+    }
+    if (e.type === 'jalador') { // EL JALADOR: te atrapa con la lengua y te arrastra
+      e.tcd = (e.tcd === undefined ? rand(1, 2) : e.tcd) - dt;
+      if (e.pullT > 0) {
+        const pl = e.pullPl; e.pullT -= dt; e.charge = e.pullT;
+        const cut = e.hp < e.pullHp - e.max * 0.2;
+        if (!pl || pl.dead || pl.dashT > 0 || pl.shield > 0 || e.pullT <= 0 || cut || !lineOfSight(e.x, e.y, pl.x, pl.y)) {
+          if (pl && (pl.dashT > 0 || cut)) fx('float', r0(pl.x), r0(pl.y) - 40, cut ? '¡LE CORTASTE LA LENGUA!' : '¡TE SOLTASTE!', '#7ad3ff', pl.id);
+          e.pullT = 0; e.charge = 0; e.tcd = 5; e.pullPl = null;
+        } else {
+          pl.grabT = 0.25;
+          const dd = Math.hypot(pl.x - e.x, pl.y - e.y) || 1;
+          if (dd > e.r + pl.r + 4) { pl.x -= (pl.x - e.x) / dd * 115 * dt; pl.y -= (pl.y - e.y) / dd * 115 * dt; collideWalls(pl, true); }
+          else { e.hurtT = (e.hurtT || 0) - dt; if (e.hurtT <= 0) { e.hurtT = 0.5; hurtPlayer(pl, 7 * edm(), true); } }
+          e.ang = Math.atan2(pl.y - e.y, pl.x - e.x);
+          continue;
+        }
+      } else if (e.windup > 0) { // la lengua va en camino
+        e.windup -= dt;
+        if (e.windup <= 0) {
+          const pl = e.tPl;
+          if (pl && !pl.dead && !(pl.dashT > 0) && !(pl.shield > 0) && dist2(pl.x, pl.y, e.x, e.y) < 340 * 340 && lineOfSight(e.x, e.y, pl.x, pl.y)) {
+            e.pullT = 3.5; e.pullPl = pl; e.pullHp = e.hp; fx('float', r0(pl.x), r0(pl.y) - 46, '👅 ¡TE ATRAPÓ LA LENGUA! Dispárale o rueda', '#ff8ab4', pl.id); fx('sfx', 'hurt');
+          } else e.tcd = 2;
+        }
+        continue;
+      } else if (e.tcd <= 0 && d > 70 && d < 300 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.windup = 0.45; e.tPl = tg; e.ang = Math.atan2(dy, dx); fx('sfx', 'throw'); continue; }
+    }
+    if (e.type === 'griton') { // EL GRITÓN: grita y llama a la horda
+      e.scd = (e.scd === undefined ? 2.5 : e.scd) - dt;
+      if (e.windup > 0) {
+        e.windup -= dt; e.mouthT = 0.2;
+        if (e.windup <= 0) {
+          fx('scream', r0(e.x), r0(e.y)); e.scd = rand(5.5, 7);
+          for (let k = 0; k < (wave >= 12 ? 5 : 4) && enemies.length < 130; k++) {
+            if (!spawnEnemy(mt(Math.random() < 0.4 ? 'runner' : 'zombie'))) continue;
+            const z = enemies[enemies.length - 1], a = rand(0, 6.28), r = rand(30, 70); z.x = e.x + Math.cos(a) * r; z.y = e.y + Math.sin(a) * r; collideWalls(z, false);
+          }
+          for (const pl of players) { const dd = Math.hypot(pl.x - e.x, pl.y - e.y); if (!pl.dead && dd < 170) { pl.x += (pl.x - e.x) / (dd || 1) * 60; pl.y += (pl.y - e.y) / (dd || 1) * 60; collideWalls(pl, true); hurtPlayer(pl, 6 * edm()); } }
+        }
+        continue;
+      }
+      if (e.scd <= 0 && enemies.length < 120) { e.windup = 0.9; fx('sfx', 'tick'); continue; }
+    }
+    if (e.type === 'mastodonte') { // EL MASTODONTE: arranca pedazos de piso y te los avienta
+      e.rkd = (e.rkd === undefined ? 2 : e.rkd) - dt;
+      if (e.windup > 0) {
+        e.windup -= dt;
+        if (e.windup <= 0) { const life = 0.9; fireballs.push({ kind: 'rock', x: e.x, y: e.y, vx: (e.rx - e.x) / life, vy: (e.ry - e.y) / life, life, max: life }); fx('sfx', 'throw', 6); }
+        continue;
+      }
+      if (e.rkd <= 0 && d > 110 && d < 430 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
+        e.windup = 0.8; e.rx = tg.x; e.ry = tg.y; e.rkd = rand(3, 4.2);
+        zones.push({ x: r0(tg.x), y: r0(tg.y), r: 56, t: 1.7, max: 1.7, k: 0 }); continue;
+      }
+    }
     if (e.type === 'phlebo') { // SACASANGRE: te agarra, te inmoviliza y te saca sangre con una jeringa gigante
       e.dcd = (e.dcd || 0) - dt;
       if (e.drainT > 0) {
@@ -2178,7 +2282,7 @@ function update(dt) {
     }
     const vl = Math.hypot(vx, vy) || 1;
     let spd = e.speed * (straggle ? 1.6 : 1);
-    const ranged = e.type === 'spitter' || e.type === 'thrower' || e.type === 'healer' || e.type === 'doctor';
+    const ranged = e.type === 'spitter' || e.type === 'thrower' || e.type === 'healer' || e.type === 'doctor' || e.type === 'griton' || e.type === 'jalador';
     if (ranged && d < 190 && lineOfSight(e.x, e.y, tg.x, tg.y)) spd *= 0.2;
     e.x += vx / vl * spd * dt; e.y += vy / vl * spd * dt;
     e.ang = Math.atan2(dy, dx);
@@ -2186,7 +2290,7 @@ function update(dt) {
       if (pl.dead || (pl.shield > 0 && !pl.choosing)) continue; // inmortal tras elegir carta: atraviesa zombis
       const qx = e.x - pl.x, qy = e.y - pl.y, qd = Math.hypot(qx, qy) || 0.01, rr = e.r + pl.r;
       if (qd < rr) { e.x += qx / qd * (rr - qd); e.y += qy / qd * (rr - qd); }
-      if (qd < rr + 5 && e.type !== 'bomber' && e.type !== 'spitter' && e.type !== 'thrower' && e.type !== 'healer' && e.type !== 'doctor' && e.type !== 'phlebo') pl.grabN++;
+      if (qd < rr + 5 && e.type !== 'bomber' && e.type !== 'spitter' && e.type !== 'thrower' && e.type !== 'healer' && e.type !== 'doctor' && e.type !== 'phlebo' && !isSpec(e.type)) pl.grabN++;
       if (pl.dashT > 0 && qd < rr + 10) { e.x += qx / qd * 18; e.y += qy / qd * 18; } // rodar empuja a los que atraviesas
     }
     e.hitTile = -1;
@@ -2285,6 +2389,15 @@ function update(dt) {
       }
       continue;
     }
+    if (f.kind === 'rock') {
+      if (f.life <= 0 && f.life > -5) {
+        f.life = -9; fx('mineBoom', r0(f.x), r0(f.y)); shake = Math.max(shake, 8);
+        for (const pl of players) if (!pl.dead && dist2(f.x, f.y, pl.x, pl.y) < (56 + pl.r) ** 2) hurtPlayer(pl, 30 * edm(), true);
+        const gx = Math.floor(f.x / T), gy = Math.floor(f.y / T);
+        for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) { const i = yy * GW + xx; if (xx >= 0 && yy >= 0 && xx < GW && yy < GH && grid[i] === BLOCK) damageBlock(i, 120); }
+      }
+      continue;
+    }
     if (f.kind === 'capsule') {
       if (f.life <= 0 && f.life > -5) {
         f.life = -9; fx('mineBoom', r0(f.x), r0(f.y));
@@ -2371,6 +2484,8 @@ function update(dt) {
   }
   turrets = turrets.filter(tu => tu.t > 0);
   for (const pl of players) if (!pl.dead) updatePassives(pl, dt);
+  for (const q of specQ) { q.t -= dt; if (q.t <= 0 && !q.done && spawnEnemy(q.type)) { q.done = true; fx('special', TYPES.indexOf(q.type)); } }
+  specQ = specQ.filter(q => !q.done);
   updateOrbs(dt);
   for (const m of mines) {
     m.arm -= dt; if (m.arm > 0) continue;
@@ -2447,6 +2562,7 @@ function cosmetic(dt) {
   }
   rolls = rolls.filter(r => r.t > -0.8);
   for (const b of bullets) if (!b.flame && (b.st || 1) >= 4 && Math.random() < 0.45) addP(b.x + rand(-3, 3), b.y - 14 + rand(-3, 3), rand(-20, 20), rand(-20, 20), 0.3, rarCol(b.st), b.st >= 5 ? 3.5 : 2.5);
+  for (const pl of players) if (pl.rideT > 0) pl.rideT -= dt;
   for (const z of zaps) z.t -= dt;
   zaps = zaps.filter(z => z.t > 0);
   for (const s of slashes) s.t -= dt;
@@ -2595,7 +2711,7 @@ function hostEndGame() {
   for (const c of NET.conns) if (c.open) c.send(fin);
   endRun(false);
 }
-const FB_KINDS = ['orb', 'acid', 'molotov', 'syringe', 'scalpel', 'pill', 'vial', 'capsule'];
+const FB_KINDS = ['orb', 'acid', 'molotov', 'syringe', 'scalpel', 'pill', 'vial', 'capsule', 'rock'];
 const isLob = k => k === 'acid' || k === 'vial'; // en arco y dejan charco
 function buildSnap() {
   return {
@@ -2603,7 +2719,7 @@ function buildSnap() {
     sc: score, cb: combo, ct: r2(comboTimer), bk: bossKills, k: kills,
     pl: players.map(p => [p.id, p.name, p.ci, r1(p.x), r1(p.y), r2(p.ang), Math.ceil(p.hp), p.max, p.inv > 0 ? 1 : 0, p.w, p.dead ? 1 : 0,
       p.level, r2(p.xp / xpNeed(p)), p.acid > 0 ? 1 : 0, p.ammo.map(a => a === Infinity ? -1 : a), p.unlocked.map(u => u ? 1 : 0),
-      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0)]),
+      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0))]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
       e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || ''), (e.armor ? 1 : 0) | (e.shielded ? 2 : 0)]),
@@ -2697,7 +2813,7 @@ function applySnap(s) {
   wave = s.w; waveTotal = s.wt || 1; toSpawn = s.ts; waveDelay = s.wd; score = s.sc; combo = s.cb; comboTimer = s.ct; bossKills = s.bk; kills = s.k;
   const oldP = new Map(players.map(p => [p.id, p]));
   players = s.pl.map(a => {
-    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa] = a;
+    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa, rid] = a;
     let p = oldP.get(id);
     if (!p) p = { id, x, y, tx: x, ty: y, r: 11, walk: 0, ang, w: 0, speed: 160, meta: {}, input: {} };
     const me = id === NET.myId;
@@ -2707,7 +2823,7 @@ function applySnap(s) {
       if (!p.init || (p.dead && !dead) || dist2(p.x, p.y, x, y) > 160 * 160) { p.x = x; p.y = y; }
       p.init = true;
     } else { p.tx = x; p.ty = y; p.ang = ang; p.w = w; }
-    Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0, pas: Object.fromEntries(PASSIVES.map((q, k) => [q.id, (pas && pas[k]) || 0])), sa: sa || 0 });
+    Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0, pas: Object.fromEntries(PASSIVES.map((q, k) => [q.id, (pas && pas[k]) || 0])), sa: sa || 0, rideT: rid || 0 });
     if (me) { if (grb && !(p.dashT > 0)) { if (!(p.grabT > 0)) dashHint = 2.5; p.grabT = 0.2; } } else p.grabT = grb ? 0.2 : 0;
     p.ammo = ammo.map(v => v < 0 ? Infinity : v);
     if (me) {
@@ -2882,6 +2998,7 @@ function drawPerson(o, opts) {
     if (opts.capCross) { ctx.fillStyle = '#e02a2a'; ctx.fillRect(o.x - 1 * s, o.y - 38.5 * s, 2 * s, 5 * s); ctx.fillRect(o.x - 2.5 * s, o.y - 37 * s, 5 * s, 2 * s); }
   }
   if (opts.whiteHair && !flash) { ctx.fillStyle = '#f0f0ec'; ctx.fillRect(o.x - 9 * s, o.y - 36 * s, 3 * s, 8 * s); ctx.fillRect(o.x + 6 * s, o.y - 36 * s, 3 * s, 8 * s); ctx.fillRect(o.x - 6 * s, o.y - 39.5 * s, 12 * s, 2 * s); }
+  if (opts.longHair && !flash) { ctx.fillStyle = opts.longHair; ctx.fillRect(o.x - 9 * s, o.y - 40 * s, 18 * s, 4 * s); ctx.fillRect(o.x - 10 * s, o.y - 38 * s, 4 * s, 20 * s); ctx.fillRect(o.x + 6 * s, o.y - 38 * s, 4 * s, 20 * s); }
   if (opts.bun && !flash) { ctx.fillStyle = '#5a4a3a'; ctx.beginPath(); ctx.arc(o.x, o.y - 41 * s, 4.5 * s, 0, 6.283); ctx.fill(); ctx.fillRect(o.x - 8 * s, o.y - 39 * s, 16 * s, 4 * s); }
   if (opts.bandage && !flash) { ctx.fillStyle = '#f4f4ee'; ctx.fillRect(o.x - 8 * s, o.y - 36 * s, 16 * s, 3 * s); ctx.fillStyle = '#c83a3a'; ctx.fillRect(o.x + 2 * s, o.y - 36 * s, 3 * s, 3 * s); }
   if (opts.mirror && !flash) { ctx.fillStyle = '#d8dde4'; ctx.beginPath(); ctx.arc(o.x - 4 * s, o.y - 35 * s, 3 * s, 0, 6.283); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 5 * s, o.y - 36 * s, 1.5 * s, 1.5 * s); }
@@ -2897,6 +3014,8 @@ function drawPerson(o, opts) {
       ctx.fillStyle = '#1f2a08'; ctx.fillRect(o.x + ex - 4 * s, fy + 4 * s, 8 * s, (3 + open) * s);
       ctx.fillStyle = '#c8f04a'; ctx.fillRect(o.x + ex + 1 * s, fy + (7 + open) * s, 2 * s, 3 * s);
     } else if (opts.mouth) { ctx.fillStyle = opts.mouth; ctx.fillRect(o.x + ex - 3 * s, fy + 5 * s, 6 * s, 2 * s); }
+    if (opts.scream && (o.mouthT || 0) > 0) { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(o.x + ex, fy + 7 * s, 3.5 * s, 5 * s, 0, 0, 6.283); ctx.fill(); }
+    if (opts.grin) { ctx.fillStyle = '#fff'; ctx.fillRect(o.x + ex - 5 * s, fy + 4 * s, 10 * s, 2.5 * s); ctx.fillStyle = '#1a1a1a'; for (const q of [-3, 0, 3]) ctx.fillRect(o.x + ex + q * s, fy + 4 * s, 0.8 * s, 2.5 * s); }
     if (opts.mask) { ctx.fillStyle = opts.mask; ctx.fillRect(o.x + ex - 6 * s, fy + 3.5 * s, 12 * s, 5 * s); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(o.x + ex - 6 * s, fy + 5 * s, 12 * s, 1 * s); }
     if (opts.mustache) { // bigotazo
       ctx.fillStyle = '#e8e8e4'; ctx.fillRect(o.x + ex - 7 * s, fy + 3.5 * s, 14 * s, 3.5 * s); ctx.fillRect(o.x + ex - 9 * s, fy + 5 * s, 4 * s, 3 * s); ctx.fillRect(o.x + ex + 5 * s, fy + 5 * s, 4 * s, 3 * s);
@@ -2993,6 +3112,11 @@ const ENEMY_LOOK = {
   doctor: { body: '#f4f4f0', head: '#9ab87a', legs: '#2a3a5a', eyes: '#1a1a1a', mouth: '#3a1a1a', coat: true, glasses: true, mirror: true, gun: 11, gunColor: '#9ae8ff' },
   phlebo: { body: '#e86a9a', head: '#8fae6a', legs: '#b84a7a', eyes: '#ff3a3a', mouth: '#3a0a1a', cap: '#ffd8e8', bigSyringe: true, bw: 1.1 },
   orderly: { body: '#3a6aa0', head: '#748c55', legs: '#22324a', eyes: '#f22', mouth: '#2a0a0a', s: 1.4, bw: 1.2, arms: true, armCol: '#5a7a48', gurney: true },
+  panzon: { body: '#7a9a3a', head: '#9ab86a', legs: '#4a5a2a', eyes: '#ffe040', mouth: '#2a3a0a', spit: true, pus: '#c8f04a', belly: true, bw: 1.8, s: 1.7, arms: true },
+  griton: { body: '#6a3a8a', head: '#d8c8e0', legs: '#3a2a4a', eyes: '#ffffff', mouth: '#000', bw: 0.75, s: 1.15, longHair: '#2a1a2a', scream: true, arms: true, longArms: 1.2 },
+  jalador: { body: '#4a4a3a', head: '#8a9a6a', legs: '#2a2a22', eyes: '#ff5a8a', mouth: '#3a0a1a', spit: true, pus: '#c86a8a', bw: 0.95, s: 1.2, tongue: true },
+  jinete: { body: '#6a8a5a', head: '#a8c07a', legs: '#3a4a2a', eyes: '#ffe040', mouth: '#fff', bw: 0.8, s: 0.85, arms: true, longArms: 1.6, grin: true },
+  mastodonte: { body: '#5a5a62', head: '#7a8a6a', legs: '#2a2a32', eyes: '#ff2a2a', mouth: '#1a0a0a', bw: 1.8, s: 2.2, arms: true, armCol: '#6a6a72', longArms: 1.3, spikes: true },
   healer: { body: '#f4f0e4', head: '#8fae6a', legs: '#4a4a52', eyes: '#2a6a2a', mouth: '#3a1a1a', cross: true, halo: true },
 };
 
@@ -3045,6 +3169,13 @@ function draw() {
     const k = clamp(1 - h.t / 0.8, 0, 1);
     ctx.strokeStyle = `rgba(80,230,120,${0.7 * (1 - k)})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(h.x, h.y, 140 * k, 80 * k, 0, 0, 6.283); ctx.stroke();
+  }
+  for (const e of enemies) if (e.type === 'jalador' && e.charge > 0) { // lengua del Jalador
+    const pl = nearestPlayer(e.x, e.y); if (!pl) continue;
+    const x0 = e.x + Math.cos(e.ang) * 6, y0 = e.y - 26, x1 = pl.x, y1 = pl.y - 16, t = performance.now() / 90;
+    ctx.strokeStyle = '#8a2a4a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y0);
+    for (let k = 1; k <= 10; k++) { const q = k / 10, nx = -(y1 - y0), ny = x1 - x0, l = Math.hypot(nx, ny) || 1; ctx.lineTo(x0 + (x1 - x0) * q + nx / l * Math.sin(t + q * 9) * 4, y0 + (y1 - y0) * q + ny / l * Math.sin(t + q * 9) * 4); }
+    ctx.stroke(); ctx.strokeStyle = '#e86a9a'; ctx.lineWidth = 3; ctx.stroke();
   }
   for (const e of enemies) if (e.type === 'phlebo' && e.charge > 0) { // tubo de sangre hacia ti
     const pl = nearestPlayer(e.x, e.y); if (!pl) continue;
@@ -3123,6 +3254,10 @@ function draw() {
         ctx.globalCompositeOperation = 'source-over';
       }
       if (e.type === 'bomber' && !e.mu) { const pu = 0.45 + 0.35 * Math.sin(now / 110 + e.id); ctx.strokeStyle = `rgba(255,50,30,${pu})`; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.r + 8, (e.r + 8) * 0.55, 0, 0, 6.283); ctx.stroke(); ctx.setLineDash([]); }
+      if (isSpec(e.type)) { // infectado especial: anillo morado punteado
+        const pu = 0.55 + 0.35 * Math.sin(now / 130 + e.id); ctx.strokeStyle = `rgba(200,110,255,${pu})`; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.r + 10, (e.r + 10) * 0.55, 0, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+      }
       if (e.mu) { // mutante: anillo de color en el piso
         const c = MUT_COL[e.mu], pu = 0.5 + 0.35 * Math.sin(now / 120 + e.id);
         ctx.strokeStyle = `rgba(${c},${pu})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.r + 7, (e.r + 7) * 0.55, 0, 0, 6.283); ctx.stroke();
@@ -3147,7 +3282,11 @@ function draw() {
         ctx.strokeStyle = `rgba(160,235,255,${0.6 + 0.3 * Math.sin(now / 70)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, yy, 58, 0, 6.283); ctx.stroke();
       }
       if (e.h > 0) ctx.restore();
-      if (e.hp < e.max && e.type !== 'boss') {
+      if (isSpec(e.type)) { // nombre y vida siempre a la vista
+        const ty = e.y - 50 * sc - (e.h || 0) - 8; ctx.textAlign = 'center'; ctx.font = '9px ' + FONT; ctx.lineWidth = 3; ctx.strokeStyle = '#1a0a20';
+        ctx.strokeText('☣ ' + SPEC_NAME[e.type], e.x, ty); ctx.fillStyle = '#e0a0ff'; ctx.fillText('☣ ' + SPEC_NAME[e.type], e.x, ty);
+        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - 22, ty + 3, 44, 4); ctx.fillStyle = '#c86aff'; ctx.fillRect(e.x - 22, ty + 3, 44 * clamp(e.hp / e.max, 0, 1), 4);
+      } else if (e.hp < e.max && e.type !== 'boss') {
         const s = sc, bw = 22 * s, by = e.y - 42 * s;
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - bw / 2, by, bw, 3);
         ctx.fillStyle = e.type === 'spitter' ? '#d8f04a' : '#9be05a'; ctx.fillRect(e.x - bw / 2, by, bw * Math.max(0, e.hp / e.max), 3);
@@ -3284,6 +3423,12 @@ function draw() {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 5, 2.5, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#8fb81e'; ctx.beginPath(); ctx.arc(f.x, f.y - h, 6, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#e0ff7a'; ctx.beginPath(); ctx.arc(f.x - 1.5, f.y - h - 1.5, 2.5, 0, 6.283); ctx.fill();
+    } else if (f.kind === 'rock') { // pedazo de piso volando
+      const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 80 * Math.sin(Math.PI * k);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 11, 5, 0, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.translate(f.x, f.y - h); ctx.rotate(now / 120);
+      ctx.fillStyle = '#7a6a5a'; ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-4, -12); ctx.lineTo(10, -8); ctx.lineTo(13, 5); ctx.lineTo(2, 12); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#9a8a78'; ctx.fillRect(-6, -8, 8, 5); ctx.restore();
     } else if (f.kind === 'capsule') { // pastillota gigante girando en arco
       const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 70 * Math.sin(Math.PI * k);
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 9, 4, 0, 0, 6.283); ctx.fill();
@@ -3674,6 +3819,11 @@ const WARN_INFO = {
   doctor: ['DOCTOR', 'Avienta jeringas con sedante: si te pegan, te alentas. ¡Muévete de lado!'],
   phlebo: ['SACASANGRE', '¡Te agarra y te saca sangre con una jeringa gigante! Rueda 💨 para soltarte.'],
   orderly: ['CAMILLERO', 'Embiste con su camilla y lo cubre de frente: dispárale de lado o por detrás.'],
+  panzon: ['EL PANZÓN', 'Gordo y lento: al morir REVIENTA y deja ácido por todos lados. ¡Mátalo de lejos!'],
+  griton: ['EL GRITÓN', 'Grita y llama a la horda. Callalo rápido antes de que te rodeen.'],
+  jalador: ['EL JALADOR', 'Te atrapa con la lengua y te arrastra. Dispárale o rueda para soltarte.'],
+  jinete: ['EL JINETE', 'Se te sube encima y te maneja al revés. ¡Rueda para tumbarlo!'],
+  mastodonte: ['EL MASTODONTE', 'Enorme: arranca pedazos de piso y te los avienta. Mira el círculo rojo.'],
   leaper: ['SALTADOR', 'Brinca sobre ti desde lejos. Mira el círculo rojo y quítate (o rueda).'],
   mother: ['MADRE DE LA HORDA', 'Lenta y gorda: suelta corredores sin parar y al morir revienta en más. ¡Prioridad!'],
   boss: ['JEFE MUTANTE', '3 fases: embiste, salta sobre ti, llama refuerzos y se enfurece. ¡Mira el suelo!'],
@@ -3790,7 +3940,7 @@ function drawWarn(top, colX, colW) {
   ctx.restore();
   ctx.textAlign = 'left';
   const tx = bx + (compact ? 66 : 92);
-  fancyText('⚠ ¡PELIGRO! NUEVO ZOMBI', tx, by + (compact ? 17 : 24), compact ? 10 : 12, '#ffd0c0', '#ff5a3a', 4);
+  fancyText(warn.spec ? '☣ ¡INFECTADO ESPECIAL!' : '⚠ ¡PELIGRO! NUEVO ZOMBI', tx, by + (compact ? 17 : 24), compact ? 10 : 12, '#ffd0c0', '#ff5a3a', 4);
   fancyText(info[0], tx, by + (compact ? 38 : 52), compact ? 17 : 22, '#e8ff9a', '#8fd02a', 5);
   ctx.font = (compact ? 'bold 11px' : 'bold 12px') + ' -apple-system,sans-serif'; ctx.fillStyle = '#f3e9d8';
   wrapText(info[1], tx, by + (compact ? 54 : 72), bw - (compact ? 74 : 102), compact ? 12 : 14);
