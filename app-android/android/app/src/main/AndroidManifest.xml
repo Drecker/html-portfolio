@@ -25,6 +25,11 @@
 
         </activity>
 
+        <!-- ID de la APP de AdMob. Ahora es el de PRUEBA de Google: cámbialo por el tuyo (ca-app-pub-XXXX~YYYY) antes de publicar. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
