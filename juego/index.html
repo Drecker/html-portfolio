@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.26.0">
+<meta name="game-version" content="1.26.1">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -1228,11 +1228,11 @@ function spawnEnemy(force, gold, extra = 1, radius) {
       doctor: { hp: 85, speed: 62, dmg: 10, pts: 30, xp: 7 },
       phlebo: { hp: 120, speed: 66, dmg: 0, pts: 45, xp: 10 },
       orderly: { hp: 260, speed: 44, dmg: 28, pts: 40, xp: 12 },
-      panzon: { hp: 320, speed: 42, dmg: 12, pts: 400, xp: 45 },
-      griton: { hp: 260, speed: 34, dmg: 8, pts: 400, xp: 45 },
-      jalador: { hp: 230, speed: 52, dmg: 8, pts: 400, xp: 45 },
-      jinete: { hp: 150, speed: 125, dmg: 0, pts: 400, xp: 45 },
-      mastodonte: { hp: 1500, speed: 50, dmg: 40, pts: 800, xp: 90 },
+      panzon: { hp: 900, speed: 50, dmg: 14, pts: 500, xp: 55 },
+      griton: { hp: 720, speed: 46, dmg: 10, pts: 500, xp: 55 },
+      jalador: { hp: 650, speed: 78, dmg: 10, pts: 500, xp: 55 },
+      jinete: { hp: 420, speed: 190, dmg: 0, pts: 500, xp: 55 },
+      mastodonte: { hp: 4200, speed: 66, dmg: 45, pts: 1000, xp: 110 },
     }[type];
     enemies.push({ id: nextId++, type, gold: isGold, xp: base.xp * (isGold ? 3 : 1), x, y, r: radius || RADIUS[type], hp: base.hp * hpMul, max: base.hp * hpMul,
       speed: base.speed * (1 + Math.min(wave, 25) * 0.022) * (mod === 'enjambre' ? 1.15 : 1), dmg: base.dmg * edm(), pts: base.pts * (isGold ? 4 : 1),
@@ -2273,6 +2273,7 @@ function update(dt) {
       }
     }
     let vx = dir[0], vy = dir[1];
+    if (e.type === 'jinete') { const z = Math.sin(e.walk * 0.9) * 1.1; const ox = -vy * z, oy = vx * z; vx += ox; vy += oy; } // zigzag: cuesta atinarle
     // separación
     for (const o of enemies) {
       if (o === e) continue;
