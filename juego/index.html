@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.27.0">
+<meta name="game-version" content="1.28.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -248,7 +248,7 @@
     <p>☠️ <b>El Doctor Bigotón</b> (oleada 10): un doctor de farmacia gordito, bigotón y muy poderoso. Avienta <b>pastillotas gigantes</b> que explotan al caer (círculo rojo), abanicos de jeringas con sedante, anillos de pastillas y en la fase 2 hace su <b>bailecito</b> girando y lanzando pastillas para todos lados. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
     <h3>Infectados especiales ☣️ (idea de @DE_GONI)</h3>
     <p>Cada <b>3 oleadas</b>, en cualquier mapa, llega un infectado especial <b>al azar</b> (desde la oleada 12 llegan dos). Tienen anillo morado, su nombre arriba y dan muchos puntos, mucha experiencia y a veces una caja misteriosa.</p>
-    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y al morir revienta dejando ácido por todos lados (mátalo de lejos). · 😱 <b>El Gritón:</b> grita y llama a la horda. · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso y de cerca golpea el suelo (desde la oleada 9).</p>
+    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y <b>si te le acercas mucho, se infla y revienta</b> (explosión enorme que hace mucho daño). Al morir también revienta. Su <b>ácido verde fosforescente quema</b> mientras estés encima: no lo pises. Mátalo de lejos. · 😱 <b>El Gritón:</b> grita y llama a la horda. · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso y de cerca golpea el suelo (desde la oleada 9).</p>
     <h3>Enemigos de la Bodega 📦</h3>
     <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
     <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
@@ -911,6 +911,12 @@ const FX = {
     floats.push({ x, y: y - 40, t: 0.6, txt: n >= need ? '¡LIBRE!' : n + '/' + need, c: '#ff8ab4', pop: 1 });
   },
   special(ti) { warn = { ti, t: 3.85, spec: 1 }; tone(220, 110, 0.5, 0.2, 'sawtooth'); setTimeout(() => tone(330, 165, 0.4, 0.18, 'sawtooth'), 250); },
+  acidBoom(x, y) {
+    sfx.boom(); noise(0.5, 900, 0.3); shake = Math.max(shake, 16); hitStop = Math.max(hitStop, 0.06);
+    flashes.push({ x, y, r: 320, t: 0.45, max: 0.45, c: '150,255,50' });
+    for (let i = 0; i < 60; i++) { const a = rand(0, 6.28), v = rand(80, 420); addP(x, y - 10, Math.cos(a) * v, Math.sin(a) * v * 0.7, rand(0.4, 0.9), ['#a8ff3a', '#6ad81a', '#e8ff9a', '#3a8a1a'][i % 4], rand(4, 9)); }
+    splat(x, y, 'rgba(90,160,20,.6)', 70, 150);
+  },
   scream(x, y) { flashes.push({ x, y, r: 200, t: 0.4, max: 0.4, c: '190,110,255' }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; addP(x, y - 20, Math.cos(a) * 260, Math.sin(a) * 260, 0.4, '#c88aff', 4); } tone(900, 180, 0.6, 0.18, 'sawtooth'); shake = Math.max(shake, 6); },
   newEnemy(ti) { warn = { ti, t: 3.85 }; }, // aviso de nuevo zombi (aparece tras el letrero de oleada)
   hurt(pid, x, y) { splat(x, y, 'rgba(110,14,14,.5)', 6, 12); if (isMe(pid)) { shake = Math.max(shake, 7); sfx.hurt(); hurtFlash = 0.35; } },
@@ -1885,10 +1891,12 @@ function killEnemy(e, pl) {
   if (e.type === 'bomber' && !e.boomed) { e.boomed = true; explode(e.x, e.y, pl, 2); }
   if (e.type === 'mother') brood(e, 4);
   if (e.type === 'panzon') { // revienta y deja ácido por todo su alrededor
-    fx('splash', r0(e.x), r0(e.y)); fx('mineBoom', r0(e.x), r0(e.y));
-    puddles.push({ x: e.x, y: e.y, r: 40, t: 7, max: 7 });
-    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, x = e.x + Math.cos(a) * 72, y = e.y + Math.sin(a) * 72; if (tileAt(x, y) !== WALL) puddles.push({ x, y, r: 32, t: 7, max: 7 }); }
-    for (const q of players) if (!q.dead && dist2(e.x, e.y, q.x, q.y) < 95 * 95) hurtPlayer(q, 18 * edm(), true);
+    fx('splash', r0(e.x), r0(e.y)); fx('acidBoom', r0(e.x), r0(e.y));
+    const R = 170; // explosión enorme
+    puddles.push({ x: e.x, y: e.y, r: 52, t: 8, max: 8, toxic: true });
+    for (const [n, rr, pr] of [[8, 80, 38], [14, 145, 34]]) for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rand(-0.12, 0.12), x = e.x + Math.cos(a) * rr, y = e.y + Math.sin(a) * rr * 0.85; if (tileAt(x, y) !== WALL) puddles.push({ x, y, r: pr, t: 8, max: 8, toxic: true }); }
+    for (const q of players) { const dd = Math.hypot(q.x - e.x, q.y - e.y); if (!q.dead && dd < R) hurtPlayer(q, (55 + wave * 2.5) * Math.max(0.35, 1 - dd / R), true); }
+    for (const z of enemies) if (z !== e && z.hp > 0 && z.type !== 'boss' && dist2(z.x, z.y, e.x, e.y) < R * R) damageEnemy(z, 120, 0, 0, pl, true, 'boom');
   }
   if (isSpec(e.type)) {
     if (e.ridePl) e.ridePl.rideT = 0;
@@ -2097,13 +2105,15 @@ function update(dt) {
         continue;
       } else if (e.tcd <= 0 && d > 60 && d < 380 && lineOfSight(e.x, e.y, tg.x, tg.y) && !(tg.tongueT > 0)) { e.windup = 0.4; e.tPl = tg; e.ang = Math.atan2(dy, dx); fx('sfx', 'throw'); continue; }
     }
-    if (e.type === 'panzon') { // EL PANZÓN: vomita chorros de ácido que dejan charcos
+    if (e.type === 'panzon') { // EL PANZÓN: vomita ácido; si te le acercas mucho, se infla y REVIENTA
+      if (e.popT > 0) { e.popT -= dt; e.flash = Math.floor(e.popT * 14) % 2 ? 0.02 : 0; e.r = RADIUS.panzon * (1 + 0.35 * (1 - e.popT / 0.6)); if (e.popT <= 0 && e.hp > 0) { e.hp = 0; killEnemy(e, null); } continue; }
+      if (d < e.r + tg.r + 26) { e.popT = 0.6; fx('sfx', 'tick'); fx('float', r0(e.x), r0(e.y) - 60, '💥 ¡VA A REVENTAR! ¡ALÉJATE!', '#a8ff3a'); zones.push({ x: r0(e.x), y: r0(e.y), r: 170, t: 0.6, max: 0.6, k: 1 }); continue; }
       e.vcd = (e.vcd === undefined ? rand(1.2, 2) : e.vcd) - dt;
       if (e.vcd <= 0 && d < 260 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
         e.vcd = rand(2.4, 3.2); e.mouthT = 0.5; fx('sfx', 'spit', 3);
         for (let k = 0; k < 4; k++) {
           const tx = tg.x + (k ? rand(-55, 55) : 0), ty = tg.y + (k ? rand(-40, 40) : 0); if (tileAt(tx, ty) === WALL) continue;
-          const life = 0.55 + k * 0.08; fireballs.push({ kind: 'acid', x: e.x, y: e.y, vx: (tx - e.x) / life, vy: (ty - e.y) / life, life, max: life });
+          const life = 0.55 + k * 0.08; fireballs.push({ kind: 'acid', x: e.x, y: e.y, vx: (tx - e.x) / life, vy: (ty - e.y) / life, life, max: life, toxic: true });
           zones.push({ x: r0(tx), y: r0(ty), r: 30, t: life, max: life, k: 1 });
         }
       }
@@ -2449,7 +2459,7 @@ function update(dt) {
       if (f.life <= 0) {
         fx('splash', r0(f.x), r0(f.y));
         if (tileAt(f.x, f.y) !== WALL) {
-          puddles.push({ x: f.x, y: f.y, r: 30, t: 4.5, max: 4.5 });
+          puddles.push(f.toxic ? { x: f.x, y: f.y, r: 36, t: 6, max: 6, toxic: true } : { x: f.x, y: f.y, r: 30, t: 4.5, max: 4.5 });
           for (const pl of players) if (!pl.dead && dist2(f.x, f.y, pl.x, pl.y) < (24 + pl.r) ** 2) hurtPlayer(pl, 12 * edm());
         }
       }
@@ -2464,6 +2474,14 @@ function update(dt) {
   fireballs = fireballs.filter(f => f.life > 0);
   // los charcos de vómito ya no hacen daño: solo te alentan (se calcula al moverte)
   for (const pd of puddles) pd.t -= dt;
+  // el ácido tóxico del Panzón QUEMA mientras estés encima (además de alentarte)
+  for (const pl of players) {
+    if (pl.dead || pl.shield > 0) continue;
+    pl.toxT = (pl.toxT || 0) - dt;
+    if (pl.toxT <= 0 && puddles.some(pd => pd.toxic && pd.t > 0.2 && dist2(pd.x, pd.y, pl.x, pl.y) < (pd.r * 0.9) ** 2)) {
+      pl.toxT = 0.3; hurtPlayer(pl, 6 * edm(), true); fx('float', r0(pl.x), r0(pl.y) - 30, '☣ -' + Math.round(6 * edm()), '#a8ff3a', pl.id);
+    }
+  }
   puddles = puddles.filter(pd => pd.t > 0);
   if (state !== 'play' && state !== 'pause' && state !== 'cards') return;
 
@@ -2768,7 +2786,7 @@ function buildSnap() {
     mn: mines.map(m => [r0(m.x), r0(m.y), m.arm > 0 ? 0 : 1]),
     xo: orbs.map(o => [r0(o.x), r0(o.y), orbTier(o.v), r1(ORB_LIFE - o.t)]),
     fb: fireballs.map(f => [r0(f.x), r0(f.y), r0(f.vx), r0(f.vy), FB_KINDS.indexOf(f.kind), r2(f.life), r2(f.max)]),
-    pd: puddles.map(p => [r0(p.x), r0(p.y), p.r, r1(p.t), p.max]),
+    pd: puddles.map(p => [r0(p.x), r0(p.y), p.r, r1(p.t), p.max, p.toxic ? 1 : 0]),
     pk: pickups.map(p => [r0(p.x), r0(p.y), p.kind === 'hp' ? 1 : 0, r1(p.t), p.wi === undefined ? -1 : p.wi]),
     bl: [...blockHp].map(([i, b]) => [i, grid[i], Math.max(1, Math.round(100 * b.hp / b.max)), b.lv || 1]),
     fi: fires.map(f => [r0(f.x), r0(f.y), f.r, r1(f.t), f.max]),
@@ -2888,7 +2906,7 @@ function applySnap(s) {
   mines = (s.mn || []).map(a => ({ x: a[0], y: a[1], arm: a[2] ? 0 : 1 }));
   orbs = (s.xo || []).map(a => ({ x: a[0], y: a[1], tier: a[2], left: a[3] }));
   fireballs = s.fb.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], kind: FB_KINDS[a[4]] || 'orb', life: a[5], max: a[6] }));
-  puddles = s.pd.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4] }));
+  puddles = s.pd.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4], toxic: !!a[5] }));
   pickups = s.pk.map(a => ({ x: a[0], y: a[1], kind: a[2] ? 'hp' : 'ammo', t: a[3], wi: a[4] === undefined ? -1 : a[4] }));
   // bloques: el mapa del invitado se sincroniza para que choques con ellos igual que el anfitrión
   const keep = new Set();
@@ -3173,6 +3191,16 @@ function draw() {
   // charcos de ácido
   for (const pd of puddles) {
     const a = clamp(pd.t / 0.6, 0, 1) * clamp((pd.max - pd.t) / 0.15, 0, 1);
+    if (pd.toxic) { // ácido tóxico: verde fosforescente que burbujea y brilla (¡no lo pises!)
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(pd.x, pd.y, 0, pd.x, pd.y, pd.r * 1.25); g.addColorStop(0, `rgba(140,255,40,${0.35 * a})`); g.addColorStop(1, 'rgba(140,255,40,0)');
+      ctx.fillStyle = g; ctx.fillRect(pd.x - pd.r * 1.3, pd.y - pd.r, pd.r * 2.6, pd.r * 2); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = `rgba(110,230,20,${0.62 * a})`; ctx.beginPath(); ctx.ellipse(pd.x, pd.y, pd.r, pd.r * 0.6, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = `rgba(220,255,90,${(0.5 + 0.4 * Math.sin(now / 120 + pd.x)) * a})`; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = `rgba(230,255,150,${0.85 * a})`;
+      for (let i = 0; i < 5; i++) { const ph = (now / 500 + i * 0.37 + pd.x * 0.01) % 1, bx = pd.x + Math.cos(i * 2.4 + pd.y) * pd.r * 0.55, by = pd.y + Math.sin(i * 1.7 + pd.x) * pd.r * 0.3; ctx.beginPath(); ctx.arc(bx, by - ph * 4, 1.5 + ph * 2.5, 0, 6.283); ctx.fill(); }
+      continue;
+    }
     ctx.fillStyle = `rgba(150,200,30,${0.45 * a})`;
     ctx.beginPath(); ctx.ellipse(pd.x, pd.y, pd.r, pd.r * 0.6, 0, 0, 6.283); ctx.fill();
     ctx.fillStyle = `rgba(220,255,120,${0.6 * a})`;
@@ -3860,7 +3888,7 @@ const WARN_INFO = {
   doctor: ['DOCTOR', 'Avienta jeringas con sedante: si te pegan, te alentas. ¡Muévete de lado!'],
   phlebo: ['SACASANGRE', '¡Te agarra y te saca sangre con una jeringa gigante! Rueda 💨 para soltarte.'],
   orderly: ['CAMILLERO', 'Embiste con su camilla y lo cubre de frente: dispárale de lado o por detrás.'],
-  panzon: ['EL PANZÓN', 'Vomita chorros de ácido y al morir REVIENTA dejando ácido por todos lados. ¡Mátalo de lejos!'],
+  panzon: ['EL PANZÓN', 'Si te le acercas REVIENTA. Su ácido verde QUEMA: no lo pises. ¡Mátalo de lejos!'],
   griton: ['EL GRITÓN', 'Grita y llama a la horda. Callalo rápido antes de que te rodeen.'],
   jalador: ['EL JALADOR', 'Te atrapa con la lengua y te arrastra. ¡Pica RODAR varias veces para soltarte!'],
   jinete: ['EL JINETE', 'Se te sube encima y te maneja al revés. ¡Rueda para tumbarlo!'],
