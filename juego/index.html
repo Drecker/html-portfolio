@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.35.0">
+<meta name="game-version" content="1.36.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -74,7 +74,7 @@
   @keyframes scrIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
   .screen:not(.panel){-webkit-backdrop-filter:blur(7px) saturate(.7);backdrop-filter:blur(7px) saturate(.7);
     background:radial-gradient(ellipse at center,rgba(14,11,9,.62),rgba(14,11,9,.94))}
-  #menu{-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(ellipse at 50% 42%,rgba(14,11,9,.25),rgba(14,11,9,.9))}
+  #menu{-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(ellipse at 50% 45%,rgba(14,11,9,.45),rgba(14,11,9,.92))}
   h1{font-size:clamp(34px,8vmin,64px);margin:0 0 4px;letter-spacing:2px;color:#ffcf4a;
     text-shadow:0 4px 0 #8a3b12,0 8px 0 rgba(0,0,0,.4)}
   h2{font-family:'Bungee','Arial Black',sans-serif;font-weight:400;letter-spacing:1px;margin:0 0 10px;font-size:clamp(24px,6vmin,44px);color:#ffcf4a}
@@ -143,13 +143,86 @@
   #dots{display:flex;gap:7px;justify-content:center;margin-top:4px}
   #dots b{width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.25);transition:.2s;cursor:pointer}
   #dots b.on{background:#ffcf4a;width:24px}
+  /* menú nuevo: páginas deslizables */
+  #menu{justify-content:flex-start;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box}
+  .mtop{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 14px 0;box-sizing:border-box}
+  #menu .mtop .logo{font-size:clamp(20px,min(7vmin,6vw),46px);margin:0;justify-content:flex-start}
+  #menu .mtop .logo small{font-size:.32em;margin-top:4px}
+  .mtr{display:flex;align-items:center;gap:8px}
+  .mtr .coins{position:static}
+  .ib{margin:0;padding:6px 10px;font-size:20px;line-height:1;border-radius:12px;background:rgba(0,0,0,.45);box-shadow:0 3px 0 #000;border:2px solid rgba(255,207,74,.4)}
+  #pager{position:relative;flex:1;width:100%;overflow:hidden;min-height:0}
+  #pages{display:flex;width:400%;height:100%;transition:transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
+  #pages.drag{transition:none}
+  .pg{width:25%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 54px;min-height:0}
+  .pgt{font-family:'Bungee','Arial Black',sans-serif;font-weight:400;margin:2px 0;font-size:clamp(20px,6vmin,34px);color:#ffcf4a;text-shadow:0 3px 0 #8a3b12}
+  .pgscroll{width:100%;max-width:980px;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 10px;box-sizing:border-box;touch-action:pan-y}
+  .shopnote{text-align:center;margin:0 0 8px}
+  #pgnet .sic{width:clamp(56px,16vmin,100px);height:clamp(56px,16vmin,100px);animation:icBob 1.6s ease-in-out infinite}
+  #pgnet p{max-width:440px;text-align:center;margin:6px 0}
+  .soon{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(16px,4.5vmin,24px);color:#1a0e05;background:repeating-linear-gradient(-45deg,#ffcf4a 0 14px,#1a0e05 14px 28px);padding:6px 18px;border-radius:10px;
+    text-shadow:0 0 6px #ffcf4a,0 0 2px #ffcf4a;border:3px solid #ffcf4a;animation:soonP 1.6s ease-in-out infinite}
+  @keyframes soonP{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.05)}}
+  #tabs{display:flex;justify-content:center;gap:6px;width:100%;padding:4px 10px calc(env(safe-area-inset-bottom) + 6px);box-sizing:border-box}
+  #tabs button{margin:0;padding:5px 14px 6px;font-size:clamp(10px,2.6vmin,13px);letter-spacing:.5px;background:rgba(0,0,0,.5);color:#cbbfa8;box-shadow:0 3px 0 #000;border:2px solid transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;min-width:clamp(70px,16vw,130px);line-height:1.1}
+  #tabs button i{font-style:normal;font-size:clamp(16px,4.4vmin,22px)}
+  #tabs button.on{background:linear-gradient(180deg,#5a3e1e,#3a2610);color:#ffcf4a;border-color:#ffcf4a;transform:translateY(-3px)}
+  #maps{--mh:clamp(84px,30vh,200px);--mw:calc(var(--mh) * 1.6);display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding:8px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  #maps::-webkit-scrollbar{display:none}
+  #maps::before,#maps::after{content:'';flex:0 0 calc(50% - var(--mw) / 2 - 16px)}
+  .mapcard{flex:0 0 var(--mw);scroll-snap-align:center;border-radius:16px;overflow:hidden;background:#2a1f15;border:3px solid #5a4632;box-shadow:0 6px 0 #000;transition:transform .25s,opacity .25s,border-color .25s;transform:scale(.86);opacity:.6;position:relative;cursor:pointer}
+  .mapcard.cur{transform:scale(1);opacity:1;border-color:#ffcf4a;box-shadow:0 6px 0 #000,0 0 22px rgba(255,207,74,.35)}
+  .mapcard .th{display:block;width:100%;height:var(--mh);object-fit:cover;background:#111}
+  .mapcard .mi{padding:5px 8px 7px;text-align:left}
+  .mapcard .mn{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(13px,3.6vmin,18px);color:#ffcf4a}
+  .mapcard .md{font-size:clamp(10px,2.6vmin,12px);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mapcard .lk{position:absolute;left:0;right:0;top:0;height:var(--mh);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,6,4,.62);text-align:center;font-size:clamp(11px,2.8vmin,13px);font-weight:800;padding:0 10px;box-sizing:border-box}
+  .mapcard .lk b{font-size:clamp(26px,8vmin,44px);line-height:1.1}
+  .mapcard.soonc .th{background:radial-gradient(ellipse at 50% 40%,#3a2a4a,#0e0b14)}
+  .mapcard.soonc .lk{background:none}
+  .mapcard.soonc .lk b{font-family:'Bungee','Arial Black',sans-serif;color:#c890ff;font-size:clamp(36px,12vmin,70px);text-shadow:0 4px 0 #2a1040;animation:icBob 1.4s ease-in-out infinite}
+  #mapdots{display:flex;gap:6px;justify-content:center;margin:2px 0}
+  #mapdots b{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.25);transition:.2s}
+  #mapdots b.on{background:#ffcf4a;width:20px}
+  #pgplay button.big{margin:6px 0 0;padding:8px 40px;font-size:clamp(18px,5.5vmin,28px)}
+  #pgplay button.big:disabled{background:#4a3d31;color:#a89880;box-shadow:0 4px 0 #1a120a}
+  #best{margin:4px 0 0;font-size:11px;opacity:.75}
+  .ctrls{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+  .cpanel{background:rgba(0,0,0,.5);border:2px solid rgba(255,207,74,.35);border-radius:16px;padding:8px 12px 12px;flex:1 1 300px;max-width:440px;box-sizing:border-box}
+  .cpanel h3{margin:0 0 8px;text-align:center;color:#ffcf4a;font-size:clamp(14px,4vmin,18px)}
+  .phone{position:relative;width:100%;aspect-ratio:2.05/1;border:5px solid #d8d0c0;border-radius:22px;background:linear-gradient(160deg,#4a3a2a,#2a2018);box-sizing:border-box;box-shadow:inset 0 0 0 3px #111}
+  .phone .lb{position:absolute;font-size:clamp(8px,2.2vmin,11px);font-weight:800;color:#ffe9a0;white-space:nowrap;text-shadow:0 1px 2px #000}
+  .ph-stick{position:absolute;bottom:17%;width:19%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08)}
+  .ph-stick i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:rgba(255,255,255,.55)}
+  .ph-l{left:5%}.ph-l i{animation:stL 2.4s ease-in-out infinite}
+  .ph-r{right:5%;border-color:rgba(255,110,90,.7)}.ph-r i{background:rgba(255,110,90,.8);animation:stR 2s ease-in-out infinite}
+  @keyframes stL{0%,100%{transform:translate(0,0)}25%{transform:translate(45%,-25%)}50%{transform:translate(-40%,10%)}75%{transform:translate(10%,40%)}}
+  @keyframes stR{0%,100%{transform:translate(40%,0)}33%{transform:translate(-30%,-35%)}66%{transform:translate(-20%,35%)}}
+  .ph-btn{position:absolute;top:13%;width:10%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3vmin,18px);background:rgba(0,0,0,.55)}
+  .ph-dash{right:7%;border:2px solid #7ad3ff}.ph-ult{right:20%;border:2px solid #ffd040;box-shadow:0 0 10px #ffd04088}
+  .ph-pause{position:absolute;right:3%;top:2%;font-size:clamp(10px,2.6vmin,14px);background:rgba(0,0,0,.5);border-radius:6px;padding:1px 5px}
+  .ph-bar{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);display:flex;gap:4px}
+  .ph-bar b{width:clamp(14px,4vmin,22px);aspect-ratio:1;border-radius:5px;background:rgba(0,0,0,.55);border:2px solid #777}
+  .ph-bar b.on{border-color:#ffcf4a}
+  .ph-me{position:absolute;left:48%;top:40%;width:3.5%;aspect-ratio:.7;background:#2f6fb3;border-radius:3px;box-shadow:0 -9px 0 -2px #f0d2a8}
+  .krow{display:flex;align-items:center;gap:4px;margin:4px 0;flex-wrap:wrap}
+  .krow span{margin-left:6px;font-size:clamp(12px,3.2vmin,15px);font-weight:700}
+  kbd{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 6px;box-sizing:border-box;border-radius:7px;background:linear-gradient(180deg,#f4ecdc,#cfc4ae);color:#2a1f15;font:800 13px -apple-system,sans-serif;box-shadow:0 3px 0 #6a5a44;margin:1px}
+  kbd.w{min-width:52px}
+  .kgrp{display:flex;flex-direction:column;align-items:center}
+  .mouse{width:22px;height:32px;border:3px solid #f4ecdc;border-radius:13px 13px 14px 14px;position:relative;box-sizing:border-box}
+  .mouse i{position:absolute;left:0;top:0;width:50%;height:42%;background:#ff6a5a;border-radius:10px 0 0 0;animation:mclk 1.2s steps(2) infinite}
+  @keyframes mclk{50%{opacity:.2}}
+  .lnk{display:block;margin:12px auto 0;font-size:14px;padding:8px 16px}
+  @media (orientation:portrait){#menu .mtop .logo{font-size:5.6vw}#menu .mtop .logo small{display:none}.mtop{padding:6px 8px 0}.mtr{gap:5px}.ib{padding:5px 7px;font-size:16px}.mtr .coins{font-size:14px;padding:4px 8px}#tabs button{min-width:0;flex:1;padding:5px 4px}.pg{padding:4px 12px}#maps{--mh:clamp(110px,24vh,220px)}.carr{display:none}}
+  @media (max-height:420px){#tabs button{padding:3px 10px 4px}.mtop{padding-top:2px}}
   #mapsel{display:flex;gap:8px;margin:4px 0 0}
   .mapc{margin:0;padding:6px 10px;font-size:13px;line-height:1.15;background:#3a2a1a;color:#f3e9d8;box-shadow:0 3px 0 #1a120a;border:2px solid transparent;border-radius:12px}
   .mapc.sel{border-color:#ffcf4a;background:#5a3e1e;color:#ffcf4a}
   .mapc.lock{opacity:.55}
   .mapc small{display:block;font-size:10px;font-weight:600;opacity:.85}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-  .mapc.no{animation:shake .25s 2}
+  .mapc.no,.mapcard.no{animation:shake .25s 2}
   @media (max-height:500px){#carousel{--sw:min(46vw,280px);padding-top:6px;padding-bottom:6px}.slide{padding:8px 10px 10px}.slide .sic{width:52px;height:52px}#tip{display:none}}
   .menurow button{font-size:clamp(14px,3.6vmin,18px);padding:10px 16px;margin:8px 3px 4px}
   .topbar{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px)}
@@ -202,28 +275,66 @@
 <div id="safe"></div>
 
 <div id="menu" class="screen on">
-  <div class="topbar"><span class="coins">🪙 <span class="coinval">0</span></span></div>
-  <div class="logo"><canvas id="logoic" class="pix"></canvas><span>ZOMBICHOS<small>HORDA MUTANTE</small></span></div>
-  <div class="carwrap">
+  <div class="mtop">
+    <div class="logo"><canvas id="logoic" class="pix"></canvas><span>ZOMBICHOS<small>HORDA MUTANTE</small></span></div>
+    <div class="mtr"><span class="coins">🪙 <span class="coinval">0</span></span><button class="ib" data-go="records" aria-label="Récords">🏆</button><button class="ib" data-go="settings" aria-label="Ajustes">⚙️</button></div>
+  </div>
+  <div id="pager">
     <button class="carr" id="carprev" aria-label="Anterior">‹</button>
-    <div id="carousel">
-      <div class="slide cur"><canvas class="sic pix" data-ic="zombie"></canvas><h3>JUGAR</h3><div id="mapsel"></div><button id="play" class="big">▶ JUGAR</button></div>
-      <div class="slide"><canvas class="sic pix" data-ic="online"></canvas><h3>EN LÍNEA</h3><p>Juega con hasta 4 amigos con un código de sala</p><button id="online" class="big online">🌐 ENTRAR</button></div>
-      <div class="slide"><canvas class="sic pix" data-ic="coin"></canvas><h3>TIENDA</h3><p>Mejora a tu personaje con tus monedas</p><button class="big" data-go="shop">⬆️ MEJORAR</button></div>
-      <div class="slide"><canvas class="sic pix" data-ic="trophy"></canvas><h3>RÉCORDS</h3><p id="best">Tus mejores partidas</p><button class="big" data-go="records">🏆 VER</button></div>
-      <div class="slide"><canvas class="sic pix" data-ic="gear"></canvas><h3>AJUSTES</h3><p>Sonido, nombre y más</p><button class="big" data-go="settings">⚙️ ABRIR</button></div>
-      <div class="slide"><canvas class="sic pix" data-ic="help"></canvas><h3>CÓMO JUGAR</h3><p>Armas, zombis, jefes y mapas</p><button class="big" data-go="help">❓ LEER</button></div>
+    <div id="pages">
+      <section class="pg" id="pgplay">
+        <div id="maps"></div>
+        <div id="mapdots"></div>
+        <button id="play" class="big">▶ JUGAR</button>
+        <p class="small" id="best"></p>
+      </section>
+      <section class="pg" id="pgnet">
+        <canvas class="sic pix" data-ic="online"></canvas>
+        <h2 class="pgt">EN LÍNEA</h2>
+        <div class="soon" id="netsoon">🚧 PRÓXIMAMENTE 🚧</div>
+        <p id="netmsg">Estamos mejorando el modo en línea para que juegues con tus amigos desde cualquier lugar. ¡Muy pronto!</p>
+        <button id="online" class="big online" hidden>🌐 ENTRAR</button>
+      </section>
+      <section class="pg" id="pgshop">
+        <div class="pgscroll"><p class="small shopnote">Mejoras que <b>nunca se acaban</b>: cada nivel te da un poquito más, pero cuesta más que el anterior. Al final están las <b>ventajas especiales</b>.</p><div id="shopgrid" class="grid"></div></div>
+      </section>
+      <section class="pg" id="pghelp">
+        <div class="pgscroll">
+          <div class="ctrls">
+            <div class="cpanel"><h3>📱 CELULAR</h3>
+              <div class="phone">
+                <div class="ph-pause">⏸</div><span class="lb" style="left:3%;top:4%">⏸ = Pausa (arriba a la derecha)</span>
+                <div class="ph-btn ph-ult">⚡</div><div class="ph-btn ph-dash">💨</div>
+                <span class="lb" style="right:20.5%;top:36%">Poder</span><span class="lb" style="right:7.5%;top:36%">Rodar</span>
+                <div class="ph-stick ph-l"><i></i></div><span class="lb" style="left:7%;bottom:3%">Moverte</span>
+                <div class="ph-stick ph-r"><i></i></div><span class="lb" style="right:5%;bottom:3%">Apuntar y disparar</span>
+                <div class="ph-bar"><b></b><b class="on"></b><b></b></div><span class="lb" style="left:50%;bottom:3%;transform:translateX(-50%)">Armas</span>
+                <div class="ph-me"></div>
+              </div>
+            </div>
+            <div class="cpanel"><h3>💻 COMPUTADORA</h3>
+              <div class="krow"><div class="kgrp"><div><kbd>W</kbd></div><div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div><span>Moverte</span></div>
+              <div class="krow"><div class="mouse"><i></i></div><span>Apuntar · <b>clic</b> para disparar</span></div>
+              <div class="krow"><kbd class="w">Shift</kbd><span>Rodar</span></div>
+              <div class="krow"><kbd>F</kbd><span>Súper poder (combo 10)</span></div>
+              <div class="krow"><kbd>1</kbd><kbd>…</kbd><kbd>6</kbd><kbd>Q</kbd><kbd>E</kbd><span>Cambiar de arma</span></div>
+              <div class="krow"><kbd>P</kbd><kbd class="w">Esc</kbd><span>Pausa</span></div>
+            </div>
+          </div>
+          <button class="sec lnk" data-go="help">📖 Guía de zombis, armas y jefes</button>
+        </div>
+      </section>
     </div>
     <button class="carr" id="carnext" aria-label="Siguiente">›</button>
   </div>
-  <div id="dots"></div>
-  <p class="small" id="ver" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 6px);right:calc(env(safe-area-inset-right) + 12px);margin:0"></p>
-  <p class="small" id="tip">Tip: en Safari usa “Compartir → Agregar a inicio” y juega en horizontal.</p>
+  <nav id="tabs"><button data-pg="0"><i>▶️</i>JUGAR</button><button data-pg="1"><i>🌐</i>EN LÍNEA</button><button data-pg="2"><i>🛒</i>TIENDA</button><button data-pg="3"><i>🕹️</i>CÓMO JUGAR</button></nav>
+  <p class="small" id="ver" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 2px);right:calc(env(safe-area-inset-right) + 8px);margin:0;font-size:10px;opacity:.6"></p>
+  <p class="small" id="tip" hidden></p>
 </div>
 
 <div id="shop" class="screen panel">
   <div class="phead"><button class="sec back" data-go="menu">← Volver</button><h2>MEJORAS</h2><span class="coins">🪙 <span class="coinval">0</span></span></div>
-  <div class="scroll"><p class="small" style="text-align:center;margin-bottom:10px">Mejoras permanentes que <b>nunca se acaban</b>: cada nivel te da un poquito más, pero cuesta más que el anterior. Al final están las ventajas especiales, caras pero muy poderosas.</p><div id="shopgrid" class="grid"></div></div>
+  <div class="scroll"></div>
 </div>
 
 <div id="records" class="screen panel">
@@ -4673,7 +4784,7 @@ function menuDemo(dt) {
   if (enemies.length < 14 && Math.random() < dt * 3) {
     const i = (Math.random() * grid.length) | 0;
     if (grid[i] === 0) {
-      const r = Math.random(), type = r < 0.2 ? 'spitter' : r < 0.45 ? 'runner' : r < 0.55 ? 'brute' : 'zombie';
+      const r = Math.random(), type = mt(r < 0.2 ? 'spitter' : r < 0.45 ? 'runner' : r < 0.55 ? 'brute' : 'zombie');
       enemies.push({ id: nextId++, type, x: (i % GW + 0.5) * T, y: (((i / GW) | 0) + 0.5) * T, r: RADIUS[type], hp: 1, max: 1, ang: 0, walk: 0, flash: 0, speed: rand(25, 55) });
     }
   }
@@ -4777,13 +4888,14 @@ function renderRecords() {
 }
 function renderSettings() { $('sound').textContent = save.sound ? '🔊 Sonido: Sí' : '🔇 Sonido: No'; }
 function go(id) {
+  if (id === 'shop') { id = 'menu'; pageNow = 2; } // la tienda ahora es una página del menú
   if (id === 'menu') { if (isMP()) netClose(); if (state !== 'menu' || MAP !== save.map) { buildMap(mapUnlocked(save.map) ? save.map : 'bodega'); resetWorld(); } state = 'menu'; updateBest(); renderMapSel(); }
-  if (id === 'shop') renderShop();
+  if (id === 'menu') renderShop();
   if (id === 'records') renderRecords();
   if (id === 'settings') renderSettings();
   if (id === 'net') { $('pname').value = save.name; if (!isMP()) { $('netmain').hidden = false; $('netroom').hidden = true; } }
   refreshCoins(); show(id);
-  if (id === 'menu') requestAnimationFrame(markSlide);
+  if (id === 'menu') requestAnimationFrame(() => { goPage(pageNow, true); goMap(mapNow, true); });
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); go(b.dataset.go); });
 // ---------- Menú deslizable ----------
@@ -4803,73 +4915,105 @@ function paintIcon(c, rows) {
 }
 document.querySelectorAll('.sic').forEach(c => paintIcon(c, MENU_IC[c.dataset.ic]));
 paintIcon($('logoic'), MENU_IC.zombie);
-const car = $('carousel'), slides = [...car.children];
-slides.forEach((sl, i) => { const d = document.createElement('b'); d.onclick = () => goSlide(i); $('dots').appendChild(d); });
-// todo se mide en pantalla en el momento (getBoundingClientRect), sin depender de offsetLeft ni del padding del carrusel
-function slideOff(sl) { const c = car.getBoundingClientRect(), r = sl.getBoundingClientRect(); return (r.left + r.width / 2) - (c.left + c.width / 2); }
-function curSlide() {
-  let best = 0, bd = Infinity;
-  slides.forEach((sl, i) => { const d = Math.abs(slideOff(sl)); if (d < bd) { bd = d; best = i; } });
-  return best;
+// páginas del menú: JUGAR · EN LÍNEA · TIENDA · CÓMO JUGAR (se deslizan con el dedo, las flechas o las pestañas)
+const pagesEl = $('pages'), NPG = 4, tabs = [...document.querySelectorAll('#tabs button')];
+let pageNow = 0;
+function goPage(k, quiet) {
+  k = clamp(k | 0, 0, NPG - 1);
+  if (k !== pageNow && !quiet) tone(700 + k * 60, 900 + k * 60, 0.04, 0.06, 'triangle');
+  pageNow = k; pagesEl.classList.remove('drag'); pagesEl.style.transform = `translateX(${-k * 25}%)`;
+  tabs.forEach((t, i) => t.classList.toggle('on', i === k));
+  $('carprev').style.visibility = k ? 'visible' : 'hidden'; $('carnext').style.visibility = k < NPG - 1 ? 'visible' : 'hidden';
+  if (k === 2) renderShop();
 }
-let slideNow = 0;
-function markSlide() {
-  if (!car.clientWidth) return; // el menú está oculto: no se puede medir
-  const k = curSlide();
-  if (k !== slideNow) { slideNow = k; if (state === 'menu') tone(700 + k * 60, 900 + k * 60, 0.04, 0.06, 'triangle'); }
-  slides.forEach((sl, i) => sl.classList.toggle('cur', i === k));
-  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === k));
+const goSlide = goPage; // nombre viejo (pruebas)
+tabs.forEach(t => t.onclick = () => { initAudio(); goPage(+t.dataset.pg); });
+$('carprev').onclick = () => { initAudio(); goPage(pageNow - 1); };
+$('carnext').onclick = () => { initAudio(); goPage(pageNow + 1); };
+{ // deslizar con el dedo (el carrusel de mapas tiene su propio deslizamiento)
+  let sw = null;
+  const start = (x, y, t) => { if (t.closest && t.closest('#maps, button, kbd')) return; sw = { x, y, dx: 0, h: null }; };
+  const move = (x, y, e) => {
+    if (!sw) return; sw.dx = x - sw.x; const dy = y - sw.y;
+    if (sw.h === null && Math.hypot(sw.dx, dy) > 10) sw.h = Math.abs(sw.dx) > Math.abs(dy) * 1.3;
+    if (sw.h) { if (e.cancelable) e.preventDefault(); pagesEl.classList.add('drag'); const w = $('pager').clientWidth || 1, edge = (pageNow === 0 && sw.dx > 0) || (pageNow === NPG - 1 && sw.dx < 0) ? 0.3 : 1; pagesEl.style.transform = `translateX(calc(${-pageNow * 25}% + ${sw.dx * edge}px))`; }
+  };
+  const end = () => { if (!sw) return; const d = sw.h ? sw.dx : 0; sw = null; const w = $('pager').clientWidth || 1; goPage(pageNow + (d < -w * 0.15 ? 1 : d > w * 0.15 ? -1 : 0), Math.abs(d) < w * 0.15); };
+  pagesEl.addEventListener('touchstart', e => { const t = e.touches[0]; start(t.clientX, t.clientY, e.target); }, { passive: true });
+  pagesEl.addEventListener('touchmove', e => { const t = e.touches[0]; move(t.clientX, t.clientY, e); }, { passive: false });
+  pagesEl.addEventListener('touchend', end); pagesEl.addEventListener('touchcancel', end);
+  pagesEl.addEventListener('mousedown', e => start(e.clientX, e.clientY, e.target));
+  addEventListener('mousemove', e => { if (sw && e.buttons) move(e.clientX, e.clientY, e); });
+  addEventListener('mouseup', end);
 }
-let slideFix = 0;
-function goSlide(k) {
-  k = clamp(k, 0, slides.length - 1);
-  if (!car.clientWidth) return;
-  const from = car.scrollLeft, to = clamp(from + slideOff(slides[k]), 0, Math.max(0, car.scrollWidth - car.clientWidth));
-  try { car.scrollTo({ left: to, behavior: 'smooth' }); } catch (e) { car.scrollLeft = to; }
-  // Safari a veces no hace el desplazamiento suave en carruseles con scroll-snap: si no se movió, salta directo
-  clearTimeout(slideFix);
-  slideFix = setTimeout(() => { if (Math.abs(car.scrollLeft - from) < 2 && Math.abs(to - from) > 4) car.scrollLeft = to; markSlide(); }, 450);
-}
-car.addEventListener('scroll', () => requestAnimationFrame(markSlide), { passive: true });
-addEventListener('resize', () => setTimeout(() => { goSlide(slideNow); markSlide(); }, 120));
-$('carprev').onclick = () => { initAudio(); goSlide(curSlide() - 1); };
-$('carnext').onclick = () => { initAudio(); goSlide(curSlide() + 1); };
-// tocar una tarjeta de al lado la centra (no activa su botón). Se decide midiendo en ese momento, no con la clase "cur":
-// la tarjeta del centro (o una que ya no se puede centrar más, p. ej. en una orilla) siempre deja usar su botón.
-// Si ya se intentó centrarla y el carrusel no se movió (Safari con scroll-snap), el segundo toque también pasa.
-let slideTry = null;
-slides.forEach((sl, i) => sl.addEventListener('click', e => {
-  if (i === curSlide()) return;
-  const to = clamp(car.scrollLeft + slideOff(sl), 0, Math.max(0, car.scrollWidth - car.clientWidth));
-  if (Math.abs(to - car.scrollLeft) < 8) return;
-  if (slideTry && slideTry.i === i && Math.abs(slideTry.left - car.scrollLeft) < 8) return;
-  slideTry = { i, left: car.scrollLeft };
-  e.stopPropagation(); e.preventDefault(); initAudio(); goSlide(i);
-}, true));
 addEventListener('keydown', e => {
   if (state !== 'menu' || !$('menu').classList.contains('on')) return;
-  if (e.code === 'ArrowRight') goSlide(curSlide() + 1);
-  else if (e.code === 'ArrowLeft') goSlide(curSlide() - 1);
-  else if (e.code === 'Enter') { const b = slides[curSlide()].querySelector('button.big'); if (b) b.click(); }
+  if (e.code === 'ArrowRight') { if (pageNow === 0 && mapNow < MAP_LIST.length - 1) goMap(mapNow + 1); else goPage(pageNow + 1); }
+  else if (e.code === 'ArrowLeft') { if (pageNow === 0 && mapNow > 0) goMap(mapNow - 1); else goPage(pageNow - 1); }
+  else if (e.code === 'Enter' && pageNow === 0 && !$('play').disabled) $('play').click();
 });
-// elegir mapa
-function renderMapSel() {
-  const el = $('mapsel'); el.innerHTML = '';
-  for (const id in MAPS) {
-    const m = MAPS[id], ok = mapUnlocked(id), b = document.createElement('button');
-    b.className = 'mapc' + (save.map === id ? ' sel' : '') + (ok ? '' : ' lock');
-    b.innerHTML = `${ok ? m.ic : '🔒'} ${m.name}<small>${ok ? (save.mapBest[id] ? 'Récord: oleada ' + save.mapBest[id] : m.ds.split(' ').slice(0, 3).join(' ')) : 'Pasa la oleada ' + m.need + ' en la Bodega'}</small>`;
-    b.onclick = e => {
-      e.stopPropagation(); initAudio();
-      if (!ok) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); tone(200, 140, 0.08, 0.15); return; }
-      sfx.click(); save.map = id; persist(); buildMap(id); resetWorld(); renderMapSel();
-    };
-    el.appendChild(b);
+// ¿modo en línea? Por ahora "próximamente" (sigue disponible con ?online=1 para pruebas o con un enlace de sala)
+const NET_ON = /[?&](online|peer|sala)=/.test(location.search);
+if (NET_ON) { $('netsoon').hidden = true; $('netmsg').textContent = 'Juega con hasta 4 amigos con un código de sala'; $('online').hidden = false; }
+// ---------- Carrusel de mapas (cada mapa con su miniatura real) ----------
+const MAP_LIST = ['bodega', 'hospital', '?'];
+const mapsEl = $('maps'), mapThumb = {};
+let mapNow = 0, mapSettle = 0;
+function makeThumbs() {
+  const keep = save.map, tw = 320, th = 200;
+  for (const id of MAP_LIST) {
+    if (!MAPS[id]) continue;
+    try {
+      buildMap(id); resetWorld(); state = 'menu';
+      for (let k = 0; k < 10; k++) { const type = mt(['zombie', 'runner', 'zombie', 'brute', 'spitter'][k % 5]); let x, y, t = 0; do { x = WW / 2 + rand(-260, 260); y = WH / 2 + rand(-150, 150); } while (tileAt(x, y) !== 0 && ++t < 30); enemies.push({ id: nextId++, type, x, y, r: RADIUS[type], hp: 1, max: 1, ang: rand(0, 6.28), walk: rand(0, 6), flash: 0, speed: 0 }); }
+      const vw = viewW(), vh = viewH(); cam.x = clamp(WW / 2 - vw / 2, Math.min(0, (WW - vw) / 2), Math.max(0, WW - vw)); cam.y = clamp(WH / 2 - vh / 2, Math.min(0, (WH - vh) / 2), Math.max(0, WH - vh));
+      draw();
+      const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d');
+      const sw = cv.width, sh = cv.height, k = Math.max(tw / sw, th / sh), cw = tw / k, ch = th / k;
+      g.drawImage(cv, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, tw, th);
+      mapThumb[id] = c.toDataURL('image/jpeg', 0.8);
+    } catch (e) { }
   }
+  enemies = []; buildMap(mapUnlocked(keep) ? keep : 'bodega'); resetWorld(); state = 'menu';
 }
-renderMapSel();
-if (mapUnlocked(save.map) && save.map !== MAP) { buildMap(save.map); resetWorld(); }
-requestAnimationFrame(() => { car.scrollLeft = 0; slides[0].classList.add('cur'); markSlide(); });
+function renderMapSel() {
+  mapsEl.innerHTML = ''; $('mapdots').innerHTML = '';
+  MAP_LIST.forEach((id, i) => {
+    const m = MAPS[id], ok = m && mapUnlocked(id), el = document.createElement('div');
+    el.className = 'mapcard' + (m ? '' : ' soonc') + (ok ? '' : ' lock');
+    el.innerHTML = m
+      ? `<img class="th" alt="" src="${mapThumb[id] || ''}">${ok ? '' : `<div class="lk"><b>🔒</b>Pasa la oleada ${m.need} en la Bodega<br><small>Tu récord: oleada ${save.mapBest.bodega || 0}</small></div>`}<div class="mi"><div class="mn">${m.ic} ${m.name}</div><div class="md">${ok && save.mapBest[id] ? '🏆 Récord: oleada ' + save.mapBest[id] : m.ds}</div></div>`
+      : `<div class="th"></div><div class="lk"><b>?</b></div><div class="mi"><div class="mn">❓ MAPA 3</div><div class="md">Próximamente…</div></div>`;
+    el.onclick = () => { initAudio(); if (i !== mapNow) goMap(i); else if (ok) $('play').click(); else { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); tone(200, 140, 0.08, 0.15); } };
+    mapsEl.appendChild(el);
+    const d = document.createElement('b'); d.onclick = () => goMap(i); $('mapdots').appendChild(d);
+  });
+  markMap(true);
+}
+function mapOff(el) { const c = mapsEl.getBoundingClientRect(), r = el.getBoundingClientRect(); return (r.left + r.width / 2) - (c.left + c.width / 2); }
+function goMap(i, instant) {
+  const el = mapsEl.children[clamp(i, 0, MAP_LIST.length - 1)]; if (!el || !mapsEl.clientWidth) return;
+  const to = mapsEl.scrollLeft + mapOff(el);
+  if (instant) mapsEl.scrollLeft = to; else try { mapsEl.scrollTo({ left: to, behavior: 'smooth' }); } catch (e) { mapsEl.scrollLeft = to; }
+  clearTimeout(mapSettle); mapSettle = setTimeout(() => { if (Math.abs(mapOff(el)) > 4) mapsEl.scrollLeft = to; markMap(); }, 450);
+}
+function markMap(init) {
+  const cards = [...mapsEl.children]; if (!cards.length) return;
+  let best = 0, bd = Infinity;
+  if (mapsEl.clientWidth) cards.forEach((c, i) => { const d = Math.abs(mapOff(c)); if (d < bd) { bd = d; best = i; } });
+  else best = Math.max(0, MAP_LIST.indexOf(save.map));
+  if (init) { best = Math.max(0, MAP_LIST.indexOf(mapUnlocked(save.map) ? save.map : 'bodega')); requestAnimationFrame(() => goMap(best, true)); }
+  if (best !== mapNow && !init && state === 'menu') tone(500 + best * 80, 700 + best * 80, 0.04, 0.05, 'triangle');
+  mapNow = best;
+  cards.forEach((c, i) => c.classList.toggle('cur', i === best));
+  [...$('mapdots').children].forEach((d, i) => d.classList.toggle('on', i === best));
+  const id = MAP_LIST[best], m = MAPS[id], ok = m && mapUnlocked(id), pb = $('play');
+  pb.disabled = !ok; pb.textContent = ok ? '▶ JUGAR' : m ? '🔒 BLOQUEADO' : '⏳ PRÓXIMAMENTE';
+  if (ok && save.map !== id) { save.map = id; persist(); buildMap(id); resetWorld(); }
+}
+mapsEl.addEventListener('scroll', () => requestAnimationFrame(() => markMap()), { passive: true });
+addEventListener('resize', () => setTimeout(() => { goPage(pageNow, true); goMap(mapNow, true); }, 150));
+makeThumbs(); renderMapSel(); goPage(0, true);
 $('play').onclick = () => { netClose(); startGame(); };
 $('online').onclick = () => { initAudio(); sfx.click(); go('net'); netStatus(''); };
 $('again').onclick = () => {
@@ -4911,7 +5055,7 @@ if (linkCode) {
 }
 
 resetWorld(); // fondo del menú
-if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) $('tip').style.display = 'none';
+
 let last = performance.now();
 window.zbCanReload = () => !inGame() && !isMP(); // la auto-actualización no recarga a media partida
 function loop(now) {
