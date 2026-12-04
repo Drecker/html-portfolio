@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.33.0">
+<meta name="game-version" content="1.34.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -304,7 +304,7 @@
     <p>💀 Si caes, reapareces al empezar la siguiente oleada. Pierden cuando caen todos.</p>
     <h3>Progreso</h3>
     <p>⭐ Los enemigos sueltan <b>gemas de experiencia</b> 💎 (azul, verde, morada y dorada según cuánto valen): ve por ellas. <b>Duran 12 segundos</b>: parpadean antes de desaparecer y, si no las recoges, se pierden. En línea, a tus compañeros les toca la mitad. Cada nivel eliges una de 3 <b>tarjetas</b> y recuperas 25% de vida; cada 5 niveles te curas por completo. En línea eres <b>inmortal mientras eliges</b> (hasta 12 s) y 3 s después para escapar entre los zombis.</p>
-    <p>🪙 Al terminar cada partida ganas <b>monedas</b> según tus puntos, la oleada y los jefes vencidos. Úsalas en <b>Mejoras</b>: daño, cadencia, vida, armadura, velocidad y codicia suben de 1 en 1 <b>sin límite</b> (cada nivel cuesta más). También hay <b>ventajas especiales</b> caras: empezar con ⚡ Metralleta, empezar con 💥 Escopeta y 💖 Segunda Oportunidad (revives una vez por partida).</p>
+    <p>🪙 Al terminar cada partida ganas <b>monedas</b> según tus puntos, la oleada y los jefes vencidos. Úsalas en <b>Mejoras</b>: daño, cadencia, vida, armadura, velocidad y codicia suben de 1 en 1 <b>sin límite</b> (cada nivel cuesta más). También hay <b>ventajas especiales</b> caras: empezar con ⚡ Metralleta (5,000), empezar con 💥 Escopeta (8,000) y 💖 Segunda Oportunidad (12,000) (revives una vez por partida).</p>
     <p>🔥 Encadena bajas rápido para subir el <b>combo</b> y multiplicar tus puntos.</p>
   </div>
 </div>
@@ -789,15 +789,15 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 // Las "ventajas" son compras únicas y caras: hay que jugar muchas partidas para juntar las monedas.
 const pctU = v => Math.round(v * 100) + '%';
 const UPGRADES = [
-  { id: 'dmg', ic: '💥', nm: 'Daño', ds: '+1% de daño', val: 0.01, base: 20, g: 1.7, tot: v => '+' + pctU(v) },
-  { id: 'rate', ic: '🔥', nm: 'Cadencia', ds: '+1% velocidad de disparo', val: 0.01, base: 20, g: 1.7, tot: v => '+' + pctU(v) },
-  { id: 'hp', ic: '❤️', nm: 'Vida', ds: '+3 de vida máxima', val: 3, base: 15, g: 1.7, tot: v => '+' + v },
-  { id: 'armor', ic: '🛡️', nm: 'Armadura', ds: '−1% de daño recibido', val: 0.01, base: 25, g: 1.7, max: 40, tot: v => '−' + pctU(v) },
-  { id: 'speed', ic: '👟', nm: 'Velocidad', ds: '+1% velocidad de movimiento', val: 0.01, base: 25, g: 1.8, max: 25, tot: v => '+' + pctU(v) },
-  { id: 'coins', ic: '🪙', nm: 'Codicia', ds: '+2% de monedas por partida', val: 0.02, base: 40, g: 1.8, tot: v => '+' + pctU(v) },
-  { id: 'suzi', once: true, ic: '⚡', nm: 'Empieza con Metralleta', ds: 'Cada partida arrancas con la Metralleta y munición', cost: 2500, wpn: 'uzi' },
-  { id: 'sshot', once: true, ic: '💥', nm: 'Empieza con Escopeta', ds: 'Cada partida arrancas con la Escopeta y munición', cost: 4000, wpn: 'shotgun' },
-  { id: 'revive', once: true, ic: '💖', nm: 'Segunda Oportunidad', ds: 'Una vez por partida, al morir revives con media vida', cost: 6000 },
+  { id: 'dmg', ic: '💥', nm: 'Daño', ds: '+1% de daño', val: 0.01, base: 40, g: 1.18, tot: v => '+' + pctU(v) },
+  { id: 'rate', ic: '🔥', nm: 'Cadencia', ds: '+1% velocidad de disparo', val: 0.01, base: 40, g: 1.18, tot: v => '+' + pctU(v) },
+  { id: 'hp', ic: '❤️', nm: 'Vida', ds: '+3 de vida máxima', val: 3, base: 30, g: 1.16, tot: v => '+' + v },
+  { id: 'armor', ic: '🛡️', nm: 'Armadura', ds: '−1% de daño recibido', val: 0.01, base: 50, g: 1.2, max: 40, tot: v => '−' + pctU(v) },
+  { id: 'speed', ic: '👟', nm: 'Velocidad', ds: '+1% velocidad de movimiento', val: 0.01, base: 50, g: 1.22, max: 25, tot: v => '+' + pctU(v) },
+  { id: 'coins', ic: '🪙', nm: 'Codicia', ds: '+2% de monedas por partida', val: 0.02, base: 60, g: 1.2, tot: v => '+' + pctU(v) },
+  { id: 'suzi', once: true, ic: '⚡', nm: 'Empieza con Metralleta', ds: 'Cada partida arrancas con la Metralleta y munición', cost: 5000, wpn: 'uzi' },
+  { id: 'sshot', once: true, ic: '💥', nm: 'Empieza con Escopeta', ds: 'Cada partida arrancas con la Escopeta y munición', cost: 8000, wpn: 'shotgun' },
+  { id: 'revive', once: true, ic: '💖', nm: 'Segunda Oportunidad', ds: 'Una vez por partida, al morir revives con media vida', cost: 12000 },
 ];
 const save = loadSave();
 // cambio de tienda (v1.33): las mejoras viejas se convierten a niveles de 1% con el mismo poder,
@@ -813,7 +813,7 @@ if (!(save.upV >= 2)) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { }
 }
 const upLv = id => save.up[id] || 0;
-const upCost = u => u.once ? u.cost : Math.round(u.base * Math.pow(1 + 0.15 * upLv(u.id), u.g)); // sube parejo y nunca se detiene
+const upCost = u => u.once ? u.cost : Math.round(u.base * Math.pow(u.g, upLv(u.id))); // exponencial: cada nivel cuesta bastante más que el anterior
 const upMaxed = u => u.once ? upLv(u.id) >= 1 : u.max !== undefined && upLv(u.id) >= u.max;
 const myMeta = () => { const m = {}; for (const u of UPGRADES) m[u.id] = upLv(u.id); return m; };
 const metaOf = (pl, id) => { const u = UPGRADES.find(u => u.id === id); return u && !u.once ? Math.min(+(pl.meta && pl.meta[id]) || 0, u.max === undefined ? 1e9 : u.max) * u.val : 0; };
@@ -1304,7 +1304,7 @@ function spawnEnemy(force, gold, extra = 1, radius) {
       panzon: { hp: 900, speed: 50, dmg: 14, pts: 500, xp: 55 },
       griton: { hp: 300, speed: 46, dmg: 10, pts: 500, xp: 55 },
       jalador: { hp: 650, speed: 78, dmg: 10, pts: 500, xp: 55 },
-      jinete: { hp: 420, speed: 190, dmg: 0, pts: 500, xp: 55 },
+      jinete: { hp: 420, speed: 245, dmg: 0, pts: 500, xp: 55 },
       mastodonte: { hp: 4200, speed: 66, dmg: 45, pts: 1000, xp: 110 },
     }[type];
     enemies.push({ id: nextId++, type, gold: isGold, xp: base.xp * (isGold ? 3 : 1), x, y, r: radius || RADIUS[type], hp: base.hp * hpMul, max: base.hp * hpMul,
@@ -1746,6 +1746,7 @@ function updateAllies(dt) {
 }
 // Súper poder: con combo de 10 se activa; enfriamiento de 1 minuto
 const ULT_COMBO = 10, ULT_CD = 60, ULT_R = 300;
+const inUlt = (e, x, y) => ((e.x - x) / (ULT_R + e.r)) ** 2 + ((e.y - y) / (ULT_R * 0.6 + e.r)) ** 2 <= 1; // mismo óvalo que se dibuja
 const ultReady = pl => !!pl && !pl.dead && combo >= ULT_COMBO && !(pl.ultCd > 0);
 function doUlt(pl) {
   if (!ultReady(pl)) return;
@@ -1754,17 +1755,17 @@ function doUlt(pl) {
   fx('ult', pl.id, r0(pl.x), r0(pl.y));
   for (const e of enemies) {
     const d = Math.hypot(e.x - pl.x, e.y - pl.y);
-    if (e.hp <= 0 || d > ULT_R + e.r) continue;
+    if (e.hp <= 0 || !inUlt(e, pl.x, pl.y)) continue;
     damageEnemy(e, e.type === 'boss' ? Math.min(dmg, e.max * 0.08) : dmg, (e.x - pl.x) / (d || 1) * 6, (e.y - pl.y) / (d || 1) * 6, pl, true, 'ult');
     if (e.hp > 0 && e.type !== 'boss' && e.type !== 'pylon') { e.x += (e.x - pl.x) / (d || 1) * 50; e.y += (e.y - pl.y) / (d || 1) * 50; collideWalls(e, false); }
   }
-  for (let k = 0; k < 10; k++) ultQ.push({ t: 0.25 + k * 0.12, pl, dmg: dmg * 0.6 }); // y luego caen 10 rayos del cielo
+  for (let k = 0; k < 10; k++) ultQ.push({ t: 0.25 + k * 0.12, pl, dmg: dmg * 0.6, x: pl.x, y: pl.y }); // y luego caen 10 rayos del cielo
 }
 function updateUlt(dt) {
   for (const pl of players) if (pl.ultCd > 0) pl.ultCd -= dt;
   for (const q of ultQ) {
     q.t -= dt; if (q.t > 0) continue; q.done = true;
-    const c = enemies.filter(e => e.hp > 0 && e.type !== 'pylon' && dist2(e.x, e.y, q.pl.x, q.pl.y) < 560 * 560);
+    const c = enemies.filter(e => e.hp > 0 && e.type !== 'pylon' && inUlt(e, q.x, q.y)); // los rayos caen dentro del anillo
     if (!c.length) continue;
     const e = c[(Math.random() * c.length) | 0];
     damageEnemy(e, e.type === 'boss' ? Math.min(q.dmg, e.max * 0.02) : q.dmg, 0, 0, q.pl, true, 'zap');
@@ -1941,7 +1942,7 @@ function bossDefeated(e) {
   fx('banner', '¡JEFE DERROTADO!\n+60 🪙 extra · vida, munición y caja misteriosa', 3.5, 'wave');
   fx('bossdown', r0(e.x), r0(e.y));
   spawnBox(e.x, e.y);
-  for (let i = 0; i < 4 + players.length; i++) pickups.push({ x: e.x + rand(-40, 40), y: e.y + rand(-40, 40), kind: i % 2 ? 'hp' : 'ammo', t: 20, wi: ammoFor() });
+  for (let i = 0; i < 4 + players.length; i++) pickups.push({ x: e.x + rand(-40, 40), y: e.y + rand(-40, 40), kind: i % 2 || ammoFor() < 0 ? 'hp' : 'ammo', t: 20, wi: ammoFor() });
 }
 
 // ---------- Combate (solo lo calcula el anfitrión o el juego en solitario) ----------
@@ -2101,8 +2102,10 @@ function killEnemy(e, pl) {
   const guaranteed = pl && pl.killStreak >= 10;
   if (guaranteed) pl.killStreak = 0;
   if (guaranteed || Math.random() < dropChance) {
-    const needHp = players.some(p => !p.dead && p.hp < p.max * 0.6);
-    pickups.push({ x: e.x, y: e.y, kind: needHp && Math.random() < 0.6 ? 'hp' : 'ammo', t: 14, wi: ammoFor() });
+    const needHp = players.some(p => !p.dead && p.hp < p.max * 0.6), wi = ammoFor();
+    // la munición solo sale si alguien ya tiene un arma que la use; si no, sale vida (o nada)
+    if (wi >= 0) pickups.push({ x: e.x, y: e.y, kind: needHp && Math.random() < 0.6 ? 'hp' : 'ammo', t: 14, wi });
+    else if (needHp || guaranteed) pickups.push({ x: e.x, y: e.y, kind: 'hp', t: 14, wi: -1 });
   }
 }
 // Dinamita: explosión enorme. Si te agarra cerca, casi te mata
@@ -2516,7 +2519,7 @@ function update(dt) {
       if (pd < 520) { dir = pd < e.r + 18 ? [0, 0] : [(a.x - e.x) / pd, (a.y - e.y) / pd]; break; }
     }
     let vx = dir[0], vy = dir[1];
-    if (e.type === 'jinete') { const z = Math.sin(e.walk * 0.9) * 1.1; const ox = -vy * z, oy = vx * z; vx += ox; vy += oy; } // zigzag: cuesta atinarle
+    if (e.type === 'jinete') { const z = Math.sin(e.walk * 0.5) * 2.1; const ox = -vy * z, oy = vx * z; vx += ox; vy += oy; } // zigzag: cuesta atinarle
     // separación
     for (const o of enemies) {
       if (o === e) continue;
@@ -4644,7 +4647,7 @@ function menuDemo(dt) {
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'pause', 'over', 'cards', 'shop', 'records', 'help', 'settings', 'net'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('on', s === id); }
-function coinsFor() { return Math.floor((Math.floor(score / 40) + wave * 4 + bossKills * 60 + missionCoins) * (1 + Math.min(upLv('coins'), 1e4) * 0.02)); }
+function coinsFor() { return Math.floor((Math.floor(score / 200) + wave * 4 + bossKills * 60 + missionCoins) * (1 + Math.min(upLv('coins'), 1e4) * 0.02)); }
 const fmt = n => n.toLocaleString('es-MX');
 function refreshCoins() { document.querySelectorAll('.coinval').forEach(el => el.textContent = fmt(save.coins)); }
 function startGame() {
