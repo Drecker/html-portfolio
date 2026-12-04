@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.32.0">
+<meta name="game-version" content="1.33.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -165,7 +165,7 @@
   .up .info{flex:1;min-width:0}
   .up .nm{font-weight:900;color:#ffcf4a}
   .up .ds{font-size:13px;opacity:.85}
-  .pips{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}.pips i{width:12px;height:6px;border-radius:2px;background:#4a3d31}.pips i.on{background:#7ad34a}
+  .up .lv{font-size:12px;margin-top:4px;color:#7ad34a;font-weight:700}.up.once{background:#3a2a14;border:2px solid #ffcf4a55}.up.once .nm{white-space:normal}
   button.buy{margin:0;padding:8px 10px;font-size:15px;min-width:86px}
   button.buy:disabled{background:#4a3d31;color:#9a8a7a;box-shadow:0 5px 0 #2e241b}
   .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
@@ -223,7 +223,7 @@
 
 <div id="shop" class="screen panel">
   <div class="phead"><button class="sec back" data-go="menu">← Volver</button><h2>MEJORAS</h2><span class="coins">🪙 <span class="coinval">0</span></span></div>
-  <div class="scroll"><p class="small" style="text-align:center;margin-bottom:10px">Mejoras permanentes: se aplican al inicio de cada partida.</p><div id="shopgrid" class="grid"></div></div>
+  <div class="scroll"><p class="small" style="text-align:center;margin-bottom:10px">Mejoras permanentes que <b>nunca se acaban</b>: cada nivel te da un poquito más, pero cuesta más que el anterior. Al final están las ventajas especiales, caras pero muy poderosas.</p><div id="shopgrid" class="grid"></div></div>
 </div>
 
 <div id="records" class="screen panel">
@@ -304,7 +304,7 @@
     <p>💀 Si caes, reapareces al empezar la siguiente oleada. Pierden cuando caen todos.</p>
     <h3>Progreso</h3>
     <p>⭐ Los enemigos sueltan <b>gemas de experiencia</b> 💎 (azul, verde, morada y dorada según cuánto valen): ve por ellas. <b>Duran 12 segundos</b>: parpadean antes de desaparecer y, si no las recoges, se pierden. En línea, a tus compañeros les toca la mitad. Cada nivel eliges una de 3 <b>tarjetas</b> y recuperas 25% de vida; cada 5 niveles te curas por completo. En línea eres <b>inmortal mientras eliges</b> (hasta 12 s) y 3 s después para escapar entre los zombis.</p>
-    <p>🪙 Al terminar cada partida ganas <b>monedas</b> según tus puntos, la oleada y los jefes vencidos. Úsalas en <b>Mejoras</b> para empezar más fuerte.</p>
+    <p>🪙 Al terminar cada partida ganas <b>monedas</b> según tus puntos, la oleada y los jefes vencidos. Úsalas en <b>Mejoras</b>: daño, cadencia, vida, armadura, velocidad y codicia suben de 1 en 1 <b>sin límite</b> (cada nivel cuesta más). También hay <b>ventajas especiales</b> caras: empezar con ⚡ Metralleta, empezar con 💥 Escopeta y 💖 Segunda Oportunidad (revives una vez por partida).</p>
     <p>🔥 Encadena bajas rápido para subir el <b>combo</b> y multiplicar tus puntos.</p>
   </div>
 </div>
@@ -785,23 +785,39 @@ function loadSave() {
   return d;
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
+// Mejoras de la tienda: pasitos chiquitos (1%) que puedes comprar SIN LÍMITE, pero cada nivel cuesta más.
+// Las "ventajas" son compras únicas y caras: hay que jugar muchas partidas para juntar las monedas.
+const pctU = v => Math.round(v * 100) + '%';
 const UPGRADES = [
-  { id: 'hp', ic: '❤️', nm: 'Vida', ds: '+10 de vida máxima', max: 10, base: 40, val: 10 },
-  { id: 'dmg', ic: '💥', nm: 'Daño', ds: '+8% de daño', max: 10, base: 60, val: 0.08 },
-  { id: 'speed', ic: '👟', nm: 'Velocidad', ds: '+5% velocidad de movimiento', max: 8, base: 50, val: 0.05 },
-  { id: 'rate', ic: '🔥', nm: 'Cadencia', ds: '+6% velocidad de disparo', max: 10, base: 60, val: 0.06 },
-  { id: 'armor', ic: '🛡️', nm: 'Armadura', ds: '−4% de daño recibido', max: 8, base: 70, val: 0.04 },
-  { id: 'ammo', ic: '📦', nm: 'Cargador', ds: '+15% de munición en cajas', max: 6, base: 50, val: 0.15 },
-  { id: 'luck', ic: '🍀', nm: 'Suerte', ds: '+2% de probabilidad de cajas', max: 6, base: 60, val: 0.02 },
-  { id: 'xp', ic: '⭐', nm: 'Aprendiz', ds: '+10% de experiencia', max: 6, base: 50, val: 0.10 },
-  { id: 'coins', ic: '🪙', nm: 'Codicia', ds: '+10% de monedas por partida', max: 8, base: 80, val: 0.10 },
+  { id: 'dmg', ic: '💥', nm: 'Daño', ds: '+1% de daño', val: 0.01, base: 20, g: 1.7, tot: v => '+' + pctU(v) },
+  { id: 'rate', ic: '🔥', nm: 'Cadencia', ds: '+1% velocidad de disparo', val: 0.01, base: 20, g: 1.7, tot: v => '+' + pctU(v) },
+  { id: 'hp', ic: '❤️', nm: 'Vida', ds: '+3 de vida máxima', val: 3, base: 15, g: 1.7, tot: v => '+' + v },
+  { id: 'armor', ic: '🛡️', nm: 'Armadura', ds: '−1% de daño recibido', val: 0.01, base: 25, g: 1.7, max: 40, tot: v => '−' + pctU(v) },
+  { id: 'speed', ic: '👟', nm: 'Velocidad', ds: '+1% velocidad de movimiento', val: 0.01, base: 25, g: 1.8, max: 25, tot: v => '+' + pctU(v) },
+  { id: 'coins', ic: '🪙', nm: 'Codicia', ds: '+2% de monedas por partida', val: 0.02, base: 40, g: 1.8, tot: v => '+' + pctU(v) },
+  { id: 'suzi', once: true, ic: '⚡', nm: 'Empieza con Metralleta', ds: 'Cada partida arrancas con la Metralleta y munición', cost: 2500, wpn: 'uzi' },
+  { id: 'sshot', once: true, ic: '💥', nm: 'Empieza con Escopeta', ds: 'Cada partida arrancas con la Escopeta y munición', cost: 4000, wpn: 'shotgun' },
+  { id: 'revive', once: true, ic: '💖', nm: 'Segunda Oportunidad', ds: 'Una vez por partida, al morir revives con media vida', cost: 6000 },
 ];
 const save = loadSave();
+// cambio de tienda (v1.33): las mejoras viejas se convierten a niveles de 1% con el mismo poder,
+// y lo que gastaste en mejoras que ya no existen (Cargador, Suerte, Aprendiz) se te regresa en monedas
+if (!(save.upV >= 2)) {
+  const old = { hp: 10, dmg: 8, speed: 5, rate: 6, armor: 4, coins: 5 }, gone = { ammo: 50, luck: 60, xp: 50 };
+  let refund = 0;
+  for (const id in gone) { for (let i = 0; i < (save.up[id] | 0); i++) refund += Math.round(gone[id] * Math.pow(1.6, i)); delete save.up[id]; }
+  for (const id in old) if (save.up[id]) save.up[id] = Math.round((save.up[id] | 0) * (id === 'hp' ? 10 / 3 : old[id]));
+  if (save.up.armor > 40) save.up.armor = 40;
+  if (save.up.speed > 25) { for (let i = 5; i < save.up.speed / 5; i++) refund += Math.round(50 * Math.pow(1.6, i)); save.up.speed = 25; } // lo que pasa del tope se regresa
+  save.coins += refund; save.upV = 2; save.upRefund = refund;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { }
+}
 const upLv = id => save.up[id] || 0;
-const upCost = u => Math.round(u.base * Math.pow(1.6, upLv(u.id)));
+const upCost = u => u.once ? u.cost : Math.round(u.base * Math.pow(1 + 0.15 * upLv(u.id), u.g)); // sube parejo y nunca se detiene
+const upMaxed = u => u.once ? upLv(u.id) >= 1 : u.max !== undefined && upLv(u.id) >= u.max;
 const myMeta = () => { const m = {}; for (const u of UPGRADES) m[u.id] = upLv(u.id); return m; };
-const metaOf = (pl, id) => { const u = UPGRADES.find(u => u.id === id); return u ? (+(pl.meta && pl.meta[id]) || 0) * u.val : 0; };
-const giveOf = (pl, i) => WEAPONS[i].give ? Math.round(WEAPONS[i].give * (1 + metaOf(pl, 'ammo'))) : 0;
+const metaOf = (pl, id) => { const u = UPGRADES.find(u => u.id === id); return u && !u.once ? Math.min(+(pl.meta && pl.meta[id]) || 0, u.max === undefined ? 1e9 : u.max) * u.val : 0; };
+const giveOf = (pl, i) => WEAPONS[i].give || 0;
 const myName = () => (save.name || '').trim() || 'Jugador';
 
 // ---------- Red (PeerJS: un teléfono es anfitrión y corre la partida) ----------
@@ -953,7 +969,7 @@ const FX = {
   pasUp(pid, k, lv, x, y) { // pasiva sube de estrella: misma celebración que las armas
     flashes.push({ x, y, r: 90 + lv * 25, t: 0.4, max: 0.4, c: rarRGB(lv) });
     for (let i = 0; i < 10 + lv * 6; i++) { const a = rand(0, 6.28), v = rand(60, 260); addP(x, y - 14, Math.cos(a) * v, Math.sin(a) * v, 0.8, i % 2 ? '#fff' : rarCol(lv), 4); }
-    if (isMe(pid)) { reveal = newReveal(-1, lv, lv === 1); reveal.pas = k; reveal.demo = null; revealSnd(lv); if (lv >= 4) shake = Math.max(shake, 6 + lv * 2); }
+    if (isMe(pid) && k >= 0) { reveal = newReveal(-1, lv, lv === 1); reveal.pas = k; reveal.demo = null; revealSnd(lv); if (lv >= 4) shake = Math.max(shake, 6 + lv * 2); }
   },
   struggle(pid, x, y, n, need) {
     if (!isMe(pid)) return;
@@ -1036,12 +1052,13 @@ let flashes = [], hitStop = 0, heals = [], waveHits = 0, noHitWaves = 0, dashes 
 let waveTimer = 0, waveTimeMax = 1, waveCleared = true, turrets = [], missions = [], missionCoins = 0, missionT = 0, streakTxt = '', streakT = 0, earlyClears = 0, boxesOpened = 0, goldKills = 0, maxCombo = 0;
 let reveal = null, banner = '', bannerT = 0, bannerMax = 1, warn = null, bossCount = 0, bossKills = 0, runTime = 0, nextId = 1, hurtFlash = 0, cardsOpen = false;
 function makePlayer(id, name, meta, ci) {
-  const max = 100 + (+meta.hp || 0) * 10;
+  const max = 100 + Math.round(metaOf({ meta }, 'hp'));
   const pl = { id, name: String(name || 'Jugador').slice(0, 12), ci, meta, x: WW / 2 + rand(-40, 40), y: WH / 2 + rand(-15, 15), r: 11,
     hp: max, max, ang: 0, speed: 160, inv: 1.5, cd: 0, w: 0, walk: 0, acid: 0, shield: 0, choosing: false,
     ammo: WEAPONS.map(w => w.ammo === Infinity ? Infinity : 0), unlocked: WEAPONS.map((w, i) => i === 0),
     stars: WEAPONS.map(w => w.id === 'pistol' || w.id === 'build' ? 1 : 0), fury: 0, killsBy: {}, pas: {}, sa: 0, perm: {}, ultCd: 0,
     level: 1, xp: 0, buffs: [], pendingCards: 0, dead: false, kills: 0, killStreak: 0, input: { mx: 0, my: 0, a: 0, sh: false } };
+  for (const u of UPGRADES) if (u.wpn && +meta[u.id] > 0) { const k = WI(u.wpn); pl.unlocked[k] = true; pl.stars[k] = 1; pl.ammo[k] = WEAPONS[k].give; pl.w = k; } // ventajas de la tienda
   // quien entra a media partida en línea no llega con las manos vacías
   if (players.length && wave >= 3) { const u = WI('uzi'); pl.unlocked[u] = true; pl.stars[u] = 1; pl.ammo[u] = giveOf(pl, u); }
   collideWalls(pl, true);
@@ -2078,7 +2095,7 @@ function killEnemy(e, pl) {
   fx('kill', r0(e.x), r0(e.y), TYPES.indexOf(e.type), e.r, pts, e.gold ? 1 : 0);
   if (e.type === 'spitter') puddles.push({ x: e.x, y: e.y, r: 30, t: 3, max: 3 });
   if (e.gold && !boxes.length && Math.random() < 0.3) spawnBox(e.x, e.y); // a veces un dorado suelta caja misteriosa
-  const dropChance = 0.1 + (pl ? metaOf(pl, 'luck') : 0) + (e.type === 'brute' ? 0.4 : 0) + (e.type === 'spitter' || e.type === 'thrower' ? 0.12 : 0);
+  const dropChance = 0.1 + (e.type === 'brute' ? 0.4 : 0) + (e.type === 'spitter' || e.type === 'thrower' ? 0.12 : 0);
   // cada 10 bajas tuyas cae una caja de suministros segura
   if (pl) pl.killStreak = (pl.killStreak || 0) + 1;
   const guaranteed = pl && pl.killStreak >= 10;
@@ -2129,6 +2146,12 @@ function hurtPlayer(pl, d, force) {
 }
 function playerDied(pl) {
   if (pl.dead) return;
+  if (pl.meta && +pl.meta.revive > 0 && !pl.revived) { // Segunda Oportunidad (tienda): revives una vez
+    pl.revived = true; pl.hp = Math.round(pl.max * 0.5); pl.shield = 3; pl.acid = 0; pl.tongueT = 0; pl.rideT = 0; pl.grabT = 0;
+    for (const e of enemies) { const d = Math.hypot(e.x - pl.x, e.y - pl.y); if (e.hp > 0 && d < 160 && e.type !== 'boss') { e.x += (e.x - pl.x) / (d || 1) * 80; e.y += (e.y - pl.y) / (d || 1) * 80; collideWalls(e, false); } }
+    fx('pasUp', pl.id, -1, 5, r0(pl.x), r0(pl.y)); fx('power', pl.id, '💖 ¡SEGUNDA OPORTUNIDAD!\nrevives con media vida');
+    return;
+  }
   if (!isMP()) { pl.hp = 0; gameOver(); return; }
   pl.dead = true; pl.hp = 0; pl.acid = 0; pl.shield = 0; pl.choosing = false;
   fx('died', pl.id, r0(pl.x), r0(pl.y));
@@ -4621,7 +4644,7 @@ function menuDemo(dt) {
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'pause', 'over', 'cards', 'shop', 'records', 'help', 'settings', 'net'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('on', s === id); }
-function coinsFor() { return Math.floor((Math.floor(score / 40) + wave * 4 + bossKills * 60 + missionCoins) * (1 + upLv('coins') * 0.10)); }
+function coinsFor() { return Math.floor((Math.floor(score / 40) + wave * 4 + bossKills * 60 + missionCoins) * (1 + Math.min(upLv('coins'), 1e4) * 0.02)); }
 const fmt = n => n.toLocaleString('es-MX');
 function refreshCoins() { document.querySelectorAll('.coinval').forEach(el => el.textContent = fmt(save.coins)); }
 function startGame() {
@@ -4672,17 +4695,20 @@ function updateBest() {
 }
 function renderShop() {
   const g = $('shopgrid'); g.innerHTML = '';
+  if (save.upRefund > 0) { g.innerHTML = `<p class="small" style="grid-column:1/-1;text-align:center;color:#7ad34a">🪙 La tienda cambió: tus mejoras se convirtieron al nuevo sistema y te regresamos ${fmt(save.upRefund)} monedas de las que se quitaron.</p>`; }
+  let lastOnce = false;
   for (const u of UPGRADES) {
-    const lv = upLv(u.id), maxed = lv >= u.max, cost = upCost(u);
-    const el = document.createElement('div'); el.className = 'up';
-    el.innerHTML = `<div class="ic">${u.ic}</div><div class="info"><div class="nm">${u.nm} <span class="small">Nv ${lv}/${u.max}</span></div>
-      <div class="ds">${u.ds}</div><div class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>`;
+    if (u.once && !lastOnce) { lastOnce = true; const h = document.createElement('h3'); h.style.cssText = 'grid-column:1/-1;margin:10px 0 0;color:#ffcf4a;text-align:center'; h.textContent = '⭐ Ventajas especiales (una sola compra)'; g.appendChild(h); }
+    const lv = upLv(u.id), maxed = upMaxed(u), cost = upCost(u);
+    const el = document.createElement('div'); el.className = 'up' + (u.once ? ' once' : '');
+    const tag = u.once ? (lv ? '✅ Tuya' : '') : `Nv ${lv}${u.max !== undefined ? '/' + u.max : ''} · llevas ${u.tot(Math.round(lv * u.val * 100) / 100)}`;
+    el.innerHTML = `<div class="ic">${u.ic}</div><div class="info"><div class="nm">${u.nm}</div><div class="ds">${u.ds}</div>${tag ? `<div class="lv">${tag}</div>` : ''}</div>`;
     const b = document.createElement('button'); b.className = 'buy';
-    b.textContent = maxed ? 'MÁX' : '🪙 ' + fmt(cost);
+    b.textContent = maxed ? (u.once ? 'COMPRADO' : 'MÁX') : '🪙 ' + fmt(cost);
     b.disabled = maxed || save.coins < cost;
     b.onclick = () => {
-      if (upLv(u.id) >= u.max || save.coins < upCost(u)) return;
-      save.coins -= upCost(u); save.up[u.id] = upLv(u.id) + 1; persist();
+      if (upMaxed(u) || save.coins < upCost(u)) return;
+      save.coins -= upCost(u); save.up[u.id] = upLv(u.id) + 1; save.upRefund = 0; persist();
       initAudio(); sfx.buy(); refreshCoins(); renderShop();
     };
     el.appendChild(b); g.appendChild(el);
