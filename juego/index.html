@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.29.0">
+<meta name="game-version" content="1.30.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -248,7 +248,7 @@
     <p>☠️ <b>El Doctor Bigotón</b> (oleada 10): un doctor de farmacia gordito, bigotón y muy poderoso. Avienta <b>pastillotas gigantes</b> que explotan al caer (círculo rojo), abanicos de jeringas con sedante, anillos de pastillas y en la fase 2 hace su <b>bailecito</b> girando y lanzando pastillas para todos lados. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
     <h3>Infectados especiales ☣️ (idea de @DE_GONI)</h3>
     <p>Cada <b>3 oleadas</b>, en cualquier mapa, llega un infectado especial <b>al azar</b> (desde la oleada 12 llegan dos). Tienen anillo morado, su nombre arriba y dan muchos puntos, mucha experiencia y a veces una caja misteriosa.</p>
-    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y <b>si te le acercas mucho, se infla y revienta</b> (explosión enorme que hace mucho daño). Al morir también revienta. Su <b>ácido verde fosforescente quema</b> mientras estés encima: no lo pises. Mátalo de lejos. · 😱 <b>El Gritón:</b> grita y llama a la horda. · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso y de cerca golpea el suelo (desde la oleada 9).</p>
+    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y <b>si entras a su círculo verde, se infla y revienta</b> (explosión enorme que hace mucho daño). Al morir también revienta. Su <b>ácido verde fosforescente quema</b> mientras estés encima: no lo pises. Mátalo de lejos. · 😱 <b>El Gritón:</b> grita y llama a la horda. · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso y de cerca golpea el suelo (desde la oleada 9).</p>
     <h3>Enemigos de la Bodega 📦</h3>
     <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
     <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
@@ -810,6 +810,7 @@ const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armor
 // Infectados especiales (idea de @DE_GONI): uno al azar cada 3 oleadas en cualquier mapa
 const SPEC = ['panzon', 'griton', 'jalador', 'jinete', 'mastodonte'];
 const isSpec = t => SPEC.includes(t);
+const PANZON_TRIGGER = 135; // si te acercas a menos de esto, el Panzón revienta
 const SPEC_NAME = { panzon: 'EL PANZÓN', griton: 'EL GRITÓN', jalador: 'EL JALADOR', jinete: 'EL JINETE', mastodonte: 'EL MASTODONTE' };
 const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11, leaper: 10, mother: 18, pylon: 16, nurse: 11, patient: 10, doctor: 12, phlebo: 12, orderly: 16, panzon: 19, griton: 12, jalador: 12, jinete: 9, mastodonte: 25 };
 const BLOOD = { spitter: '#9acd32', boss: '#5a3a7a', thrower: '#5a2a4a' };
@@ -2097,8 +2098,8 @@ function update(dt) {
       } else if (e.tcd <= 0 && d > 60 && d < 380 && lineOfSight(e.x, e.y, tg.x, tg.y) && !(tg.tongueT > 0)) { e.windup = 0.4; e.tPl = tg; e.ang = Math.atan2(dy, dx); fx('sfx', 'throw'); continue; }
     }
     if (e.type === 'panzon') { // EL PANZÓN: vomita ácido; si te le acercas mucho, se infla y REVIENTA
-      if (e.popT > 0) { e.popT -= dt; e.flash = Math.floor(e.popT * 14) % 2 ? 0.02 : 0; e.r = RADIUS.panzon * (1 + 0.35 * (1 - e.popT / 0.6)); if (e.popT <= 0 && e.hp > 0) { e.hp = 0; killEnemy(e, null); } continue; }
-      if (d < e.r + tg.r + 26) { e.popT = 0.6; fx('sfx', 'tick'); fx('float', r0(e.x), r0(e.y) - 60, '💥 ¡VA A REVENTAR! ¡ALÉJATE!', '#a8ff3a'); zones.push({ x: r0(e.x), y: r0(e.y), r: 170, t: 0.6, max: 0.6, k: 1 }); continue; }
+      if (e.popT > 0) { e.popT -= dt; e.flash = Math.floor(e.popT * 14) % 2 ? 0.02 : 0; e.r = RADIUS.panzon * (1 + 0.35 * (1 - e.popT / 0.75)); if (e.popT <= 0 && e.hp > 0) { e.hp = 0; killEnemy(e, null); } continue; }
+      if (d < PANZON_TRIGGER && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.popT = 0.75; fx('sfx', 'tick'); fx('float', r0(e.x), r0(e.y) - 60, '💥 ¡VA A REVENTAR! ¡ALÉJATE!', '#a8ff3a'); zones.push({ x: r0(e.x), y: r0(e.y), r: 170, t: 0.75, max: 0.75, k: 1 }); continue; }
       e.vcd = (e.vcd === undefined ? rand(1.2, 2) : e.vcd) - dt;
       if (e.vcd <= 0 && d < 260 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
         e.vcd = rand(2.4, 3.2); e.mouthT = 0.5; fx('sfx', 'spit', 3);
@@ -3314,6 +3315,11 @@ function draw() {
         ctx.globalCompositeOperation = 'source-over';
       }
       if (e.type === 'bomber' && !e.mu) { const pu = 0.45 + 0.35 * Math.sin(now / 110 + e.id); ctx.strokeStyle = `rgba(255,50,30,${pu})`; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.r + 8, (e.r + 8) * 0.55, 0, 0, 6.283); ctx.stroke(); ctx.setLineDash([]); }
+      if (e.type === 'panzon') { // zona de peligro: si entras, revienta
+        const pu = 0.55 + 0.3 * Math.sin(now / 160 + e.id), R = PANZON_TRIGGER;
+        ctx.fillStyle = `rgba(140,255,40,${0.1 + 0.05 * Math.sin(now / 160 + e.id)})`; ctx.beginPath(); ctx.ellipse(e.x, e.y, R, R * 0.58, 0, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = `rgba(160,255,60,${pu})`; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -now / 40; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      }
       if (isSpec(e.type)) { // infectado especial: anillo morado punteado
         const pu = 0.55 + 0.35 * Math.sin(now / 130 + e.id); ctx.strokeStyle = `rgba(200,110,255,${pu})`; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
         ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.r + 10, (e.r + 10) * 0.55, 0, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
@@ -3879,7 +3885,7 @@ const WARN_INFO = {
   doctor: ['DOCTOR', 'Avienta jeringas con sedante: si te pegan, te alentas. ¡Muévete de lado!'],
   phlebo: ['SACASANGRE', '¡Te agarra y te saca sangre con una jeringa gigante! Rueda 💨 para soltarte.'],
   orderly: ['CAMILLERO', 'Embiste con su camilla y lo cubre de frente: dispárale de lado o por detrás.'],
-  panzon: ['EL PANZÓN', 'Si te le acercas REVIENTA. Su ácido verde QUEMA: no lo pises. ¡Mátalo de lejos!'],
+  panzon: ['EL PANZÓN', 'Si entras a su círculo verde REVIENTA. Su ácido QUEMA: no lo pises. ¡Mátalo de lejos!'],
   griton: ['EL GRITÓN', 'Grita y llama a la horda. Callalo rápido antes de que te rodeen.'],
   jalador: ['EL JALADOR', 'Te atrapa con la lengua y te arrastra. ¡Pica RODAR varias veces para soltarte!'],
   jinete: ['EL JINETE', 'Se te sube encima y te maneja al revés. ¡Rueda para tumbarlo!'],
