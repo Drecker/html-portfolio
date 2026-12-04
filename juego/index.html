@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.30.0">
+<meta name="game-version" content="1.31.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -84,8 +84,8 @@
   button:active{transform:translateY(3px);box-shadow:0 2px 0 #a8641a}
   button.sec{background:#5b4a3a;color:#f3e9d8;box-shadow:0 5px 0 #2e241b}
   .small{font-size:12px;opacity:.6}
-  #cardrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px;max-width:94vw}
-  .card{width:min(29vw,210px);min-height:min(44vh,230px);margin:0;padding:14px 10px;border-radius:16px;display:flex;flex-direction:column;
+  #cardrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;max-width:94vw}
+  .card{width:min(calc((94vw - 32px) / 4),190px);min-height:min(44vh,230px);margin:0;padding:12px 8px;border-radius:16px;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:6px;background:#2d241c;color:#f3e9d8;box-shadow:0 6px 0 #120e0a;border:3px solid #ffcf4a;font-weight:600}
   .card .txt{display:flex;flex-direction:column;align-items:center;gap:5px}
   .card .ic{font-size:clamp(30px,8vmin,46px)}
@@ -282,8 +282,10 @@
     <p>🔥 <b>Lanzallamas:</b> ★★ más alcance · ★★★ quema el doble · ★★★★ llama azul · ★★★★★ <b>Infierno morado</b>.</p>
     <p>🔷 <b>Rayo:</b> ★★ más grueso · ★★★ recarga rápida · ★★★★ doble · ★★★★★ <b>Triple rayo</b> morado.</p>
     <p>Cuando consigues un arma o una estrella nueva el juego se pausa y ves una <b>prueba</b> de tu nueva arma; toca <b>¡VAMOS!</b> para seguir.</p>
+    <h3>Mejoras permanentes 💪</h3>
+    <p>Cada nivel eliges <b>1 de 4 cartas</b>. Las mejoras normales (daño, cadencia, velocidad, blindaje, regeneración…) son chiquitas pero <b>permanentes y se acumulan</b>: son la clave para aguantar después de la oleada 20. Las cartas de armas salen un poco menos. En la pausa ves cuánto llevas.</p>
     <h3>Pasivas de daño (desde la oleada 11)</h3>
-    <p>Después del primer jefe, las tarjetas también traen <b>pasivas</b> que atacan solas, cada una hasta nivel 5: 🪚 <b>Sierras</b> que giran a tu alrededor · ⚡ <b>Tormenta</b> (un rayo salta entre zombis) · 🔥 <b>Aura ardiente</b> (quema a los que se acercan) · 💣 <b>Minas</b> que sueltas al caminar · 🛸 <b>Drones</b> que disparan solos.</p>
+    <p>Después del primer jefe, las tarjetas también traen <b>pasivas</b> que atacan solas. Suben de estrella hasta <b>★★★★★</b>, cambiando de color y de efecto con cada estrella: 🪚 <b>Sierras</b> que giran a tu alrededor · ⚡ <b>Tormenta</b> (un rayo salta entre zombis) · 🔥 <b>Aura ardiente</b> (quema a los que se acercan) · 💣 <b>Minas</b> que sueltas al caminar · 🛸 <b>Drones</b> que disparan solos.</p>
     <h3>Caja misteriosa 🎁</h3>
     <p>Es especial: aparece <b>una cada 3 oleadas</b> (una flecha dorada te dice dónde), a veces la suelta un zombi dorado y siempre la suelta un jefe. <b>Párate encima</b> para abrirla y gira la ruleta. Cada premio tiene rareza: 📦 munición y 💰 premio gordo (comunes) · ❤️ vida completa, 🛡️ escudo y 🤖 torreta (raros) · 😡 furia y ⭐ <b>estrella gratis</b> para tu arma (épicos) · ☢️ bomba nuclear y 🌟 <b>¡doble estrella!</b> (legendarios).</p>
     <p>🔫 Pistola (infinita) · ⚡ Metralleta · 💥 Escopeta · 🔥 Lanzallamas (quema) · 🔷 Rayo (atraviesa todo).</p>
@@ -754,7 +756,7 @@ const STAR_INFO = {
   pistol: ['', 'Pistola básica: lenta y débil', 'Más daño y balas que atraviesan', 'Doble disparo', 'Tiros críticos ×3 con estela azul', 'PISTOLA DORADA: 3 balas doradas que lo atraviesan todo'],
   uzi: ['', 'Metralleta básica', 'Más daño y dispara más rápido', 'Balas que atraviesan', 'Balas incendiarias que queman', 'PLASMA: doble ráfaga de plasma'],
   shotgun: ['', 'Escopeta básica', '+2 perdigones', 'Perdigones que atraviesan', 'Retroceso brutal: avienta a los zombis', 'ALIENTO DE DRAGÓN: perdigones de fuego'],
-  flame: ['', 'Lanzallamas básico', 'Más alcance', 'Quema el doble', 'Llama azul: más daño y alcance', 'INFIERNO MORADO: llamarada enorme'],
+  flame: ['', 'Lanzallamas básico', 'Más alcance y el fuego SE CONTAGIA al zombi de al lado', 'Quema el doble', 'Llama azul: más daño y alcance', 'INFIERNO MORADO: llamarada enorme'],
   katana: ['', 'Katana básica', 'Corte más ancho y largo', 'Lanza una onda de corte', 'Giro de 360° que corta a todos', 'TAJO CELESTIAL: 3 ondas doradas'],
   build: ['', 'Bloques de madera', 'Bloques más resistentes', 'Bloques con púas que lastiman', 'Púas filosas y bloques más duros', 'BLOQUES DE ACERO: casi indestructibles'],
   tnt: ['', 'Dinamita básica', 'Explosión más grande y fuerte', 'Racimo: 3 explosiones extra', 'Explosión enorme', 'MEGA DINAMITA: 6 explosiones en racimo'],
@@ -888,21 +890,28 @@ const FX = {
     for (let i = 0; i < 10 + st * 6; i++) { const a = rand(0, 6.28), v = rand(60, 260); addP(x, y - 14, Math.cos(a) * v, Math.sin(a) * v, 0.8, i % 2 ? '#fff' : rarCol(st), 4); }
     if (isMe(pid)) { reveal = newReveal(wi, st); revealSnd(st); if (st >= 4) shake = Math.max(shake, 6 + st * 2); }
   },
-  zap(pts) {
+  zap(pts, lv = 1) {
     const P2 = [];
     for (let i = 0; i + 3 < pts.length; i += 2) { // rayo quebrado entre cada salto
       const [x0, y0, x1, y1] = [pts[i], pts[i + 1], pts[i + 2], pts[i + 3]];
       for (let k = 0; k <= 5; k++) P2.push([x0 + (x1 - x0) * k / 5 + (k % 5 ? rand(-10, 10) : 0), y0 + (y1 - y0) * k / 5 + (k % 5 ? rand(-10, 10) : 0) - 14]);
-      flashes.push({ x: x1, y: y1, r: 50, t: 0.15, max: 0.15, c: '160,200,255' });
+      flashes.push({ x: x1, y: y1, r: 40 + lv * 12, t: 0.15, max: 0.15, c: lv === 1 ? '160,200,255' : rarRGB(lv) });
     }
-    zaps.push({ p: P2, t: 0.22 }); tone(1600, 200, 0.12, 0.1, 'sawtooth');
+    zaps.push({ p: P2, t: 0.22, lv }); if (lv >= 5) shake = Math.max(shake, 3); tone(1600, 200, 0.12, 0.1, 'sawtooth');
   },
-  mineBoom(x, y) {
-    noise(0.18, 500, 0.25); shake = Math.max(shake, 5);
-    flashes.push({ x, y, r: 110, t: 0.22, max: 0.22, c: '255,170,70' });
+  mineBoom(x, y, lv = 1) {
+    noise(0.18, 500, 0.25); shake = Math.max(shake, 4 + lv);
+    flashes.push({ x, y, r: 90 + lv * 20, t: 0.22, max: 0.22, c: lv <= 1 ? '255,170,70' : rarRGB(lv) });
+    if (lv >= 3) for (let i = 0; i < lv * 4; i++) { const a = i / (lv * 4) * 6.283; addP(x, y, Math.cos(a) * 200, Math.sin(a) * 140, 0.35, rarCol(lv), 3); }
     for (let i = 0; i < 16; i++) { const a = rand(0, 6.28), v = rand(60, 240); addP(x, y, Math.cos(a) * v, Math.sin(a) * v, rand(0.2, 0.5), ['#ffdf5a', '#ff8a2a', '#555'][i % 3], rand(3, 6)); }
   },
   orb(pid, tier) { if (!isMe(pid)) return; const n = performance.now(); if (n - orbSnd > 45) { orbSnd = n; const f = 900 + Math.min(combo, 20) * 40 + tier * 200; tone(f, f * 1.5, 0.05, 0.06, 'sine'); } },
+  fireJump(x0, y0, x1, y1) { for (let i = 0; i < 8; i++) { const k = i / 7; addP(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - 16 - Math.sin(k * Math.PI) * 14, rand(-10, 10), -rand(20, 50), 0.35, i % 2 ? '#ffb030' : '#ff5a1a', 4); } },
+  pasUp(pid, k, lv, x, y) { // pasiva sube de estrella: misma celebración que las armas
+    flashes.push({ x, y, r: 90 + lv * 25, t: 0.4, max: 0.4, c: rarRGB(lv) });
+    for (let i = 0; i < 10 + lv * 6; i++) { const a = rand(0, 6.28), v = rand(60, 260); addP(x, y - 14, Math.cos(a) * v, Math.sin(a) * v, 0.8, i % 2 ? '#fff' : rarCol(lv), 4); }
+    if (isMe(pid)) { reveal = newReveal(-1, lv, lv === 1); reveal.pas = k; reveal.demo = null; revealSnd(lv); if (lv >= 4) shake = Math.max(shake, 6 + lv * 2); }
+  },
   struggle(pid, x, y, n, need) {
     if (!isMe(pid)) return;
     shake = Math.max(shake, 4); tone(500 + n * 120, 900 + n * 120, 0.08, 0.15, 'square'); P && (P.tgPop = 0.25);
@@ -987,7 +996,7 @@ function makePlayer(id, name, meta, ci) {
   const pl = { id, name: String(name || 'Jugador').slice(0, 12), ci, meta, x: WW / 2 + rand(-40, 40), y: WH / 2 + rand(-15, 15), r: 11,
     hp: max, max, ang: 0, speed: 160, inv: 1.5, cd: 0, w: 0, walk: 0, acid: 0, shield: 0, choosing: false,
     ammo: WEAPONS.map(w => w.ammo === Infinity ? Infinity : 0), unlocked: WEAPONS.map((w, i) => i === 0),
-    stars: WEAPONS.map(w => w.id === 'pistol' || w.id === 'build' ? 1 : 0), fury: 0, killsBy: {}, pas: {}, sa: 0,
+    stars: WEAPONS.map(w => w.id === 'pistol' || w.id === 'build' ? 1 : 0), fury: 0, killsBy: {}, pas: {}, sa: 0, perm: {},
     level: 1, xp: 0, buffs: [], pendingCards: 0, dead: false, kills: 0, killStreak: 0, input: { mx: 0, my: 0, a: 0, sh: false } };
   // quien entra a media partida en línea no llega con las manos vacías
   if (players.length && wave >= 3) { const u = WI('uzi'); pl.unlocked[u] = true; pl.stars[u] = 1; pl.ammo[u] = giveOf(pl, u); }
@@ -1532,7 +1541,7 @@ function updateCam(dt) {
 const PAS_WAVE = 11;
 const zapCd = lv => 2.4 - 0.3 * lv, mineCd = lv => 3.4 - 0.35 * lv, auraR = lv => 46 + 10 * lv;
 const PASSIVES = [
-  { id: 'saw', ic: '🪚', nm: 'Sierras', ds: lv => (lv > 1 ? lv + ' sierras giran' : 'Una sierra gira') + ' a tu alrededor y cortan zombis' + (lv >= 4 ? ' (más grandes y rápidas)' : '') },
+  { id: 'saw', ic: '🪚', nm: 'Sierras', ds: lv => (lv > 1 ? lv + ' sierras giran' : 'Una sierra gira') + ' a tu alrededor y cortan zombis' + (lv >= 5 ? ' · SIERRAS DORADAS gigantes' : lv >= 4 ? ' (más grandes y rápidas)' : '') },
   { id: 'zap', ic: '⚡', nm: 'Tormenta', ds: lv => 'Cada ' + zapCd(lv).toFixed(1) + ' s cae un rayo que salta entre ' + (lv + 1) + ' zombis' },
   { id: 'aura', ic: '🔥', nm: 'Aura Ardiente', ds: lv => 'Un anillo de fuego quema a los zombis que se te acercan' + (lv > 1 ? ' (más grande y fuerte)' : '') },
   { id: 'mine', ic: '💣', nm: 'Minas', ds: lv => 'Sueltas una mina cada ' + mineCd(lv).toFixed(1) + ' s que explota al pisarla (máx ' + (2 + lv) + ')' },
@@ -1568,7 +1577,7 @@ function updatePassives(pl, dt) {
           for (const e of enemies) { if (e.hp <= 0 || hit.includes(e)) continue; const d = dist2(e.x, e.y, nxt.x, nxt.y); if (d < nd) { nd = d; nx = e; } }
           cur = nx;
         }
-        fx('zap', pts);
+        fx('zap', pts, ps.zap);
       } else pl.zt = 0.3;
     }
   }
@@ -1592,7 +1601,7 @@ function updatePassives(pl, dt) {
       for (const e of enemies) { const d = dist2(e.x, e.y, x, y); if (e.hp > 0 && d < bd && lineOfSight(x, y, e.x, e.y)) { bd = d; t = e; } }
       if (t) {
         const a = Math.atan2(t.y - y, t.x - x);
-        bullets.push({ x, y, px: x, py: y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, life: 0.45, max: 0.45, dmg: (10 + 4 * ps.drone) * pm, ci: WI('uzi'), st: 3, pierce: 0, hit: [], owner: pl });
+        bullets.push({ x, y, px: x, py: y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, life: 0.45, max: 0.45, dmg: (10 + 4 * ps.drone) * pm, ci: WI('uzi'), st: ps.drone, pierce: 0, hit: [], owner: pl });
         if (Math.random() < 0.5) fx('sfx', 'uzi');
       }
     }
@@ -1630,8 +1639,8 @@ function updateOrbs(dt) {
   orbs = orbs.filter(o => !o.done);
 }
 // explosión pequeña (minas, racimo de dinamita): solo lastima zombis
-function miniBoom(x, y, dmg, R, owner) {
-  fx('mineBoom', r0(x), r0(y));
+function miniBoom(x, y, dmg, R, owner, lv = 1) {
+  fx('mineBoom', r0(x), r0(y), lv);
   for (const e of enemies) { const d = Math.hypot(e.x - x, e.y - y); if (e.hp > 0 && d < R + e.r) damageEnemy(e, dmg, (e.x - x) / (d || 1) * 3, (e.y - y) / (d || 1) * 3, owner, true, 'boom'); }
 }
 // la Madre suelta corredores alrededor
@@ -1645,20 +1654,23 @@ function brood(e, n) {
 }
 
 // ---------- Experiencia y tarjetas ----------
-const bonus = (pl, stat) => { let v = metaOf(pl, stat); for (const b of pl.buffs) if (b.stat === stat) v += b.val; return v; };
+const bonus = (pl, stat) => { let v = metaOf(pl, stat) + ((pl.perm && pl.perm[stat]) || 0); for (const b of pl.buffs) if (b.stat === stat) v += b.val; return v; };
+const PERM_STATS = ['dmg', 'rate', 'speed', 'armor', 'regen', 'magnet', 'pierce', 'xp', 'combo'];
 const xpNeed = pl => 8 + pl.level * 11 + Math.max(0, pl.level - 5) ** 2 * 0.9; // cada nivel pide más gemas // ahora hay tarjeta en cada nivel
 const hasAmmoWeapons = pl => pl.unlocked.some((u, i) => u && WEAPONS[i].give);
+// Mejoras normales: pequeñas pero PERMANENTES; se acumulan cada vez que las eliges (son la clave para aguantar después de la oleada 20)
+const pct = v => '+' + Math.round(v * 100) + '%';
 const CARDS = [
-  { stat: 'speed', val: 0.25, waves: 5, ic: '👟', nm: 'Pies Ligeros', ds: '+25% velocidad de movimiento' },
-  { stat: 'rate', val: 0.3, waves: 5, ic: '🔥', nm: 'Gatillo Rápido', ds: '+30% velocidad de disparo' },
-  { stat: 'dmg', val: 0.3, waves: 5, ic: '💥', nm: 'Fuerza Bruta', ds: '+30% de daño' },
-  { stat: 'armor', val: 0.25, waves: 5, ic: '🛡️', nm: 'Blindaje', ds: '−25% de daño recibido' },
-  { stat: 'regen', val: 2, waves: 5, ic: '💚', nm: 'Regeneración', ds: 'Recuperas 2 de vida por segundo' },
-  { stat: 'magnet', val: 1.5, waves: 5, ic: '🧲', nm: 'Imán', ds: 'Recoges cajas desde mucho más lejos' },
-  { stat: 'pierce', val: 1, waves: 5, ic: '🎯', nm: 'Balas Perforantes', ds: 'Tus balas atraviesan 1 enemigo más' },
-  { stat: 'xp', val: 0.5, waves: 5, ic: '⭐', nm: 'Sabiduría', ds: '+50% de experiencia' },
-  { stat: 'combo', val: 1.5, waves: 5, ic: '⏱️', nm: 'Racha Larga', ds: 'Tus combos duran mucho más' },
-  { perm: 'maxhp', ic: '❤️', nm: 'Corazón de Hierro', ds: '+25 de vida máxima' },
+  { stat: 'dmg', val: 0.10, ic: '💥', nm: 'Fuerza Bruta', ds: '+10% de daño', fmt: pct },
+  { stat: 'rate', val: 0.08, ic: '🔥', nm: 'Gatillo Rápido', ds: '+8% velocidad de disparo', fmt: pct },
+  { stat: 'speed', val: 0.06, ic: '👟', nm: 'Pies Ligeros', ds: '+6% velocidad de movimiento', fmt: pct },
+  { stat: 'armor', val: 0.05, ic: '🛡️', nm: 'Blindaje', ds: '−5% de daño recibido', fmt: v => '−' + Math.round(v * 100) + '%', max: 0.6 },
+  { stat: 'regen', val: 0.5, ic: '💚', nm: 'Regeneración', ds: '+0.5 de vida por segundo', fmt: v => '+' + v + '/s' },
+  { stat: 'magnet', val: 0.3, ic: '🧲', nm: 'Imán', ds: 'Atraes gemas y cajas desde 30% más lejos', fmt: pct },
+  { stat: 'pierce', val: 1, ic: '🎯', nm: 'Balas Perforantes', ds: 'Tus balas atraviesan 1 enemigo más', fmt: v => '+' + v, max: 3 },
+  { stat: 'xp', val: 0.10, ic: '⭐', nm: 'Sabiduría', ds: '+10% de experiencia', fmt: pct },
+  { stat: 'combo', val: 0.25, ic: '⏱️', nm: 'Racha Larga', ds: 'Tus combos duran 25% más', fmt: pct },
+  { perm: 'maxhp', ic: '❤️', nm: 'Corazón de Hierro', ds: '+12 de vida máxima (y te cura 12)' },
   { perm: 'ammo', ic: '📦', nm: 'Arsenal', ds: 'Munición extra para todas tus armas', need: hasAmmoWeapons },
 ];
 function gainXp(pl, v) {
@@ -1707,17 +1719,25 @@ function cardOptions(pl) {
   });
   if (wave >= PAS_WAVE) PASSIVES.forEach(ps => {
     const lv = (pl.pas && pl.pas[ps.id]) || 0;
-    if (lv < 5) pas.push({ key: 'p:' + ps.id, ic: ps.ic, nm: ps.nm + ' Nv ' + (lv + 1), ds: ps.ds(lv + 1), du: lv ? 'Pasiva · sube de nivel' : '🆕 Pasiva de daño', cls: 'pas' });
+    if (lv < 5) pas.push({ key: 'p:' + ps.id, ic: ps.ic, nm: ps.nm + ' ' + '★'.repeat(lv + 1), ds: (lv ? '' : '¡Nueva pasiva! ') + ps.ds(lv + 1), du: RAR[lv + 1][0] + ' · ' + starTxt(lv + 1), cls: 'pas', col: rarCol(lv + 1) });
   });
-  CARDS.forEach((c, i) => { if (!c.need || c.need(pl)) stat.push({ key: 'c:' + i, ic: c.ic, nm: c.nm, ds: c.ds, du: c.perm ? 'Permanente' : 'Dura ' + c.waves + ' oleadas', cls: c.perm ? 'perm' : '' }); });
+  CARDS.forEach((c, i) => {
+    if (c.need && !c.need(pl)) return;
+    const cur = (pl.perm && pl.perm[c.stat]) || 0;
+    if (c.max !== undefined && cur + c.val > c.max + 1e-6) return;
+    stat.push({ key: 'c:' + i, ic: c.ic, nm: c.nm, ds: c.ds, du: cur ? '♾️ Llevas ' + c.fmt(Math.round(cur * 100) / 100) : '♾️ Permanente', cls: 'perm' });
+  });
   return { weap, pas, stat };
 }
+const CARDS_N = 4;
 function rollCards(pl) {
   const o = cardOptions(pl), take = a => a.length ? a.splice((Math.random() * a.length) | 0, 1)[0] : null, out = [];
-  const w = take(o.weap); if (w) out.push(w); // siempre sale al menos un arma si se puede
-  if (o.pas.length) out.push(take(o.pas)); // y desde la oleada 11 al menos una pasiva de daño
-  const rest = o.weap.concat(o.pas, o.stat, o.stat); // las mejoras normales salen más seguido
-  while (out.length < 3 && rest.length) { const c = take(rest); if (!out.some(x => x.key === c.key)) out.push(c); }
+  // armas un poco más raras: ~50% de las veces sale una; pasivas ~50% desde la oleada 11; lo demás, mejoras permanentes
+  if (o.weap.length && Math.random() < 0.5) out.push(take(o.weap));
+  if (o.pas.length && Math.random() < 0.5) out.push(take(o.pas));
+  while (out.length < CARDS_N && o.stat.length) out.push(take(o.stat));
+  const rest = o.weap.concat(o.pas);
+  while (out.length < CARDS_N && rest.length) out.push(take(rest));
   return out.sort(() => Math.random() - 0.5);
 }
 function chooseCard(key) {
@@ -1747,15 +1767,15 @@ function applyCard(pl, key) {
     if (!isMe(pl.id)) fx('toast', pl.name + ' subió ' + w.ic + ' ' + w.name + ' a ' + '★'.repeat(st));
     return;
   }
-  if (kind === 'p') { // pasiva de daño
-    const ps = PASSIVES.find(q => q.id === val); if (!ps) return;
+  if (kind === 'p') { // pasiva de daño (sube de estrella hasta ★★★★★)
+    const k = PASSIVES.findIndex(q => q.id === val); if (k < 0) return;
     pl.pas[val] = Math.min(5, (pl.pas[val] || 0) + 1);
-    fx('power', pl.id, ps.ic + ' ' + ps.nm.toUpperCase() + ' NV ' + pl.pas[val] + '\n' + ps.ds(pl.pas[val]));
+    fx('pasUp', pl.id, k, pl.pas[val], r0(pl.x), r0(pl.y));
     return;
   }
-  if (c.perm === 'maxhp') { pl.max += 25; pl.hp = pl.max; }
+  if (c.perm === 'maxhp') { pl.max += 12; pl.hp = Math.min(pl.max, pl.hp + 12); }
   else if (c.perm === 'ammo') WEAPONS.forEach((w, k) => { if (w.give && pl.unlocked[k]) pl.ammo[k] += giveOf(pl, k); });
-  else pl.buffs.push({ stat: c.stat, val: c.val, waves: c.waves + (toSpawn > 0 || enemies.length ? 1 : 0), ic: c.ic });
+  else { pl.perm = pl.perm || {}; pl.perm[c.stat] = Math.round(((pl.perm[c.stat] || 0) + c.val) * 100) / 100; fx('float', r0(pl.x), r0(pl.y) - 40, c.ic + ' ' + c.nm + ' ' + c.fmt(pl.perm[c.stat]), '#7ad3ff', pl.id); }
 }
 function bossDefeated(e) {
   bossKills++;
@@ -2042,7 +2062,17 @@ function update(dt) {
   for (const e of enemies) {
     e.flash -= dt; e.atk -= dt; if (e.sawCd > 0) e.sawCd -= dt; if (e.mouthT > 0) e.mouthT -= dt; e.walk += dt * e.speed * 0.12;
     if (e.burn > 0) { // quemándose
-      e.burn -= dt; e.hp -= (e.burnD || 8) * dt; if (e.burn <= 0) e.burnD = 0;
+      e.burn -= dt; e.hp -= (e.burnD || 8) * dt; if (e.burn <= 0) { e.burnD = 0; e.spread = 0; }
+      if (e.spread > 0 && (e.sprGen || 0) < 2 + e.spread) { // lanzallamas ★★+: el fuego brinca al zombi de al lado
+        e.sprT = (e.sprT || 0) - dt;
+        if (e.sprT <= 0) {
+          e.sprT = 0.45;
+          for (const z of enemies) if (z !== e && z.hp > 0 && !(z.burn > 0) && dist2(z.x, z.y, e.x, e.y) < (38 + z.r + e.r) ** 2) {
+            z.burn = 1.8; z.burnBy = e.burnBy; z.burnD = (e.burnD || 8) * 0.85; z.spread = e.spread; z.sprGen = (e.sprGen || 0) + 1; z.sprT = 0.45;
+            fx('fireJump', r0(e.x), r0(e.y), r0(z.x), r0(z.y)); break;
+          }
+        }
+      }
       if (e.hp <= 0) { killEnemy(e, e.burnBy); continue; }
     } else if (e.mu === 'regenera' && e.hp < e.max) e.hp = Math.min(e.max, e.hp + e.max * 0.07 * dt);
     if (e.type === 'pylon') continue; // cristal del escudo: no se mueve
@@ -2408,7 +2438,7 @@ function update(dt) {
       const t = clamp(((e.x - b.px) * sx + (e.y - b.py) * sy) / sl, 0, 1);
       if (dist2(b.px + sx * t, b.py + sy * t, e.x, e.y) < (e.r + hr) ** 2) {
         const l = Math.sqrt(sl);
-        if (b.flame) { e.burn = 2; e.burnBy = b.owner; e.burnD = Math.max(b.burnD || 8, e.burnD || 0); damageEnemy(e, b.dmg, 0, 0, b.owner, true, 'fire'); b.hit.push(e); continue; }
+        if (b.flame) { e.burn = 2; e.burnBy = b.owner; e.burnD = Math.max(b.burnD || 8, e.burnD || 0); if ((b.st || 1) >= 2) { e.spread = Math.max(e.spread || 0, b.st); e.sprGen = 0; } damageEnemy(e, b.dmg, 0, 0, b.owner, true, 'fire'); b.hit.push(e); continue; }
         damageEnemy(e, b.dmg, sx / l, sy / l, b.owner, false, b.blade ? 'blade' : 'bullet');
         if (b.burnHit && e.hp > 0) { e.burn = Math.max(e.burn || 0, 1.5); e.burnBy = b.owner; }
         if (b.kb && e.hp > 0 && e.type !== 'boss') { e.x += sx / l * 14; e.y += sy / l * 14; }
@@ -2538,7 +2568,7 @@ function update(dt) {
   updateOrbs(dt);
   for (const m of mines) {
     m.arm -= dt; if (m.arm > 0) continue;
-    if (enemies.some(e => e.hp > 0 && dist2(e.x, e.y, m.x, m.y) < (e.r + 16) ** 2)) { m.done = true; miniBoom(m.x, m.y, (70 + 30 * m.lv) * pasMul(), 80, m.owner); }
+    if (enemies.some(e => e.hp > 0 && dist2(e.x, e.y, m.x, m.y) < (e.r + 16) ** 2)) { m.done = true; miniBoom(m.x, m.y, (70 + 30 * m.lv) * pasMul(), 70 + m.lv * 10, m.owner, m.lv); }
   }
   mines = mines.filter(m => !m.done);
   for (const q of minis) { q.t -= dt; if (q.t <= 0) { q.done = true; miniBoom(q.x, q.y, q.dmg, q.r, q.owner); } }
@@ -2769,13 +2799,13 @@ function buildSnap() {
     sc: score, cb: combo, ct: r2(comboTimer), bk: bossKills, k: kills,
     pl: players.map(p => [p.id, p.name, p.ci, r1(p.x), r1(p.y), r2(p.ang), Math.ceil(p.hp), p.max, p.inv > 0 ? 1 : 0, p.w, p.dead ? 1 : 0,
       p.level, r2(p.xp / xpNeed(p)), p.acid > 0 ? 1 : 0, p.ammo.map(a => a === Infinity ? -1 : a), p.unlocked.map(u => u ? 1 : 0),
-      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0)), p.tongueT > 0 ? [p.tgNeed || 3, p.tgHits || 0] : 0]),
+      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0)), p.tongueT > 0 ? [p.tgNeed || 3, p.tgHits || 0] : 0, PERM_STATS.map(k => (p.perm && p.perm[k]) || 0)]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
       e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || ''), (e.armor ? 1 : 0) | (e.shielded ? 2 : 0)]),
     zn: zones.map(z => [z.x, z.y, z.r, r2(z.t), r2(z.max), z.k]),
     bu: bullets.map(b => [r0(b.x), r0(b.y), r0(b.vx), r0(b.vy), b.ci, r2(b.life), b.st || 1, b.blade ? 1 : 0]),
-    mn: mines.map(m => [r0(m.x), r0(m.y), m.arm > 0 ? 0 : 1]),
+    mn: mines.map(m => [r0(m.x), r0(m.y), m.arm > 0 ? 0 : 1, m.lv || 1]),
     xo: orbs.map(o => [r0(o.x), r0(o.y), orbTier(o.v), r1(ORB_LIFE - o.t)]),
     fb: fireballs.map(f => [r0(f.x), r0(f.y), r0(f.vx), r0(f.vy), FB_KINDS.indexOf(f.kind), r2(f.life), r2(f.max)]),
     pd: puddles.map(p => [r0(p.x), r0(p.y), p.r, r1(p.t), p.max, p.toxic ? 1 : 0]),
@@ -2863,7 +2893,7 @@ function applySnap(s) {
   wave = s.w; waveTotal = s.wt || 1; toSpawn = s.ts; waveDelay = s.wd; score = s.sc; combo = s.cb; comboTimer = s.ct; bossKills = s.bk; kills = s.k;
   const oldP = new Map(players.map(p => [p.id, p]));
   players = s.pl.map(a => {
-    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa, rid, tng] = a;
+    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa, rid, tng, prm] = a;
     let p = oldP.get(id);
     if (!p) p = { id, x, y, tx: x, ty: y, r: 11, walk: 0, ang, w: 0, speed: 160, meta: {}, input: {} };
     const me = id === NET.myId;
@@ -2873,7 +2903,7 @@ function applySnap(s) {
       if (!p.init || (p.dead && !dead) || dist2(p.x, p.y, x, y) > 160 * 160) { p.x = x; p.y = y; }
       p.init = true;
     } else { p.tx = x; p.ty = y; p.ang = ang; p.w = w; }
-    Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0, pas: Object.fromEntries(PASSIVES.map((q, k) => [q.id, (pas && pas[k]) || 0])), sa: sa || 0, rideT: rid || 0 });
+    Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0, pas: Object.fromEntries(PASSIVES.map((q, k) => [q.id, (pas && pas[k]) || 0])), sa: sa || 0, rideT: rid || 0, perm: Object.fromEntries(PERM_STATS.map((k, i) => [k, (prm && prm[i]) || 0])) });
     if (tng) { if (!(p.tongueT > 0)) p.tgLocal = 0; p.tongueT = 0.3; p.tgNeed = tng[0]; if (tng[1] !== p.tgHits) p.tgLocal = 0; p.tgHits = tng[1]; } else { p.tongueT = 0; p.tgLocal = 0; }
     if (me) { if (grb && !(p.dashT > 0)) { if (!(p.grabT > 0)) dashHint = 2.5; p.grabT = 0.2; } } else p.grabT = grb ? 0.2 : 0;
     p.ammo = ammo.map(v => v < 0 ? Infinity : v);
@@ -2895,7 +2925,7 @@ function applySnap(s) {
     return e;
   });
   bullets = s.bu.map(a => ({ x: a[0], y: a[1], px: a[0] - a[2] / 60, py: a[1] - a[3] / 60, vx: a[2], vy: a[3], ci: a[4], life: a[5], st: a[6] || 1, blade: !!a[7], max: a[7] ? 0.42 : (WEAPONS[a[4]] && WEAPONS[a[4]].life) || 1, flame: WEAPONS[a[4]] && WEAPONS[a[4]].id === 'flame' }));
-  mines = (s.mn || []).map(a => ({ x: a[0], y: a[1], arm: a[2] ? 0 : 1 }));
+  mines = (s.mn || []).map(a => ({ x: a[0], y: a[1], arm: a[2] ? 0 : 1, lv: a[3] || 1 }));
   orbs = (s.xo || []).map(a => ({ x: a[0], y: a[1], tier: a[2], left: a[3] }));
   fireballs = s.fb.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], kind: FB_KINDS[a[4]] || 'orb', life: a[5], max: a[6] }));
   puddles = s.pd.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4], toxic: !!a[5] }));
@@ -3218,7 +3248,8 @@ function draw() {
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 2, 10, 5, 0, 0, 6.283); ctx.fill();
     ctx.fillStyle = '#3a3a3a'; ctx.beginPath(); ctx.ellipse(m.x, m.y, 9, 5.5, 0, 0, 6.283); ctx.fill();
     ctx.fillStyle = '#6a6a6a'; ctx.beginPath(); ctx.ellipse(m.x, m.y - 2, 6, 3.5, 0, 0, 6.283); ctx.fill();
-    ctx.fillStyle = m.arm > 0 ? '#888' : Math.floor(now / 250) % 2 ? '#ff3a2a' : '#7a1a10'; ctx.fillRect(m.x - 1.5, m.y - 4.5, 3, 3);
+    ctx.fillStyle = m.arm > 0 ? '#888' : Math.floor(now / 250) % 2 ? ((m.lv || 1) > 1 ? rarCol(m.lv) : '#ff3a2a') : '#3a1a10'; ctx.fillRect(m.x - 2, m.y - 5, 4, 4);
+    if ((m.lv || 1) >= 3) { ctx.strokeStyle = `rgba(${rarRGB(m.lv)},.6)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(m.x, m.y, 12, 7, 0, 0, 6.283); ctx.stroke(); }
   }
   for (const z of zones) { // aviso: aquí va a caer algo
     const k = clamp(1 - z.t / z.max, 0, 1), col = z.k ? '160,230,60' : '255,40,30';
@@ -3405,10 +3436,11 @@ function draw() {
         const R = auraR(ps.aura);
         ctx.globalCompositeOperation = 'lighter';
         const g = ctx.createRadialGradient(pl.x, pl.y, R * 0.5, pl.x, pl.y, R);
-        g.addColorStop(0, 'rgba(255,90,20,0)'); g.addColorStop(0.85, `rgba(255,110,30,${0.16 + 0.06 * Math.sin(now / 90)})`); g.addColorStop(1, 'rgba(255,60,10,0)');
+        const ac = ps.aura <= 2 ? '255,110,30' : rarRGB(ps.aura);
+        g.addColorStop(0, `rgba(${ac},0)`); g.addColorStop(0.85, `rgba(${ac},${0.14 + 0.04 * ps.aura + 0.06 * Math.sin(now / 90)})`); g.addColorStop(1, `rgba(${ac},0)`);
         ctx.save(); ctx.translate(pl.x, pl.y); ctx.scale(1, 0.6); ctx.translate(-pl.x, -pl.y); ctx.fillStyle = g; ctx.fillRect(pl.x - R, pl.y - R, R * 2, R * 2); ctx.restore();
         ctx.globalCompositeOperation = 'source-over';
-        if (Math.random() < 0.5) { const a = rand(0, 6.28); addP(pl.x + Math.cos(a) * R * 0.9, pl.y + Math.sin(a) * R * 0.55, 0, -rand(30, 60), 0.4, Math.random() < 0.5 ? '#ffb030' : '#ff5a1a', 3); }
+        for (let q = 0; q < Math.ceil(ps.aura / 2); q++) if (Math.random() < 0.5) { const a = rand(0, 6.28); addP(pl.x + Math.cos(a) * R * 0.9, pl.y + Math.sin(a) * R * 0.55, 0, -rand(30, 60), 0.4, ps.aura <= 2 ? (Math.random() < 0.5 ? '#ffb030' : '#ff5a1a') : (Math.random() < 0.5 ? '#ffffff' : rarCol(ps.aura)), 3 + (ps.aura >= 5 ? 2 : 0)); }
       }
       const gunLen = { build: 0, tnt: 0, katana: 26, shotgun: 22, flame: 22, rail: 24 }[wid], gst = starOf(pl, pl.w);
       if (gst >= 4 && gunLen) { // arma épica/legendaria: brilla en tu mano
@@ -3426,7 +3458,9 @@ function draw() {
           const a = (pl.sa || 0) + k / n * 6.2832, sx = pl.x + Math.cos(a) * R, sy = pl.y + Math.sin(a) * R * 0.75;
           ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx, sy + 3, sr, sr * 0.45, 0, 0, 6.283); ctx.fill();
           ctx.save(); ctx.translate(sx, sy - 10); ctx.rotate(now / 40);
-          ctx.fillStyle = n >= 5 ? '#ffd860' : '#d8dde4'; ctx.beginPath();
+          if (n >= 3) { ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, sr * 1.8); gg.addColorStop(0, `rgba(${rarRGB(n)},.5)`); gg.addColorStop(1, `rgba(${rarRGB(n)},0)`); ctx.fillStyle = gg; ctx.fillRect(-sr * 1.8, -sr * 1.8, sr * 3.6, sr * 3.6); ctx.globalCompositeOperation = 'source-over'; }
+          if (n >= 4 && Math.random() < 0.5) addP(sx, sy - 10, rand(-20, 20), rand(-20, 20), 0.3, rarCol(n), n >= 5 ? 4 : 3);
+          ctx.fillStyle = n === 1 ? '#d8dde4' : rarCol(n); ctx.beginPath();
           for (let t = 0; t < 16; t++) { const rr = t % 2 ? sr * 0.72 : sr, aa = t / 16 * 6.2832; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); }
           ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 1; ctx.stroke();
           ctx.fillStyle = '#5a606a'; ctx.beginPath(); ctx.arc(0, 0, sr * 0.3, 0, 6.283); ctx.fill();
@@ -3439,7 +3473,7 @@ function draw() {
           const [x, y] = dronePos(pl, k, n), z = 30 + Math.sin(now / 200 + k) * 3;
           ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 7, 3, 0, 0, 6.283); ctx.fill();
           ctx.fillStyle = '#3a4654'; ctx.fillRect(x - 6, y - z - 3, 12, 6);
-          ctx.fillStyle = '#7ad3ff'; ctx.fillRect(x - 2, y - z - 1, 4, 2);
+          ctx.fillStyle = rarCol(ps.drone); ctx.fillRect(x - 5, y - z - 1, 10, 2); if (ps.drone >= 4) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${rarRGB(ps.drone)},.35)`; ctx.beginPath(); ctx.arc(x, y - z, 10 + ps.drone, 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
           ctx.strokeStyle = 'rgba(220,230,240,.7)'; ctx.lineWidth = 1.5; const sp = Math.cos(now / 25) * 9;
           ctx.beginPath(); ctx.moveTo(x - sp, y - z - 5); ctx.lineTo(x + sp, y - z - 5); ctx.stroke();
         }
@@ -3472,7 +3506,8 @@ function draw() {
   for (const z of zaps) { // rayos de la Tormenta
     const a = z.t / 0.22;
     ctx.globalCompositeOperation = 'lighter';
-    for (const [lw, c] of [[7, `rgba(120,170,255,${0.5 * a})`], [2.5, `rgba(255,255,255,${a})`]]) {
+    const zl = z.lv || 1, zc = zl === 1 ? '120,170,255' : rarRGB(zl);
+    for (const [lw, c] of [[5 + zl * 2.5, `rgba(${zc},${0.5 * a})`], [2 + zl * 0.4, `rgba(255,255,255,${a})`]]) {
       ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); z.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
@@ -3961,7 +3996,7 @@ function drawDemo(x, y) {
 }
 function drawReveal() {
   if (!reveal) return;
-  const { wi, st } = reveal, w = WEAPONS[wi], T0 = reveal.isNew ? 2.2 : 2.4, el = T0 - reveal.t, rgb = rarRGB(st);
+  const { wi, st } = reveal, pasR = reveal.pas !== undefined ? PASSIVES[reveal.pas] : null, w = pasR ? { id: '', name: pasR.nm } : WEAPONS[wi], T0 = reveal.isNew ? 2.2 : 2.4, el = T0 - reveal.t, rgb = rarRGB(st);
   const a = clamp(el / 0.15, 0, 1) * clamp(reveal.t / 0.35, 0, 1), cx = W / 2, cy = H * (H < 500 ? 0.3 : 0.32), now = performance.now();
   ctx.save(); ctx.globalAlpha = a;
   ctx.fillStyle = reveal.hold ? 'rgba(0,0,0,.72)' : 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, H);
@@ -3970,18 +4005,25 @@ function drawReveal() {
   ctx.translate(cx, cy); ctx.rotate(now / (1600 - st * 150));
   for (let k = 0; k < 8 + st * 2; k++) { ctx.rotate(6.2832 / (8 + st * 2)); ctx.fillStyle = `rgba(${rgb},${0.08 + 0.03 * st})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R, -R * 0.09); ctx.lineTo(R, R * 0.09); ctx.fill(); }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // ondas expansivas: una por estrella (la quinta es la más poderosa)
+  for (let k = 0; k < st; k++) { const ph = ((now / 900) + k / st) % 1; ctx.strokeStyle = `rgba(${rgb},${(1 - ph) * (0.25 + 0.1 * st)})`; ctx.lineWidth = 2 + st; ctx.beginPath(); ctx.arc(cx, cy, 30 + ph * R * 0.9, 0, 6.283); ctx.stroke(); }
+  if (st >= 4) for (let k = 0; k < st * 5; k++) { const a = now / (700 - st * 60) + k / (st * 5) * 6.283, rr = R * (0.45 + 0.12 * Math.sin(now / 300 + k)); ctx.fillStyle = k % 2 ? '#ffffff' : rarCol(st); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.7, st >= 5 ? 3.5 : 2.5, 0, 6.283); ctx.fill(); }
+  if (st >= 5) { ctx.fillStyle = `rgba(255,240,180,${0.07 + 0.05 * Math.sin(now / 90)})`; ctx.fillRect(0, 0, W, H); }
   const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.55); g.addColorStop(0, `rgba(${rgb},.55)`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
   const small = H < 500, pop = 1 + Math.max(0, 0.35 - el) * 2.2 + 0.04 * Math.sin(now / 150);
   const top = safe.t + (small ? 26 : 70), iconH = (small ? 46 : 80) * pop;
   ctx.textAlign = 'center';
-  fancyText(reveal.isNew ? '¡NUEVA ARMA!' : '¡' + RAR[st][0] + '!', cx, top, small ? 22 : 32, '#ffffff', rarCol(st));
-  drawWIcon(w.id, cx, top + 14 + iconH / 2, Math.min(W * 0.5, 260) * pop, iconH, rarCol(st));
+  fancyText(reveal.isNew ? (pasR ? '¡NUEVA PASIVA!' : '¡NUEVA ARMA!') : '¡' + RAR[st][0] + '!', cx, top, small ? 22 : 32, '#ffffff', rarCol(st));
+  if (pasR) { ctx.save(); ctx.shadowColor = rarCol(st); ctx.shadowBlur = 10 + st * 6; ctx.font = Math.round(iconH * 0.95) + 'px sans-serif'; ctx.fillText(pasR.ic, cx, top + 14 + iconH * 0.82); ctx.restore(); }
+  else drawWIcon(w.id, cx, top + 14 + iconH / 2, Math.min(W * 0.5, 260) * pop, iconH, rarCol(st));
   let yy = top + 30 + iconH + (small ? 12 : 20);
   fancyText(w.name.toUpperCase() + ' ' + '★'.repeat(st) + '☆'.repeat(MAXSTAR - st), cx, yy, small ? 16 : 22, '#fff7d0', rarCol(st), 5);
   ctx.font = 'bold ' + (small ? 13 : 16) + 'px -apple-system,sans-serif'; ctx.fillStyle = '#f3e9d8'; ctx.textAlign = 'left';
-  const desc = '✨ ' + STAR_INFO[w.id][st], mw = Math.min(W - 40, 460), tw = Math.min(mw, ctx.measureText(desc).width);
-  yy += small ? 18 : 26; wrapText(desc, cx - tw / 2, yy, mw, small ? 16 : 20); ctx.textAlign = 'center';
+  const desc = '✨ ' + (pasR ? pasR.ds(st) : STAR_INFO[w.id][st]), mw = Math.min(W - 40, 460), tw = Math.min(mw, ctx.measureText(desc).width);
+  yy += small ? 18 : 26;
+  { const lh = small ? 16 : 20, two = ctx.measureText(desc).width > mw, fs = ctx.fillStyle; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2 - 10, yy - lh + 2, tw + 20, lh * (two ? 2 : 1) + 8, 8); ctx.fill(); ctx.fillStyle = fs; }
+  wrapText(desc, cx - tw / 2, yy, mw, small ? 16 : 20); ctx.textAlign = 'center';
   yy += (ctx.measureText(desc).width > mw ? (small ? 16 : 20) : 0) + (small ? 8 : 16);
   if (reveal.demo) drawDemo(cx - DEMO_W() / 2, yy);
   ctx.restore();
@@ -4307,6 +4349,7 @@ function pauseGame() {
   state = 'pause'; sticks.move = sticks.aim = null; mouse.down = false;
   $('pausenet').innerHTML = isMP() ? `Sala <b>${NET.code}</b> · ${players.length} jugador${players.length > 1 ? 'es' : ''}<br><span class="small">En línea el juego no se detiene.</span>` : '';
   $('quit').textContent = isMP() ? 'SALIR DE LA SALA' : 'SALIR';
+  if (P && P.perm && PERM_STATS.some(k => P.perm[k])) $('pausenet').innerHTML += '<div style="margin:6px 0"><b>💪 Tus mejoras</b><br>' + CARDS.filter(c => c.stat && P.perm[c.stat]).map(c => c.ic + ' ' + c.fmt(P.perm[c.stat])).join(' &nbsp; ') + '</div>';
   if (missions.length && !isClient()) $('pausenet').innerHTML += '<div style="margin-top:6px;text-align:left;display:inline-block"><b>🎯 Misiones</b><br>' +
     missions.map(m => (m.done ? '✅ ' : '⬜ ') + escapeHtml(m.t) + ' <span class="small">' + Math.min(m.g, m.v()) + '/' + m.g + ' · ' + m.c + ' 🪙</span>').join('<br>') + '</div>';
   show('pause');
