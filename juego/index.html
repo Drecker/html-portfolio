@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.26.1">
+<meta name="game-version" content="1.27.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -248,7 +248,7 @@
     <p>☠️ <b>El Doctor Bigotón</b> (oleada 10): un doctor de farmacia gordito, bigotón y muy poderoso. Avienta <b>pastillotas gigantes</b> que explotan al caer (círculo rojo), abanicos de jeringas con sedante, anillos de pastillas y en la fase 2 hace su <b>bailecito</b> girando y lanzando pastillas para todos lados. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
     <h3>Infectados especiales ☣️ (idea de @DE_GONI)</h3>
     <p>Cada <b>3 oleadas</b>, en cualquier mapa, llega un infectado especial <b>al azar</b> (desde la oleada 12 llegan dos). Tienen anillo morado, su nombre arriba y dan muchos puntos, mucha experiencia y a veces una caja misteriosa.</p>
-    <p>🤢 <b>El Panzón:</b> al morir revienta y deja ácido por todos lados (mátalo de lejos). · 😱 <b>El Gritón:</b> grita y llama a la horda. · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra (dispárale o rueda). · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso (desde la oleada 9).</p>
+    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y al morir revienta dejando ácido por todos lados (mátalo de lejos). · 😱 <b>El Gritón:</b> grita y llama a la horda. · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso y de cerca golpea el suelo (desde la oleada 9).</p>
     <h3>Enemigos de la Bodega 📦</h3>
     <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
     <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
@@ -905,6 +905,11 @@ const FX = {
     for (let i = 0; i < 16; i++) { const a = rand(0, 6.28), v = rand(60, 240); addP(x, y, Math.cos(a) * v, Math.sin(a) * v, rand(0.2, 0.5), ['#ffdf5a', '#ff8a2a', '#555'][i % 3], rand(3, 6)); }
   },
   orb(pid, tier) { if (!isMe(pid)) return; const n = performance.now(); if (n - orbSnd > 45) { orbSnd = n; const f = 900 + Math.min(combo, 20) * 40 + tier * 200; tone(f, f * 1.5, 0.05, 0.06, 'sine'); } },
+  struggle(pid, x, y, n, need) {
+    if (!isMe(pid)) return;
+    shake = Math.max(shake, 4); tone(500 + n * 120, 900 + n * 120, 0.08, 0.15, 'square'); P && (P.tgPop = 0.25);
+    floats.push({ x, y: y - 40, t: 0.6, txt: n >= need ? '¡LIBRE!' : n + '/' + need, c: '#ff8ab4', pop: 1 });
+  },
   special(ti) { warn = { ti, t: 3.85, spec: 1 }; tone(220, 110, 0.5, 0.2, 'sawtooth'); setTimeout(() => tone(330, 165, 0.4, 0.18, 'sawtooth'), 250); },
   scream(x, y) { flashes.push({ x, y, r: 200, t: 0.4, max: 0.4, c: '190,110,255' }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; addP(x, y - 20, Math.cos(a) * 260, Math.sin(a) * 260, 0.4, '#c88aff', 4); } tone(900, 180, 0.6, 0.18, 'sawtooth'); shake = Math.max(shake, 6); },
   newEnemy(ti) { warn = { ti, t: 3.85 }; }, // aviso de nuevo zombi (aparece tras el letrero de oleada)
@@ -1464,8 +1469,21 @@ function readLocalInput() {
   return inp;
 }
 // Rodar: un salto rápido en la dirección en que te mueves (o a donde apuntas); un instante intocable
+// cuántas veces hay que picarle a RODAR para soltarte de la lengua (sube con la oleada)
+const tongueNeed = () => 3 + Math.floor(wave / 6);
+function struggle(pl) { // un jalón para soltarte (lo cuenta el anfitrión)
+  if (!(pl.tongueT > 0)) return;
+  pl.tgHits = (pl.tgHits || 0) + 1;
+  fx('struggle', pl.id, r0(pl.x), r0(pl.y), pl.tgHits, pl.tgNeed || tongueNeed());
+}
 function tryDash() {
-  if (!canAct() || (P.dashCd || 0) > 0) return;
+  if (!canAct()) return;
+  if (P.tongueT > 0) { // te tiene la lengua: cada toque es un jalón para soltarte
+    if (isClient()) { NET.strugglePending = (NET.strugglePending || 0) + 1; P.tgLocal = (P.tgLocal || 0) + 1; FX.struggle(P.id, r0(P.x), r0(P.y), Math.min((P.tgHits || 0) + P.tgLocal, P.tgNeed || 9), P.tgNeed || tongueNeed()); }
+    else struggle(P);
+    return;
+  }
+  if ((P.dashCd || 0) > 0) return;
   let dx = 0, dy = 0;
   const inp = readLocalInput();
   if (Math.hypot(inp.mx, inp.my) > 0.2) { const l = Math.hypot(inp.mx, inp.my); dx = inp.mx / l; dy = inp.my / l; } else { dx = Math.cos(P.ang); dy = Math.sin(P.ang); }
@@ -1874,6 +1892,7 @@ function killEnemy(e, pl) {
   }
   if (isSpec(e.type)) {
     if (e.ridePl) e.ridePl.rideT = 0;
+    if (e.pullPl) { e.pullPl.tongueT = 0; e.pullPl.tgHits = 0; e.pullPl.grabT = 0; }
     fx('float', r0(e.x), r0(e.y) - 50, '☣ ¡' + SPEC_NAME[e.type] + ' ELIMINADO!', '#d88aff');
     if (!boxes.length && Math.random() < 0.35) spawnBox(e.x, e.y);
   }
@@ -2039,26 +2058,27 @@ function update(dt) {
         const pl = e.ridePl; e.rideT -= dt;
         if (!pl || pl.dead || pl.dashT > 0 || pl.shield > 0 || e.rideT <= 0) {
           if (pl) { pl.rideT = 0; if (pl.dashT > 0) fx('float', r0(pl.x), r0(pl.y) - 40, '¡TE LO QUITASTE DE ENCIMA!', '#7ad3ff', pl.id); e.x = pl.x + rand(-50, 50); e.y = pl.y + rand(-50, 50); collideWalls(e, false); }
-          e.rideT = 0; e.rcd = 4; e.charge = 0; e.h = 0; e.ridePl = null;
+          e.rideT = 0; e.rcd = 1.8; e.charge = 0; e.h = 0; e.ridePl = null;
         } else {
           pl.rideT = 0.35; e.x = pl.x; e.y = pl.y + 1; e.h = 24; e.charge = 1; e.ang = pl.ang;
           e.hurtT = (e.hurtT || 0) - dt; if (e.hurtT <= 0) { e.hurtT = 0.55; hurtPlayer(pl, 5 * edm(), true); }
           continue;
         }
       } else if (e.rcd <= 0 && d < e.r + tg.r + 8 && !(tg.dashT > 0) && !(tg.shield > 0) && !(tg.rideT > 0)) {
-        e.rideT = 4; e.ridePl = tg; fx('float', r0(tg.x), r0(tg.y) - 46, '🐒 ¡SE TE SUBIÓ EL JINETE! ¡RUEDA!', '#ffb46a', tg.id); fx('sfx', 'hurt'); continue;
+        e.rideT = 5; e.ridePl = tg; fx('float', r0(tg.x), r0(tg.y) - 46, '🐒 ¡SE TE SUBIÓ EL JINETE! ¡RUEDA!', '#ffb46a', tg.id); fx('sfx', 'hurt'); continue;
       }
     }
     if (e.type === 'jalador') { // EL JALADOR: te atrapa con la lengua y te arrastra
-      e.tcd = (e.tcd === undefined ? rand(1, 2) : e.tcd) - dt;
+      e.tcd = (e.tcd === undefined ? rand(0.5, 1.2) : e.tcd) - dt;
       if (e.pullT > 0) {
         const pl = e.pullPl; e.pullT -= dt; e.charge = e.pullT;
-        const cut = e.hp < e.pullHp - e.max * 0.2;
-        if (!pl || pl.dead || pl.dashT > 0 || pl.shield > 0 || e.pullT <= 0 || cut || !lineOfSight(e.x, e.y, pl.x, pl.y)) {
-          if (pl && (pl.dashT > 0 || cut)) fx('float', r0(pl.x), r0(pl.y) - 40, cut ? '¡LE CORTASTE LA LENGUA!' : '¡TE SOLTASTE!', '#7ad3ff', pl.id);
-          e.pullT = 0; e.charge = 0; e.tcd = 5; e.pullPl = null;
+        const cut = e.hp < e.pullHp - e.max * 0.2, freed = pl && (pl.tgHits || 0) >= (pl.tgNeed || 3);
+        if (!pl || pl.dead || pl.shield > 0 || e.pullT <= 0 || cut || freed || !lineOfSight(e.x, e.y, pl.x, pl.y)) {
+          if (pl && (freed || cut)) { fx('float', r0(pl.x), r0(pl.y) - 40, cut ? '¡LE CORTASTE LA LENGUA!' : '💪 ¡TE SOLTASTE!', '#7ad3ff', pl.id); pl.inv = Math.max(pl.inv || 0, 0.6); fx('sfx', 'pick'); }
+          if (pl) { pl.tongueT = 0; pl.tgHits = 0; pl.grabT = 0; }
+          e.pullT = 0; e.charge = 0; e.tcd = 2.2; e.pullPl = null;
         } else {
-          pl.grabT = 0.25;
+          pl.grabT = 0.25; pl.tongueT = 0.3;
           const dd = Math.hypot(pl.x - e.x, pl.y - e.y) || 1;
           if (dd > e.r + pl.r + 4) { pl.x -= (pl.x - e.x) / dd * 115 * dt; pl.y -= (pl.y - e.y) / dd * 115 * dt; collideWalls(pl, true); }
           else { e.hurtT = (e.hurtT || 0) - dt; if (e.hurtT <= 0) { e.hurtT = 0.5; hurtPlayer(pl, 7 * edm(), true); } }
@@ -2069,19 +2089,31 @@ function update(dt) {
         e.windup -= dt;
         if (e.windup <= 0) {
           const pl = e.tPl;
-          if (pl && !pl.dead && !(pl.dashT > 0) && !(pl.shield > 0) && dist2(pl.x, pl.y, e.x, e.y) < 340 * 340 && lineOfSight(e.x, e.y, pl.x, pl.y)) {
-            e.pullT = 3.5; e.pullPl = pl; e.pullHp = e.hp; fx('float', r0(pl.x), r0(pl.y) - 46, '👅 ¡TE ATRAPÓ LA LENGUA! Dispárale o rueda', '#ff8ab4', pl.id); fx('sfx', 'hurt');
-          } else e.tcd = 2;
+          if (pl && !pl.dead && !(pl.dashT > 0) && !(pl.shield > 0) && dist2(pl.x, pl.y, e.x, e.y) < 420 * 420 && lineOfSight(e.x, e.y, pl.x, pl.y)) {
+            e.pullT = 7; e.pullPl = pl; e.pullHp = e.hp; pl.tgNeed = tongueNeed(); pl.tgHits = 0; pl.tongueT = 0.3;
+            fx('float', r0(pl.x), r0(pl.y) - 46, '👅 ¡TE ATRAPÓ LA LENGUA! ¡PICA RODAR ' + pl.tgNeed + ' VECES!', '#ff8ab4', pl.id); fx('sfx', 'hurt');
+          } else e.tcd = 1.2;
         }
         continue;
-      } else if (e.tcd <= 0 && d > 70 && d < 300 && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.windup = 0.45; e.tPl = tg; e.ang = Math.atan2(dy, dx); fx('sfx', 'throw'); continue; }
+      } else if (e.tcd <= 0 && d > 60 && d < 380 && lineOfSight(e.x, e.y, tg.x, tg.y) && !(tg.tongueT > 0)) { e.windup = 0.4; e.tPl = tg; e.ang = Math.atan2(dy, dx); fx('sfx', 'throw'); continue; }
+    }
+    if (e.type === 'panzon') { // EL PANZÓN: vomita chorros de ácido que dejan charcos
+      e.vcd = (e.vcd === undefined ? rand(1.2, 2) : e.vcd) - dt;
+      if (e.vcd <= 0 && d < 260 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
+        e.vcd = rand(2.4, 3.2); e.mouthT = 0.5; fx('sfx', 'spit', 3);
+        for (let k = 0; k < 4; k++) {
+          const tx = tg.x + (k ? rand(-55, 55) : 0), ty = tg.y + (k ? rand(-40, 40) : 0); if (tileAt(tx, ty) === WALL) continue;
+          const life = 0.55 + k * 0.08; fireballs.push({ kind: 'acid', x: e.x, y: e.y, vx: (tx - e.x) / life, vy: (ty - e.y) / life, life, max: life });
+          zones.push({ x: r0(tx), y: r0(ty), r: 30, t: life, max: life, k: 1 });
+        }
+      }
     }
     if (e.type === 'griton') { // EL GRITÓN: grita y llama a la horda
-      e.scd = (e.scd === undefined ? 2.5 : e.scd) - dt;
+      e.scd = (e.scd === undefined ? 1.5 : e.scd) - dt;
       if (e.windup > 0) {
         e.windup -= dt; e.mouthT = 0.2;
         if (e.windup <= 0) {
-          fx('scream', r0(e.x), r0(e.y)); e.scd = rand(5.5, 7);
+          fx('scream', r0(e.x), r0(e.y)); e.scd = rand(3.2, 4.2);
           for (let k = 0; k < (wave >= 12 ? 5 : 4) && enemies.length < 130; k++) {
             if (!spawnEnemy(mt(Math.random() < 0.4 ? 'runner' : 'zombie'))) continue;
             const z = enemies[enemies.length - 1], a = rand(0, 6.28), r = rand(30, 70); z.x = e.x + Math.cos(a) * r; z.y = e.y + Math.sin(a) * r; collideWalls(z, false);
@@ -2092,15 +2124,21 @@ function update(dt) {
       }
       if (e.scd <= 0 && enemies.length < 120) { e.windup = 0.9; fx('sfx', 'tick'); continue; }
     }
-    if (e.type === 'mastodonte') { // EL MASTODONTE: arranca pedazos de piso y te los avienta
-      e.rkd = (e.rkd === undefined ? 2 : e.rkd) - dt;
+    if (e.type === 'mastodonte') { // EL MASTODONTE: arranca pedazos de piso y te los avienta; de cerca golpea el piso
+      e.rkd = (e.rkd === undefined ? 1.5 : e.rkd) - dt; e.skd = (e.skd || 0) - dt;
+      if (e.slamT > 0) {
+        e.slamT -= dt; e.flash = Math.sin(e.slamT * 40) > 0 ? 0.02 : 0;
+        if (e.slamT <= 0) { fx('boom', r0(e.x), r0(e.y)); for (const pl of players) if (!pl.dead && dist2(e.x, e.y, pl.x, pl.y) < 115 * 115) hurtPlayer(pl, 28 * edm(), true); e.skd = 2.5; }
+        continue;
+      }
+      if (e.skd <= 0 && d < 100) { e.slamT = 0.6; zones.push({ x: r0(e.x), y: r0(e.y), r: 115, t: 0.6, max: 0.6, k: 0 }); fx('sfx', 'tick'); continue; }
       if (e.windup > 0) {
         e.windup -= dt;
         if (e.windup <= 0) { const life = 0.9; fireballs.push({ kind: 'rock', x: e.x, y: e.y, vx: (e.rx - e.x) / life, vy: (e.ry - e.y) / life, life, max: life }); fx('sfx', 'throw', 6); }
         continue;
       }
       if (e.rkd <= 0 && d > 110 && d < 430 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
-        e.windup = 0.8; e.rx = tg.x; e.ry = tg.y; e.rkd = rand(3, 4.2);
+        e.windup = 0.8; e.rx = tg.x; e.ry = tg.y; e.rkd = rand(2, 2.8);
         zones.push({ x: r0(tg.x), y: r0(tg.y), r: 56, t: 1.7, max: 1.7, k: 0 }); continue;
       }
     }
@@ -2563,7 +2601,7 @@ function cosmetic(dt) {
   }
   rolls = rolls.filter(r => r.t > -0.8);
   for (const b of bullets) if (!b.flame && (b.st || 1) >= 4 && Math.random() < 0.45) addP(b.x + rand(-3, 3), b.y - 14 + rand(-3, 3), rand(-20, 20), rand(-20, 20), 0.3, rarCol(b.st), b.st >= 5 ? 3.5 : 2.5);
-  for (const pl of players) if (pl.rideT > 0) pl.rideT -= dt;
+  for (const pl of players) { if (pl.rideT > 0) pl.rideT -= dt; if (pl.tongueT > 0) pl.tongueT -= dt; }
   for (const z of zaps) z.t -= dt;
   zaps = zaps.filter(z => z.t > 0);
   for (const s of slashes) s.t -= dt;
@@ -2677,7 +2715,8 @@ function hostOnData(conn, d) {
   if (!pl) return;
   if (d.t === 'in') {
     pl.input = { x: typeof d.x === 'number' ? d.x : undefined, y: typeof d.y === 'number' ? d.y : undefined, a: +d.a || 0, sh: !!d.sh, w: d.w | 0 }; pl.seen = performance.now();
-    if (d.ds) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; }
+    for (let k = 0; k < Math.min(5, d.st | 0); k++) struggle(pl);
+    if (d.ds && !(pl.tongueT > 0)) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; }
   } else if (d.t === 'card') applyCard(pl, d.k !== undefined ? String(d.k).slice(0, 20) : d.i | 0);
   else if (d.t === 'choose') { if (pl.pendingCards > 0) startChoosing(pl); }
 }
@@ -2720,7 +2759,7 @@ function buildSnap() {
     sc: score, cb: combo, ct: r2(comboTimer), bk: bossKills, k: kills,
     pl: players.map(p => [p.id, p.name, p.ci, r1(p.x), r1(p.y), r2(p.ang), Math.ceil(p.hp), p.max, p.inv > 0 ? 1 : 0, p.w, p.dead ? 1 : 0,
       p.level, r2(p.xp / xpNeed(p)), p.acid > 0 ? 1 : 0, p.ammo.map(a => a === Infinity ? -1 : a), p.unlocked.map(u => u ? 1 : 0),
-      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0))]),
+      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0)), p.tongueT > 0 ? [p.tgNeed || 3, p.tgHits || 0] : 0]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
       e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || ''), (e.armor ? 1 : 0) | (e.shielded ? 2 : 0)]),
@@ -2814,7 +2853,7 @@ function applySnap(s) {
   wave = s.w; waveTotal = s.wt || 1; toSpawn = s.ts; waveDelay = s.wd; score = s.sc; combo = s.cb; comboTimer = s.ct; bossKills = s.bk; kills = s.k;
   const oldP = new Map(players.map(p => [p.id, p]));
   players = s.pl.map(a => {
-    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa, rid] = a;
+    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa, rid, tng] = a;
     let p = oldP.get(id);
     if (!p) p = { id, x, y, tx: x, ty: y, r: 11, walk: 0, ang, w: 0, speed: 160, meta: {}, input: {} };
     const me = id === NET.myId;
@@ -2825,6 +2864,7 @@ function applySnap(s) {
       p.init = true;
     } else { p.tx = x; p.ty = y; p.ang = ang; p.w = w; }
     Object.assign(p, { name, ci, hp, max, inv, dead: !!dead, level, xpFrac: xpf, acid, unlocked: unl.map(Boolean), buffs: buffs.map(b => ({ stat: b[0], val: b[1], waves: b[2], ic: b[3] })), pendingCards: pc, kills: kl, shield: sh || 0, choosing: !!chs, stars: stars || WEAPONS.map(() => 0), fury: fury || 0, pas: Object.fromEntries(PASSIVES.map((q, k) => [q.id, (pas && pas[k]) || 0])), sa: sa || 0, rideT: rid || 0 });
+    if (tng) { if (!(p.tongueT > 0)) p.tgLocal = 0; p.tongueT = 0.3; p.tgNeed = tng[0]; if (tng[1] !== p.tgHits) p.tgLocal = 0; p.tgHits = tng[1]; } else { p.tongueT = 0; p.tgLocal = 0; }
     if (me) { if (grb && !(p.dashT > 0)) { if (!(p.grabT > 0)) dashHint = 2.5; p.grabT = 0.2; } } else p.grabT = grb ? 0.2 : 0;
     p.ammo = ammo.map(v => v < 0 ? Infinity : v);
     if (me) {
@@ -2873,8 +2913,8 @@ function clientUpdate(dt) {
     NET.inT -= dt;
     if (NET.inT <= 0) {
       NET.inT = 1 / 30;
-      netSend(Object.assign({ t: 'in', a: r2(P.ang), sh: P.dead || !P.sh ? 0 : 1, w: P.w, ds: NET.dashPending ? 1 : 0 }, P.dead ? {} : { x: r1(P.x), y: r1(P.y) }));
-      NET.dashPending = false;
+      netSend(Object.assign({ t: 'in', a: r2(P.ang), sh: P.dead || !P.sh ? 0 : 1, w: P.w, ds: NET.dashPending ? 1 : 0, st: NET.strugglePending || 0 }, P.dead ? {} : { x: r1(P.x), y: r1(P.y) }));
+      NET.dashPending = false; NET.strugglePending = 0;
     }
     if (myPendingCards() > 0 && !cardsOpen && state === 'play') openCards();
   }
@@ -3820,11 +3860,11 @@ const WARN_INFO = {
   doctor: ['DOCTOR', 'Avienta jeringas con sedante: si te pegan, te alentas. ¡Muévete de lado!'],
   phlebo: ['SACASANGRE', '¡Te agarra y te saca sangre con una jeringa gigante! Rueda 💨 para soltarte.'],
   orderly: ['CAMILLERO', 'Embiste con su camilla y lo cubre de frente: dispárale de lado o por detrás.'],
-  panzon: ['EL PANZÓN', 'Gordo y lento: al morir REVIENTA y deja ácido por todos lados. ¡Mátalo de lejos!'],
+  panzon: ['EL PANZÓN', 'Vomita chorros de ácido y al morir REVIENTA dejando ácido por todos lados. ¡Mátalo de lejos!'],
   griton: ['EL GRITÓN', 'Grita y llama a la horda. Callalo rápido antes de que te rodeen.'],
-  jalador: ['EL JALADOR', 'Te atrapa con la lengua y te arrastra. Dispárale o rueda para soltarte.'],
+  jalador: ['EL JALADOR', 'Te atrapa con la lengua y te arrastra. ¡Pica RODAR varias veces para soltarte!'],
   jinete: ['EL JINETE', 'Se te sube encima y te maneja al revés. ¡Rueda para tumbarlo!'],
-  mastodonte: ['EL MASTODONTE', 'Enorme: arranca pedazos de piso y te los avienta. Mira el círculo rojo.'],
+  mastodonte: ['EL MASTODONTE', 'Enorme: te avienta pedazos de piso y de cerca golpea el suelo. Mira los círculos rojos.'],
   leaper: ['SALTADOR', 'Brinca sobre ti desde lejos. Mira el círculo rojo y quítate (o rueda).'],
   mother: ['MADRE DE LA HORDA', 'Lenta y gorda: suelta corredores sin parar y al morir revienta en más. ¡Prioridad!'],
   boss: ['JEFE MUTANTE', '3 fases: embiste, salta sobre ti, llama refuerzos y se enfurece. ¡Mira el suelo!'],
@@ -4118,6 +4158,19 @@ function drawHUD() {
   { // botón de RODAR con su recarga
     const db = b.dash, cx = db.x + db.w / 2, cy = db.y + db.h / 2, cd = Math.max(0, P.dashCd || 0), ready = cd <= 0;
     // ¿hay peligro? te atraparon o un bruto/jefe te va a embestir cerca
+    const tongue = P.tongueT > 0, tNeed = P.tgNeed || tongueNeed(), tHits = Math.min(tNeed, (P.tgHits || 0) + (P.tgLocal || 0));
+    if (tongue) { // ¡pícale varias veces!: el botón late en rosa con un contador
+      if (P.tgPop > 0) P.tgPop -= 1 / 60;
+      const k = 1 + 0.18 * Math.abs(Math.sin(performance.now() / 90)) + (P.tgPop > 0 ? 0.25 : 0), R1 = 30 * k;
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(cx, cy, R1 * 0.6, cx, cy, R1 + 30); g.addColorStop(0, 'rgba(255,90,160,.55)'); g.addColorStop(1, 'rgba(255,90,160,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R1 + 30, 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(60,0,30,.75)'; ctx.beginPath(); ctx.arc(cx, cy, R1, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#ff6aa8'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.font = Math.round(22 * k) + 'px sans-serif'; ctx.fillText('👆', cx, cy + 6);
+      for (let q = 0; q < tNeed; q++) { const a = Math.PI / 2 - (q - (tNeed - 1) / 2) * 0.38; ctx.fillStyle = q < tHits ? '#ff6aa8' : 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (R1 + 12), cy + Math.sin(a) * (R1 + 12), 5, 0, 6.283); ctx.fill(); }
+      ctx.textAlign = 'right'; fancyText('¡PICA RODAR!', cx - R1 - 14, cy - 2, 16, '#ffe0ee', '#ff6aa8', 4); fancyText(tHits + ' / ' + tNeed, cx - R1 - 14, cy + 18, 15, '#ffffff', '#ff6aa8', 4); ctx.textAlign = 'center';
+    } else {
     const danger = P.grabT > 0 || dashHint > 0 || enemies.some(e => e.windup > 0 && (e.type === 'brute' || e.type === 'orderly' || e.type === 'boss') && dist2(e.x, e.y, P.x, P.y) < 340 * 340);
     const pulse = danger && ready ? 1 + 0.12 * Math.sin(performance.now() / 70) : 1, R0 = 30 * pulse;
     if (danger && ready) { ctx.fillStyle = 'rgba(122,211,255,.25)'; ctx.beginPath(); ctx.arc(cx, cy, R0 + 10, 0, 6.283); ctx.fill(); }
@@ -4129,6 +4182,7 @@ function drawHUD() {
     if (P.grabT > 0 || (danger && ready)) { // instrucción clara junto al botón
       const msg = P.grabT > 0 ? '¡TE ATRAPARON! ¡RUEDA!' : '¡RUEDA!';
       ctx.textAlign = 'right'; fancyText(msg, cx + R0 + 4, cy - R0 - 14, 14, '#e0f6ff', '#7ad3ff', 4); ctx.textAlign = 'center';
+    }
     }
   }
   // joysticks: solo se dibujan en la primera oleada, como guía; después son invisibles (pero funcionan)
