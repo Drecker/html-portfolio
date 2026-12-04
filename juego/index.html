@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.36.0">
+<meta name="game-version" content="1.37.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -216,6 +216,31 @@
   .lnk{display:block;margin:12px auto 0;font-size:14px;padding:8px 16px}
   @media (orientation:portrait){#menu .mtop .logo{font-size:5.6vw}#menu .mtop .logo small{display:none}.mtop{padding:6px 8px 0}.mtr{gap:5px}.ib{padding:5px 7px;font-size:16px}.mtr .coins{font-size:14px;padding:4px 8px}#tabs button{min-width:0;flex:1;padding:5px 4px}.pg{padding:4px 12px}#maps{--mh:clamp(110px,24vh,220px)}.carr{display:none}}
   @media (max-height:420px){#tabs button{padding:3px 10px 4px}.mtop{padding-top:2px}}
+  /* guía visual */
+  #gtabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px 6px;max-width:100%}
+  #gtabs button{margin:0;padding:5px 11px;font-size:clamp(11px,3vmin,14px);background:rgba(0,0,0,.5);color:#cbbfa8;box-shadow:0 3px 0 #000;border:2px solid transparent;border-radius:12px}
+  #gtabs button.on{color:#ffcf4a;border-color:#ffcf4a;background:#4a3218}
+  #gscroll{width:100%;max-width:1100px;box-sizing:border-box}
+  .gnote{text-align:center;font-weight:800;color:#ffcf4a;margin:0 0 8px;font-size:clamp(12px,3.2vmin,15px)}
+  #guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+  .gc{display:flex;gap:8px;background:#2d241c;border-radius:14px;padding:7px 9px;border:2px solid #4a3a2a;align-items:center;min-width:0}
+  .gc.spec{border-color:#b06ad0;background:#2a1f30}.gc.boss{border-color:#e04a3a;background:#301c18}
+  .gc .pt{width:62px;height:62px;flex:0 0 62px;object-fit:contain;border-radius:10px;background:radial-gradient(circle at 50% 75%,rgba(255,255,255,.1),transparent 70%)}
+  .gc .pt.w{image-rendering:pixelated;object-fit:contain;padding:6px;box-sizing:border-box}
+  .gc .pt.e{display:flex;align-items:center;justify-content:center;font-size:36px}
+  .gc .gb{flex:1;min-width:0}
+  .gc .gn{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(12px,3.4vmin,15px);color:#e8ff9a;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.1}
+  .gc.boss .gn{color:#ffb0a0}.gc.spec .gn{color:#e0a0ff}
+  .gw{font:800 10px -apple-system,sans-serif;background:#5a3e1e;color:#ffcf4a;padding:1px 6px;border-radius:6px;letter-spacing:0}
+  .bars{display:flex;gap:7px;margin:3px 0 2px;font-size:11px;flex-wrap:wrap}
+  .bars span{display:flex;align-items:center;gap:1.5px}
+  .bars i{width:6px;height:9px;border-radius:2px;background:#4a3d31;display:inline-block}
+  .bars .hp i.on{background:#ff5a5a}.bars .sp i.on{background:#7ad3ff}.bars .dm i.on{background:#ffb030}
+  .gt{font-size:clamp(11px,3vmin,12.5px);font-weight:700;color:#f3e9d8;line-height:1.2}
+  .chips{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+  .chip{font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:#1d4220;color:#b9f08a;white-space:nowrap}
+  .chip.bad{background:#4a1f1f;color:#ffb0a0}.chip.inf{background:#22324a;color:#a8d4ff}
+  #glegend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:700;opacity:.8;margin:10px 0 4px}
   #mapsel{display:flex;gap:8px;margin:4px 0 0}
   .mapc{margin:0;padding:6px 10px;font-size:13px;line-height:1.15;background:#3a2a1a;color:#f3e9d8;box-shadow:0 3px 0 #1a120a;border:2px solid transparent;border-radius:12px}
   .mapc.sel{border-color:#ffcf4a;background:#5a3e1e;color:#ffcf4a}
@@ -321,7 +346,7 @@
               <div class="krow"><kbd>P</kbd><kbd class="w">Esc</kbd><span>Pausa</span></div>
             </div>
           </div>
-          <button class="sec lnk" data-go="help">📖 Guía de zombis, armas y jefes</button>
+          <button class="sec lnk" data-go="help">📖 Guía visual: zombis, jefes, armas y premios</button>
         </div>
       </section>
     </div>
@@ -343,81 +368,9 @@
 </div>
 
 <div id="help" class="screen panel">
-  <div class="phead"><button class="sec back" data-go="menu">← Volver</button><h2>CÓMO JUGAR</h2><span style="width:80px"></span></div>
-  <div class="scroll">
-    <h3>Controles</h3>
-    <p>📱 <b>Pulgar izquierdo:</b> moverte. <b>Pulgar derecho:</b> apuntar y disparar. Abajo al centro está la <b>barra de armas</b>: toca la que quieras para cambiarla al instante.</p>
-    <p>💻 <b>Computadora:</b> WASD para moverte, mouse para apuntar y disparar, Q/E o 1‑8 para cambiar de arma, Shift para rodar, P para pausar.</p>
-    <h3>Mapas 🗺️</h3>
-    <p>📦 <b>Bodega:</b> el primer mapa, con contenedores de carga y pilas de cajas. Pasa la <b>oleada 20</b> aquí para desbloquear el siguiente.</p>
-    <p>🏥 <b>Hospital:</b> pasillos y cuartos de un hospital infestado. Los zombis salen por los pasillos y por los cuartos de los pacientes. Cada mapa tiene sus propios zombis y jefes. Elige el mapa en el menú, en la tarjeta <b>JUGAR</b>.</p>
-    <h3>Zombis del Hospital 🏥</h3>
-    <p>🧑‍⚕️ <b>Enfermero:</b> el zombi base del hospital. · 🛏️ <b>Paciente fugado:</b> corre en bata, rápido y frágil (oleada 3).</p>
-    <p>💉 <b>Doctor:</b> avienta jeringas con sedante en línea recta; si te pegan te vuelves lento un momento (oleada 2).</p>
-    <p>🩸 <b>Sacasangre:</b> si te alcanza <b>te inmoviliza y te saca sangre</b> con su jeringa gigante (ella se cura). ¡Rueda para soltarte! (oleada 7).</p>
-    <p>🛒 <b>Camillero:</b> embiste con su camilla, que lo cubre de frente: dispárale de lado o por detrás (oleada 5).</p>
-    <p>☠️ <b>El Doctor Bigotón</b> (oleada 10): un doctor de farmacia gordito, bigotón y muy poderoso. Avienta <b>pastillotas gigantes</b> que explotan al caer (círculo rojo), abanicos de jeringas con sedante, anillos de pastillas y en la fase 2 hace su <b>bailecito</b> girando y lanzando pastillas para todos lados. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
-    <h3>Infectados especiales ☣️ (idea de @DE_GONI)</h3>
-    <p>Cada <b>3 oleadas</b>, en cualquier mapa, llega un infectado especial <b>al azar</b> (desde la oleada 12 llegan dos). Tienen anillo morado, su nombre arriba y dan muchos puntos, mucha experiencia y a veces una caja misteriosa.</p>
-    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y <b>si entras a su círculo verde, se infla y revienta</b> (explosión enorme que hace mucho daño). Al morir también revienta. Su <b>ácido verde fosforescente quema</b> mientras estés encima: no lo pises. Mátalo de lejos. · 😱 <b>El Gritón:</b> aguanta poco, pero cada grito llama a una horda de corredores: ¡cállalo rápido! · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta <b>ráfagas de piedras</b> (y a veces una <b>lluvia de piedras</b>); de cerca lanza <b>barridos en arco</b> seguidos (sal del arco rojo o rueda) o golpea el suelo (desde la oleada 9).</p>
-    <h3>Enemigos de la Bodega 📦</h3>
-    <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
-    <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
-    <p>🤢 <b>Escupidor:</b> vomita ácido en arco. El golpe duele y el charco <b>te hace lento</b> (desde la oleada 2).</p>
-    <p>🔥 <b>Incendiario:</b> avienta botellas de fuego. El fuego te quema, quema zombis, y quema zombis. Mantenlo lejos (desde la oleada 4).</p>
-    <p>🟫 <b>Bruto:</b> enorme, resistente y pega fuerte (desde la oleada 5).</p>
-    <p>✨ <b>Zombis dorados:</b> más duros, dan muchos puntos y sueltan una <b>caja misteriosa</b>.</p>
-    <p>☠️ <b>Jefes:</b> cada 10 oleadas. Pelea en <b>3 fases</b>: embiste (banda roja), <b>salta sobre ti</b> (círculo rojo donde va a caer), escupe anillos y espirales de baba; en la fase 2 <b>llama refuerzos</b> y embiste doble; en la fase final <b>se enfurece</b> y lanza lluvia ácida (círculos verdes). Las explosiones le hacen la mitad y el tiempo de la oleada se pausa mientras vive. En la fase final <b>salta sin parar</b> (2 a 3 saltos seguidos): rueda justo antes de que caiga.</p>
-    <p>🛡️ <b>El Coloso Blindado</b> (oleada 20): cambia de defensa en cada fase y <b>tienes que cambiar de arma</b>. Fase 1: blindado, las balas rebotan (usa 🔥 lanzallamas o 🔷 rayo). Fase 2: <b>se regenera</b> si no se está quemando. Fase final: <b>escudo de calor</b>, el fuego ya no le hace nada (usa 🔫 balas, ⚡ metralleta o 🔷 rayo). Entre fases se pone un <b>escudo</b> y tienes que romper los 💎 cristales que aparecen por el mapa.</p>
-    <p>🛡️ <b>Blindado:</b> casco de metal; las balas casi no le hacen nada. Usa fuego, explosiones o rayo (desde la oleada 7).</p>
-    <p>💣 <b>Bombita:</b> corre hacia ti y explota. Si lo matas en medio de la horda, su explosión se lleva a los demás (desde la oleada 8). <b>Si te revienta cerca te quita casi toda la vida</b>: cuando se prende sale un círculo rojo, ¡sal de ahí o rueda!</p>
-    <p>🧬 <b>Mutantes:</b> desde la oleada 6 algunos zombis traen un aura de color, y cada oleada salen más. ⚡ Amarilla: veloces (oleada 6). ☣️ Verde: dejan ácido al morir (oleada 9). 💥 Roja: explotan al morir, mátalos de lejos (oleada 12). ♻️ Rosa: se regeneran si no los quemas (oleada 14).</p>
-    <p>💚 <b>Curandero:</b> bata blanca con cruz verde; cura a los zombis cercanos. Mátalo primero (desde la oleada 6).</p>
-    <h3>Oleadas 11 a 20 ☠️</h3>
-    <p>🦘 <b>Saltador</b> (oleada 11): brinca sobre ti desde lejos; antes sale un círculo rojo donde va a caer.</p>
-    <p>🤰 <b>Madre de la horda</b> (oleada 13): lenta y gorda, suelta corredores sin parar y al morir revienta en más. ¡Mátala primero!</p>
-    <p>🦍 <b>Mutantes gigantes</b> (oleada 16, aura naranja): enormes, aguantan mucho y pegan más.</p>
-    <p>🌧️ <b>Lluvia ácida</b> (desde la 11): cae ácido del cielo donde ves marcas verdes. 🌕 <b>Luna roja</b> (desde la 13): todos los zombis salen mutados. Desde la 15, los mini-jefes son <b>2 brutos y un saltador dorados</b>.</p>
-    <h3>Rodar 💨</h3>
-    <p>Toca el botón <b>RODAR</b> (a la derecha, arriba de donde apuntas; <b>Shift</b> en computadora) para lanzarte hacia donde te mueves. Mientras ruedas <b>nada te hace daño</b>. Se recarga en 2 segundos: úsalo para escapar de un cerco, de una bombita o de una explosión. Si limpias una oleada <b>sin recibir daño</b> ganas el bono 🏅.</p>
-    <p>🧟 <b>¡Te atrapan!</b> Si 3 o más zombis te rodean y te tocan, ya no te puedes mover: <b>solo rodando te sueltas</b>. Rodar también empuja a los zombis que atraviesas.</p>
-    <p>🐂 <b>El bruto embiste:</b> verás una <b>banda roja</b> en el suelo hacia donde va a cargar. Quítate o rueda. El jefe también te avisa así.</p>
-    <p>✨ <b>Esquive perfecto:</b> si ruedas justo cuando algo te iba a pegar (embestida, explosión, mordida), ganas puntos y <b>tu rodar se recarga al instante</b>.</p>
-    <h3>Armas y estrellas ★</h3>
-    <p>Las estrellas tienen <b>rareza</b> y color: ★ <span style="color:#e1e1e1">común</span> · ★★ <span style="color:#5ae15a">poco común</span> · ★★★ <span style="color:#46a5ff">rara</span> · ★★★★ <span style="color:#c35fff">épica</span> · ★★★★★ <span style="color:#ffc832">legendaria</span>. Las balas, los tajos, el rayo y el arma en tu mano cambian a ese color. Las armas básicas pegan poco: <b>mejorarlas es la clave</b>.</p>
-    <p>Empiezas con la pistola. <b>Cada vez que subes de nivel eliges una de 3 tarjetas</b>: un <b>arma nueva</b>, una <b>estrella más</b> para un arma que ya tienes, o una mejora. Las armas se liberan por oleada: metralleta y escopeta desde el primer nivel, lanzallamas desde la oleada 4 y el <b>🔷 Rayo solo después del primer jefe</b> (oleada 11).</p>
-    <p>Cada arma llega hasta <b>★★★★★</b>. Cada estrella le sube daño y cadencia <b>y le da un poder nuevo con su propia animación</b>; la quinta es la más espectacular. Al principio puedes llegar hasta ★★, y desde la oleada 12 hasta ★★★★★.</p>
-    <p>🔫 <b>Pistola:</b> ★★ atraviesa · ★★★ doble disparo · ★★★★ críticos ×3 · ★★★★★ <b>Pistola dorada</b> (3 balas que lo atraviesan todo).</p>
-    <p>⚡ <b>Metralleta:</b> ★★ más rápida · ★★★ atraviesa · ★★★★ balas incendiarias · ★★★★★ <b>Plasma</b> (doble ráfaga).</p>
-    <p>💥 <b>Escopeta:</b> ★★ más perdigones · ★★★ atraviesan · ★★★★ retroceso brutal · ★★★★★ <b>Aliento de dragón</b> (perdigones de fuego).</p>
-    <p>🔥 <b>Lanzallamas:</b> ★★ más alcance · ★★★ quema el doble · ★★★★ llama azul · ★★★★★ <b>Infierno morado</b>.</p>
-    <p>🔷 <b>Rayo:</b> ★★ más grueso · ★★★ recarga rápida · ★★★★ doble · ★★★★★ <b>Triple rayo</b> morado.</p>
-    <p>Cuando consigues un arma o una estrella nueva el juego se pausa y ves una <b>prueba</b> de tu nueva arma; toca <b>¡VAMOS!</b> para seguir.</p>
-    <h3>Mejoras permanentes 💪</h3>
-    <p>Cada nivel eliges <b>1 de 4 cartas</b>. Las mejoras normales (daño, cadencia, velocidad, blindaje, regeneración…) son chiquitas pero <b>permanentes y se acumulan</b>: son la clave para aguantar después de la oleada 20. Las cartas de armas salen un poco menos. En la pausa ves cuánto llevas.</p>
-    <h3>Pasivas de daño (desde la oleada 11)</h3>
-    <p>Después del primer jefe, las tarjetas también traen <b>pasivas</b> que atacan solas. Suben de estrella hasta <b>★★★★★</b>, cambiando de color y de efecto con cada estrella: 🪚 <b>Sierras</b> que giran a tu alrededor · ⚡ <b>Tormenta</b> (un rayo salta entre zombis) · 🔥 <b>Aura ardiente</b> (quema a los que se acercan) · 💣 <b>Minas</b> que sueltas al caminar · 🛸 <b>Drones</b> que disparan solos.</p>
-    <h3>Caja misteriosa 🎁</h3>
-    <p>Es especial: aparece <b>una cada 3 oleadas</b> (una flecha dorada te dice dónde), a veces la suelta un zombi dorado y siempre la suelta un jefe. <b>Párate encima</b> para abrirla y gira la ruleta. Cada premio tiene rareza: 📦 munición y 💰 premio gordo (comunes) · ❤️ vida (poco común) · 🤖 torreta, ❄️ congelador y 🪅 piñata (raros) · 🐕 Firulais, ✈️ ataque aéreo, 😡 furia y ⭐ estrella gratis (épicos) · ☢️ bomba nuclear y 🌟 ¡doble estrella! (legendarios).</p>
-    <p>🔫 Pistola (infinita) · ⚡ Metralleta · 💥 Escopeta · 🔥 Lanzallamas (quema; con ★★ el fuego se contagia) · 🚀 <b>Bazuca</b> (desde la oleada 6: cohetes que explotan; con más estrellas: onda de choque, racimo de bombitas, doble cohete y en ★★★★★ ¡explosión atómica dorada!) · 🔷 Rayo (atraviesa todo).</p>
-    <h3>Súper poder ⚡</h3>
-    <p>Cuando llegas a <b>combo 10</b> se prende el botón <b>⚡ PODER</b> (junto a RODAR, o la tecla F). Suelta una explosión enorme a tu alrededor y 10 rayos del cielo. Luego tarda <b>1 minuto</b> en recargarse, y para volver a usarlo necesitas otra vez combo de 10.</p>
-    <h3>Contra reloj ⏱</h3>
-    <p>Cada oleada tiene tiempo (la barra azul bajo el número de oleada). Si se acaba, <b>llega la siguiente oleada y los zombis que no mataste se juntan con los nuevos</b>. Si la limpias antes, ganas un <b>bono de puntos</b> por el tiempo que te sobró.</p>
-    <h3>Poderes de la caja ❓</h3>
-    <p>De la caja pueden salir premios para darte ventaja: 🤖 <b>Torreta</b> (dispara sola 25 s) · ❄️ <b>Congelador</b> (congela a los zombis cercanos 6 s) · 🪅 <b>Piñata Señuelo</b> (los zombis van por ella y a los 8 s ¡revienta!) · 🐕 <b>Firulais</b> (tu perro guardián muerde zombis 35 s) · ✈️ <b>Ataque Aéreo</b> (bombardeo hacia donde apuntas) · 😡 <b>Furia</b> (doble daño) · ☢️ <b>Bomba nuclear</b> (borra la pantalla) · ⭐ estrellas gratis, ❤️ vida, 📦 munición y 💰 premio gordo.</p>
-    <h3>Misiones y rachas 🎯</h3>
-    <p>Cada partida te da <b>3 misiones al azar</b> que pagan monedas extra (míralas en la pausa). Encadena bajas para lograr <b>¡MASACRE!</b> (10), <b>¡IMPARABLE!</b> (20) y <b>¡LEYENDA!</b> (30) y ganar puntos extra.</p>
-    <h3>Oleadas especiales</h3>
-    <p>A veces una oleada trae sorpresa: <b>Estampida</b> (puros corredores), <b>Apagón</b> (solo ves cerca de tu linterna), <b>Fiebre de oro</b> (dorados y puntos dobles) o <b>Enjambre</b> (muchísimos zombis más débiles). Los últimos 3 zombis de cada oleada corren hacia ti para que no tengas que buscarlos.</p>
-    <h3>En línea</h3>
-    <p>🌐 Toca <b>EN LÍNEA</b> → <b>CREAR SALA</b> y comparte el código de 4 letras (o el enlace) con tus amigos. Ellos tocan <b>EN LÍNEA</b>, escriben el código y entran, incluso con la partida ya empezada. Hasta 4 jugadores.</p>
-    <p>💀 Si caes, reapareces al empezar la siguiente oleada. Pierden cuando caen todos.</p>
-    <h3>Progreso</h3>
-    <p>⭐ Los enemigos sueltan <b>gemas de experiencia</b> 💎 (azul, verde, morada y dorada según cuánto valen): ve por ellas. <b>Duran 12 segundos</b>: parpadean antes de desaparecer y, si no las recoges, se pierden. En línea, a tus compañeros les toca la mitad. Cada nivel eliges una de 3 <b>tarjetas</b> y recuperas 25% de vida; cada 5 niveles te curas por completo. En línea eres <b>inmortal mientras eliges</b> (hasta 12 s) y 3 s después para escapar entre los zombis.</p>
-    <p>🪙 Al terminar cada partida ganas <b>monedas</b> según tus puntos, la oleada y los jefes vencidos. Úsalas en <b>Mejoras</b>: daño, cadencia, vida, armadura, velocidad y codicia suben de 1 en 1 <b>sin límite</b> (cada nivel cuesta más). También hay <b>ventajas especiales</b> caras: empezar con ⚡ Metralleta (5,000), empezar con 💥 Escopeta (8,000) y 💖 Segunda Oportunidad (12,000) (revives una vez por partida).</p>
-    <p>🔥 Encadena bajas rápido para subir el <b>combo</b> y multiplicar tus puntos.</p>
-  </div>
+  <div class="phead"><button class="sec back" data-go="menu">← Volver</button><h2>GUÍA</h2><span style="width:80px"></span></div>
+  <div id="gtabs"></div>
+  <div class="scroll" id="gscroll"><p class="gnote" id="gnote"></p><div id="guide"></div><div id="glegend"></div></div>
 </div>
 
 <div id="net" class="screen panel">
@@ -4893,11 +4846,99 @@ function go(id) {
   if (id === 'menu') renderShop();
   if (id === 'records') renderRecords();
   if (id === 'settings') renderSettings();
+  if (id === 'help') renderGuide();
   if (id === 'net') { $('pname').value = save.name; if (!isMP()) { $('netmain').hidden = false; $('netroom').hidden = true; } }
   refreshCoins(); show(id);
   if (id === 'menu') requestAnimationFrame(() => { goPage(pageNow, true); goMap(mapNow, true); });
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); go(b.dataset.go); });
+// ---------- Guía visual: dibujos, barras e íconos (casi sin texto) ----------
+const portCache = {};
+function portrait(key, look, r) { // dibuja al zombi en una orilla del lienzo y lo copia como imagen
+  if (portCache[key]) return portCache[key];
+  const S = 112, k = 150 / (46 * (look.s || 1));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, S, S);
+  ctx.translate(S / 2, S - 30); ctx.scale(k, k);
+  try { drawPerson({ x: 0, y: 0, r: r || 11, ang: Math.PI / 2, walk: 1.2, mouthT: 0 }, { ...look }); } catch (e) { }
+  ctx.restore();
+  const c = document.createElement('canvas'); c.width = S; c.height = S; c.getContext('2d').drawImage(cv, 0, 0, S, S, 0, 0, S, S);
+  return portCache[key] = c.toDataURL();
+}
+// z = [tipo, nombre, oleada, vida, velocidad, daño, aviso corto, con qué ganarle, a qué resiste]
+const GUIDE = {
+  bodega: { ic: '📦', nm: 'BODEGA', note: 'Zombis de la Bodega', z: [
+    ['zombie', 'ZOMBI', 1, 2, 1, 1, 'Lento, pero nunca para', '🔫 todo'],
+    ['spitter', 'ESCUPIDOR', 2, 2, 2, 3, 'Su charco te alenta', '🏃 muévete', ''],
+    ['runner', 'CORREDOR', 3, 1, 5, 1, 'Llegan en bola', '💥 🔥'],
+    ['thrower', 'INCENDIARIO', 4, 2, 2, 3, 'Deja el piso en llamas', '🔷 🚀'],
+    ['brute', 'BRUTO', 5, 4, 2, 4, 'Golpe durísimo', '📏 de lejos · 🚀'],
+    ['healer', 'CURANDERO', 6, 2, 2, 1, 'Cura a la horda', '🎯 mátalo primero'],
+    ['armored', 'BLINDADO', 7, 4, 2, 2, 'Las balas rebotan', '🔥 🚀 🔷', '🔫 ⚡'],
+    ['bomber', 'BOMBITA', 8, 1, 4, 5, '¡Explota junto a ti!', '📏 de lejos · en la horda'],
+    ['leaper', 'SALTADOR', 11, 2, 4, 3, 'Te cae encima', '💨 rueda'],
+    ['mother', 'MADRE', 13, 4, 1, 2, 'Suelta corredores', '🎯 primero · 🚀 🔥'],
+  ], extra: 'mut' },
+  hospital: { ic: '🏥', nm: 'HOSPITAL', note: 'Zombis del Hospital', z: [
+    ['nurse', 'ENFERMERO', 1, 2, 1, 1, 'El zombi del hospital', '🔫 todo'],
+    ['doctor', 'DOCTOR', 2, 2, 2, 2, 'Jeringas que te alentan', '↔️ muévete de lado'],
+    ['patient', 'PACIENTE', 3, 1, 5, 1, 'Corre en bata', '💥 🔥'],
+    ['orderly', 'CAMILLERO', 5, 4, 2, 4, 'Su camilla lo cubre', '↪️ de lado o atrás', '🔫 de frente'],
+    ['phlebo', 'SACASANGRE', 7, 3, 2, 3, 'Te agarra y te chupa', '💨 rueda para soltarte'],
+    ['bomber', 'BOMBITA', 8, 1, 4, 5, '¡Explota junto a ti!', '📏 de lejos'],
+    ['leaper', 'SALTADOR', 12, 2, 4, 3, 'Te cae encima', '💨 rueda'],
+  ] },
+  spec: { ic: '☣️', nm: 'ESPECIALES', note: '☣️ Uno al azar cada 3 oleadas (dos desde la 12) · en los dos mapas', cls: 'spec', z: [
+    ['panzon', 'EL PANZÓN', 3, 4, 1, 5, 'Revienta si entras a su círculo', '📏 de lejos', '🚫 pisar su ácido'],
+    ['griton', 'EL GRITÓN', 3, 2, 2, 1, 'Cada grito trae una horda', '🎯 cállalo rápido'],
+    ['jalador', 'EL JALADOR', 3, 3, 2, 2, 'Te jala con la lengua', '💨💨💨 · 🔫 la lengua'],
+    ['jinete', 'EL JINETE', 3, 3, 5, 2, 'Se te sube y te maneja al revés', '💨 rueda'],
+    ['mastodonte', 'EL MASTODONTE', 9, 5, 1, 5, 'Piedras y barridos en arco', '💨 sal del arco rojo · 🚀 🔥'],
+  ] },
+  boss: { ic: '☠️', nm: 'JEFES', note: '☠️ Un jefe cada 10 oleadas · mira siempre el piso', cls: 'boss', z: [
+    ['boss', 'JEFE MUTANTE', 10, 5, 3, 4, 'Embiste, salta y llama refuerzos', '💨 rueda antes de que caiga', '', null, 'bodega'],
+    ['boss', 'COLOSO BLINDADO', 20, 5, 2, 5, 'Cambia de defensa en cada fase', '💎 rompe cristales · F1 🔥🔷 · F2 🔥 · F3 🔫⚡🔷', '', 'ARMOR_LOOK', 'bodega'],
+    ['boss', 'DOCTOR BIGOTÓN', 10, 5, 3, 4, 'Pastillotas, jeringas y bailecito', '💨 rueda · ⭕ sal del círculo', '', 'BOSS_LOOK_BIG', 'hospital'],
+    ['boss', 'LA DIRECTORA', 20, 5, 2, 5, 'Cambia de defensa en cada fase', '🫀 destruye sus máquinas', '', 'ARMOR_LOOK_H', 'hospital'],
+  ] },
+  arms: { ic: '🔫', nm: 'ARMAS', note: 'Cada arma sube hasta ★★★★★ · más estrellas = más poder' },
+  box: { ic: '🎁', nm: 'CAJA', note: '🎁 Caja misteriosa cada 3 oleadas · párate encima para abrirla' },
+  tips: { ic: '💡', nm: 'TRUCOS', note: 'Lo que te salva la vida' },
+};
+const pips = (n, cls, ic) => `<span class="${cls}">${ic}${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const gcard = (img, name, wave, bars, tip, chips, cls) => `<div class="gc ${cls || ''}">${img}<div class="gb"><div class="gn">${name}${wave ? `<span class="gw">🌊 ${wave}</span>` : ''}</div>${bars ? `<div class="bars">${bars}</div>` : ''}${tip ? `<div class="gt">${tip}</div>` : ''}${chips ? `<div class="chips">${chips}</div>` : ''}</div></div>`;
+let gTab = 'bodega';
+function renderGuide(tab) {
+  gTab = tab || gTab; const T = GUIDE[gTab];
+  $('gtabs').innerHTML = Object.entries(GUIDE).map(([k, v]) => `<button data-t="${k}" class="${k === gTab ? 'on' : ''}">${v.ic} ${v.nm}</button>`).join('');
+  [...$('gtabs').children].forEach(b => b.onclick = () => { initAudio(); sfx.click(); renderGuide(b.dataset.t); $('gscroll').scrollTop = 0; });
+  $('gnote').textContent = T.note; let h = '', leg = '';
+  if (T.z) {
+    for (const [type, nm, w, hp, sp, dm, tip, ok, no, lookName, map] of T.z) {
+      const look = lookName ? { ARMOR_LOOK, BOSS_LOOK_BIG, ARMOR_LOOK_H }[lookName] : ENEMY_LOOK[type];
+      const img = `<img class="pt" alt="" src="${portrait(nm, look, RADIUS[type])}">`;
+      h += gcard(img, nm + (map === 'hospital' ? ' 🏥' : map ? ' 📦' : ''), (gTab === 'spec' ? 'desde ' : '') + w, pips(hp, 'hp', '❤️') + pips(sp, 'sp', '💨') + pips(dm, 'dm', '💥'), '⚠️ ' + tip,
+        `<span class="chip">✅ ${ok}</span>${no ? `<span class="chip bad">❌ ${no}</span>` : ''}`, T.cls);
+    }
+    leg = '<span>❤️ vida</span><span>💨 velocidad</span><span>💥 daño</span><span>🌊 oleada en que aparece</span><span>✅ cómo ganarle</span><span>❌ no sirve</span>';
+    if (T.extra === 'mut') h += [['⚡', 'VELOZ', 6, 'Aura amarilla', '255,220,60'], ['☣️', 'ÁCIDO', 9, 'Deja ácido al morir', '120,230,60'], ['💥', 'EXPLOSIVO', 12, 'Explota al morir · 📏', '255,80,50'], ['♻️', 'REGENERA', 14, 'Se cura · ✅ 🔥', '255,110,200']]
+      .map(([ic, nm, w, t, c]) => gcard(`<div class="pt e" style="background:radial-gradient(circle,rgba(${c},.55),transparent 70%)">${ic}</div>`, '🧬 ' + nm, w, '', t, '', '')).join('');
+  } else if (gTab === 'arms') {
+    const A = { pistol: [2, 2, 3, '∞', 'Pistola dorada'], uzi: [1, 5, 3, '📦', 'Plasma'], shotgun: [4, 2, 1, '📦', 'Aliento de dragón'], flame: [2, 5, 1, '📦', 'Infierno morado'], bazooka: [5, 1, 3, '📦', 'Cohete dorado'], rail: [5, 1, 5, '📦', 'Triple rayo'] };
+    for (const w of WEAPONS) { const a = A[w.id]; if (!a) continue;
+      h += gcard(`<img class="pt w" alt="" src="${SPRURL[w.id]}">`, w.name.toUpperCase(), WEAPON_WAVE[w.id] || 1, pips(a[0], 'dm', '💥') + pips(a[1], 'sp', '🔁') + pips(a[2], 'hp', '📏'), '', `<span class="chip inf">${a[3] === '∞' ? '∞ infinita' : '📦 munición'}</span><span class="chip">★5 ${a[4]}</span>`); }
+    for (const ps of PASSIVES) h += gcard(`<div class="pt e" style="background:radial-gradient(circle,rgba(195,95,255,.45),transparent 70%)">${ps.ic}</div>`, ps.nm.toUpperCase(), 11, '', { saw: 'Giran a tu alrededor', zap: 'Rayos del cielo', aura: 'Anillo de fuego', mine: 'Minas a tu paso', drone: 'Disparan solos' }[ps.id], '<span class="chip inf">🟣 pasiva · ★1 → ★5</span>', 'spec');
+    leg = '<span>💥 daño</span><span>🔁 cadencia</span><span>📏 alcance</span><span>🌊 oleada en que sale</span>';
+  } else if (gTab === 'box') {
+    const D = { ammo: 'Munición para todo', oro: 'Muchos puntos', vida: 'Vida llena', torreta: 'Dispara sola 25 s', hielo: 'Congela 6 s', pinata: 'Los atrae… ¡y revienta!', perro: 'Muerde zombis 35 s', aereo: 'Bombardeo en línea', furia: 'Doble daño 12 s', estrella: '+1 ★ a tu arma', nuke: 'Borra la pantalla', doble: '+2 ★ a tu arma' };
+    for (const it of BOXI) h += `<div class="gc" style="border-color:${rarCol(it.r)}"><div class="pt e" style="background:radial-gradient(circle,rgba(${rarRGB(it.r)},.45),transparent 70%)">${it.ic}</div><div class="gb"><div class="gn" style="color:${rarCol(it.r)}">${it.name.toUpperCase()}</div><div class="gt">${D[it.id] || ''}</div><div class="chips"><span class="chip inf" style="color:${rarCol(it.r)}">${RAR[it.r][0]}</span></div></div></div>`;
+    leg = RAR.slice(1).map(r => `<span style="color:${r[2]}">● ${r[0]}</span>`).join('');
+  } else {
+    const TIPS = [['💨', 'RODAR', 'Esquivas TODO', 'Justo a tiempo = ¡esquive perfecto!'], ['⚡', 'SÚPER PODER', 'Con combo 10', 'Recarga 1 min'], ['🔥', 'COMBO', 'Mata seguido', 'Más puntos'], ['🃏', 'CARTAS', '1 de 4 al subir de nivel', 'Mejoras permanentes'],
+      ['⏱️', 'CONTRA RELOJ', 'Si se acaba, se juntan oleadas', 'Limpia rápido = bono'], ['🎯', 'MISIONES', '3 por partida', '🪙 extra'], ['🪙', 'MONEDAS', 'Al terminar', '🛒 Tienda'], ['🗺️', 'HOSPITAL', 'Pasa la oleada 20', 'en la Bodega']];
+    h = TIPS.map(([ic, nm, t, c]) => gcard(`<div class="pt e">${ic}</div>`, nm, '', '', t, `<span class="chip">${c}</span>`)).join('');
+  }
+  $('guide').innerHTML = h; $('glegend').innerHTML = leg;
+}
 // ---------- Menú deslizable ----------
 const MENU_PAL = { k: '#15110e', G: '#7ab04a', g: '#5a8a3a', r: '#e8282a', w: '#f0f0e0', c: '#7ad8ff', s: '#f0d2a8', b: '#2f6fb3', q: '#c0392b', y: '#ffcf4a', o: '#c88a1a', l: '#b8c0cc' };
 const MENU_IC = {
