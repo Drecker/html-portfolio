@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.39.0">
+<meta name="game-version" content="1.40.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -988,6 +988,7 @@ const UPGRADES = [
   { id: 'hp', ic: '❤️', nm: 'Vida', ds: '+3 de vida máxima', val: 3, base: 30, g: 1.16, tot: v => '+' + v },
   { id: 'armor', ic: '🛡️', nm: 'Armadura', ds: '−1% de daño recibido', val: 0.01, base: 50, g: 1.2, max: 40, tot: v => '−' + pctU(v) },
   { id: 'speed', ic: '👟', nm: 'Velocidad', ds: '+1% velocidad de movimiento', val: 0.01, base: 50, g: 1.22, max: 25, tot: v => '+' + pctU(v) },
+  { id: 'ammo', ic: '📦', nm: 'Cargador', ds: '+5% de munición máxima', val: 0.05, base: 45, g: 1.2, max: 40, tot: v => '+' + pctU(v) },
   { id: 'coins', ic: '🪙', nm: 'Codicia', ds: '+2% de monedas por partida', val: 0.02, base: 60, g: 1.2, tot: v => '+' + pctU(v) },
   { id: 'suzi', once: true, ic: '⚡', nm: 'Empieza con Metralleta', ds: 'Cada partida arrancas con la Metralleta y munición', cost: 5000, wpn: 'uzi' },
   { id: 'sshot', once: true, ic: '💥', nm: 'Empieza con Escopeta', ds: 'Cada partida arrancas con la Escopeta y munición', cost: 8000, wpn: 'shotgun' },
@@ -1012,6 +1013,10 @@ const upMaxed = u => u.once ? upLv(u.id) >= 1 : u.max !== undefined && upLv(u.id
 const myMeta = () => { const m = {}; for (const u of UPGRADES) m[u.id] = upLv(u.id); return m; };
 const metaOf = (pl, id) => { const u = UPGRADES.find(u => u.id === id); return u && !u.once ? Math.min(+(pl.meta && pl.meta[id]) || 0, u.max === undefined ? 1e9 : u.max) * u.val : 0; };
 const giveOf = (pl, i) => WEAPONS[i].give || 0;
+// munición máxima: cada arma tiene un tope (sube con la mejora "Cargador" de la tienda)
+const AMMO_CAP = { shotgun: 50, uzi: 500, bazooka: 20 };
+const ammoCap = (pl, i) => { const c = AMMO_CAP[WEAPONS[i].id]; return c ? Math.round(c * (1 + metaOf(pl, 'ammo'))) : Infinity; };
+function capAmmo(pl) { for (let i = 0; i < WEAPONS.length; i++) { const c = ammoCap(pl, i); if (pl.ammo[i] > c) pl.ammo[i] = c; } }
 const myName = () => (save.name || '').trim() || 'Jugador';
 
 // ---------- Red (PeerJS: un teléfono es anfitrión y corre la partida) ----------
@@ -1891,7 +1896,7 @@ function updatePassives(pl, dt) {
 // la munición que cae es de un arma concreta (de las que tienen los jugadores) y lo muestra con su ícono
 function ammoFor() {
   const opts = [];
-  for (const pl of players) if (!pl.dead) WEAPONS.forEach((w, i) => { if (w.give && pl.unlocked[i]) opts.push(i); });
+  for (const pl of players) if (!pl.dead) WEAPONS.forEach((w, i) => { if (w.give && pl.unlocked[i] && pl.ammo[i] < ammoCap(pl, i)) opts.push(i); }); // no tira balas de un arma que ya está llena
   return opts.length ? opts[(Math.random() * opts.length) | 0] : -1;
 }
 // ---------- Gemas de experiencia ----------
@@ -2394,7 +2399,7 @@ function updatePlayer(pl, dt) {
 function update(dt) {
   runTime += dt;
   if (P && !P.dead) P.input = readLocalInput();
-  for (const pl of players) updatePlayer(pl, dt);
+  for (const pl of players) { updatePlayer(pl, dt); capAmmo(pl); }
   if (state !== 'play' && state !== 'pause' && state !== 'cards') return; // alguien murió en solitario
 
   // oleadas
@@ -4750,7 +4755,7 @@ function drawHUD() {
     ctx.strokeStyle = `rgba(${rgb},${sel ? 1 : 0.55})`; ctx.lineWidth = sel ? 3 : 1.5; ctx.stroke();
     drawWIcon(WEAPONS[wi].id, sl.x + sl.w / 2, sl.y + sl.h * 0.44, sl.w - 8, sl.h * 0.55, st >= 4 ? rarCol(st) : null);
     for (let k = 0; k < MAXSTAR; k++) { ctx.fillStyle = k < st ? rarCol(st) : 'rgba(255,255,255,.18)'; ctx.fillRect(sl.x + sl.w / 2 - 14 + k * 6, sl.y + sl.h - 8, 4, 4); }
-    if (P.ammo[wi] !== Infinity) { ctx.font = 'bold 9px -apple-system,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = has ? '#fff' : '#ff8a6a'; ctx.fillText(P.ammo[wi], sl.x + sl.w - 3, sl.y + 10); }
+    if (P.ammo[wi] !== Infinity) { const full = P.ammo[wi] >= ammoCap({ meta: isClient() ? myMeta() : P.meta }, wi); ctx.font = 'bold 9px -apple-system,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = !has ? '#ff8a6a' : full ? '#ffcf4a' : '#fff'; ctx.fillText(P.ammo[wi], sl.x + sl.w - 3, sl.y + 10); }
     ctx.globalAlpha = 1;
   }
   { // nombre y rareza del arma que traes
@@ -5086,7 +5091,7 @@ function renderGuide(tab) {
   } else if (gTab === 'arms') {
     const A = { pistol: [2, 2, 3, '∞', 'Pistola dorada'], uzi: [1, 5, 3, '📦', 'Plasma'], shotgun: [4, 2, 1, '📦', 'Aliento de dragón'], flame: [2, 5, 1, '📦', 'Infierno morado'], bazooka: [5, 1, 3, '📦', 'Cohete dorado'], rail: [5, 1, 5, '📦', 'Triple rayo'] };
     for (const w of WEAPONS) { const a = A[w.id]; if (!a) continue;
-      h += gcard(`<img class="pt w" alt="" src="${SPRURL[w.id]}">`, w.name.toUpperCase(), WEAPON_WAVE[w.id] || 1, pips(a[0], 'dm', '💥') + pips(a[1], 'sp', '🔁') + pips(a[2], 'hp', '📏'), '', `<span class="chip inf">${a[3] === '∞' ? '∞ infinita' : '📦 munición'}</span><span class="chip">★5 ${a[4]}</span>`); }
+      h += gcard(`<img class="pt w" alt="" src="${SPRURL[w.id]}">`, w.name.toUpperCase(), WEAPON_WAVE[w.id] || 1, pips(a[0], 'dm', '💥') + pips(a[1], 'sp', '🔁') + pips(a[2], 'hp', '📏'), '', `<span class="chip inf">${a[3] === '∞' ? '∞ infinita' : '📦 ' + (AMMO_CAP[w.id] ? 'máx ' + AMMO_CAP[w.id] : 'munición')}</span><span class="chip">★5 ${a[4]}</span>`); }
     for (const ps of PASSIVES) h += gcard(`<div class="pt e" style="background:radial-gradient(circle,rgba(195,95,255,.45),transparent 70%)">${ps.ic}</div>`, ps.nm.toUpperCase(), 11, '', { saw: 'Giran a tu alrededor', zap: 'Rayos del cielo', aura: 'Anillo de fuego', mine: 'Minas a tu paso', drone: 'Disparan solos' }[ps.id], '<span class="chip inf">🟣 pasiva · ★1 → ★5</span>', 'spec');
     leg = '<span>💥 daño</span><span>🔁 cadencia</span><span>📏 alcance</span><span>🌊 oleada en que sale</span>';
   } else if (gTab === 'box') {
