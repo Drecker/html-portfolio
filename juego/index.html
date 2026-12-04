@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.34.0">
+<meta name="game-version" content="1.35.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -248,7 +248,7 @@
     <p>☠️ <b>El Doctor Bigotón</b> (oleada 10): un doctor de farmacia gordito, bigotón y muy poderoso. Avienta <b>pastillotas gigantes</b> que explotan al caer (círculo rojo), abanicos de jeringas con sedante, anillos de pastillas y en la fase 2 hace su <b>bailecito</b> girando y lanzando pastillas para todos lados. <b>La Directora</b> (oleada 20): como el Coloso, cambia de defensa en cada fase y se protege con máquinas de soporte vital que debes destruir.</p>
     <h3>Infectados especiales ☣️ (idea de @DE_GONI)</h3>
     <p>Cada <b>3 oleadas</b>, en cualquier mapa, llega un infectado especial <b>al azar</b> (desde la oleada 12 llegan dos). Tienen anillo morado, su nombre arriba y dan muchos puntos, mucha experiencia y a veces una caja misteriosa.</p>
-    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y <b>si entras a su círculo verde, se infla y revienta</b> (explosión enorme que hace mucho daño). Al morir también revienta. Su <b>ácido verde fosforescente quema</b> mientras estés encima: no lo pises. Mátalo de lejos. · 😱 <b>El Gritón:</b> aguanta poco, pero cada grito llama a una horda de corredores: ¡cállalo rápido! · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta pedazos de piso y de cerca golpea el suelo (desde la oleada 9).</p>
+    <p>🤢 <b>El Panzón:</b> vomita chorros de ácido y <b>si entras a su círculo verde, se infla y revienta</b> (explosión enorme que hace mucho daño). Al morir también revienta. Su <b>ácido verde fosforescente quema</b> mientras estés encima: no lo pises. Mátalo de lejos. · 😱 <b>El Gritón:</b> aguanta poco, pero cada grito llama a una horda de corredores: ¡cállalo rápido! · 👅 <b>El Jalador:</b> te atrapa con la lengua y te arrastra: <b>pícale varias veces a RODAR</b> (más veces entre más alta la oleada) o dispárale para cortarle la lengua. · 🐒 <b>El Jinete:</b> se te sube y te maneja al revés (rueda para tumbarlo). · 🦍 <b>El Mastodonte:</b> gigante que te avienta <b>ráfagas de piedras</b> (y a veces una <b>lluvia de piedras</b>); de cerca lanza <b>barridos en arco</b> seguidos (sal del arco rojo o rueda) o golpea el suelo (desde la oleada 9).</p>
     <h3>Enemigos de la Bodega 📦</h3>
     <p>🟩 <b>Zombi:</b> lento pero nunca se rinde.</p>
     <p>🟨 <b>Corredor:</b> rápido y frágil (desde la oleada 3).</p>
@@ -954,6 +954,11 @@ const FX = {
     const cs = ['#ff3a8a', '#ffd040', '#3ac8ff', '#7ae04a', '#ff8a2a', '#ffffff'];
     for (let i = 0; i < 90; i++) { const a = rand(0, 6.28), v = rand(80, 420); addP(x, y - 20, Math.cos(a) * v, Math.sin(a) * v * 0.8, rand(0.6, 1.2), cs[i % cs.length], 4); }
     shake = Math.max(shake, 12);
+  },
+  swing(x, y, a, w, r) { // golpe en arco: estela blanca y polvo
+    noise(0.25, 900, 0.45); tone(160, 50, 0.3, 0.3, 'sawtooth'); shake = Math.max(shake, 8);
+    booms.push({ k: 'swing', x, y, a, w, R: r, t: 0.28, max: 0.28 });
+    for (let i = 0; i < 18; i++) { const aa = a - w + Math.random() * w * 2, rr = rand(0.5, 1) * r; addP(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.58, Math.cos(aa) * 60, Math.sin(aa) * 40, 0.5, i % 2 ? '#b8a88a' : '#7a6a5a', 5); }
   },
   bite(x, y) { noise(0.05, 1500, 0.12); for (let i = 0; i < 3; i++) addP(x, y - 10, rand(-50, 50), rand(-50, 10), 0.25, '#a01818', 3); },
   airMark(x, y, t) { booms.push({ k: 'mark', x, y, t, max: t }); },
@@ -1747,6 +1752,10 @@ function updateAllies(dt) {
 // Súper poder: con combo de 10 se activa; enfriamiento de 1 minuto
 const ULT_COMBO = 10, ULT_CD = 60, ULT_R = 300;
 const inUlt = (e, x, y) => ((e.x - x) / (ULT_R + e.r)) ** 2 + ((e.y - y) / (ULT_R * 0.6 + e.r)) ** 2 <= 1; // mismo óvalo que se dibuja
+// arcos en el piso (se ven aplastados como óvalo: la prueba de golpe usa la misma forma)
+const MAST_R = 165, MAST_ARC = 1.15;
+const arcAng = (x, y, tx, ty) => Math.atan2((ty - y) / 0.58, tx - x);
+function inArc(pl, x, y, a, w, r) { const dx = pl.x - x, dy = (pl.y - y) / 0.58; if (Math.hypot(dx, dy) > r + pl.r) return false; return Math.abs(((Math.atan2(dy, dx) - a) % 6.283 + 9.425) % 6.283 - 3.1416) < w; }
 const ultReady = pl => !!pl && !pl.dead && combo >= ULT_COMBO && !(pl.ultCd > 0);
 function doUlt(pl) {
   if (!ultReady(pl)) return;
@@ -2335,15 +2344,39 @@ function update(dt) {
         if (e.slamT <= 0) { fx('boom', r0(e.x), r0(e.y)); for (const pl of players) if (!pl.dead && dist2(e.x, e.y, pl.x, pl.y) < 115 * 115) hurtPlayer(pl, 28 * edm(), true); e.skd = 2.5; }
         continue;
       }
-      if (e.skd <= 0 && d < 100) { e.slamT = 0.6; zones.push({ x: r0(e.x), y: r0(e.y), r: 115, t: 0.6, max: 0.6, k: 0 }); fx('sfx', 'tick'); continue; }
-      if (e.windup > 0) {
-        e.windup -= dt;
-        if (e.windup <= 0) { const life = 0.9; fireballs.push({ kind: 'rock', x: e.x, y: e.y, vx: (e.rx - e.x) / life, vy: (e.ry - e.y) / life, life, max: life }); fx('sfx', 'throw', 6); }
+      if (e.swT > 0) { // BARRIDO: golpes en arco frente a él (rueda o sal del arco rojo)
+        e.swT -= dt; e.flash = Math.sin(e.swT * 50) > 0 ? 0.02 : 0;
+        if (e.swT <= 0) {
+          fx('swing', r0(e.x), r0(e.y), r2(e.swA), MAST_ARC, MAST_R);
+          for (const pl of players) if (!pl.dead && inArc(pl, e.x, e.y, e.swA, MAST_ARC, MAST_R)) {
+            const hit = !(pl.dashT > 0) && !(pl.shield > 0); hurtPlayer(pl, 34 * edm(), true);
+            if (hit) { const dd = Math.hypot(pl.x - e.x, pl.y - e.y) || 1; pl.x += (pl.x - e.x) / dd * 45; pl.y += (pl.y - e.y) / dd * 45; collideWalls(pl, true); }
+          }
+          if (--e.swings > 0) { const t2 = nearestPlayer(e.x, e.y) || tg, dd2 = Math.hypot(t2.x - e.x, t2.y - e.y) || 1, st2 = Math.min(55, Math.max(0, dd2 - 70)); e.x += (t2.x - e.x) / dd2 * st2; e.y += (t2.y - e.y) / dd2 * st2; collideWalls(e, false); e.swA = arcAng(e.x, e.y, t2.x, t2.y); e.swT = 0.5; zones.push({ x: r0(e.x), y: r0(e.y), r: MAST_R, t: 0.5, max: 0.5, k: 0, a: e.swA, w: MAST_ARC }); }
+          else e.skd = rand(1.8, 2.4);
+        }
         continue;
       }
-      if (e.rkd <= 0 && d > 110 && d < 430 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
-        e.windup = 0.8; e.rx = tg.x; e.ry = tg.y; e.rkd = rand(2, 2.8);
-        zones.push({ x: r0(tg.x), y: r0(tg.y), r: 56, t: 1.7, max: 1.7, k: 0 }); continue;
+      if (e.skd <= 0 && d < 165) {
+        if (Math.random() < 0.7) { e.swings = wave >= 15 ? 3 : 2; e.swA = arcAng(e.x, e.y, tg.x, tg.y); e.swT = 0.65; zones.push({ x: r0(e.x), y: r0(e.y), r: MAST_R, t: 0.65, max: 0.65, k: 0, a: e.swA, w: MAST_ARC }); }
+        else { e.slamT = 0.6; zones.push({ x: r0(e.x), y: r0(e.y), r: 115, t: 0.6, max: 0.6, k: 0 }); }
+        fx('sfx', 'tick'); continue;
+      }
+      if (e.windup > 0) {
+        e.windup -= dt;
+        if (e.windup <= 0) { for (const q of e.rq || []) fireballs.push({ kind: 'rock', x: e.x, y: e.y, vx: (q[0] - e.x) / q[2], vy: (q[1] - e.y) / q[2], life: q[2], max: q[2] }); e.rq = null; fx('sfx', 'throw', 6); }
+        continue;
+      }
+      if (e.rkd <= 0 && d > 140 && d < 540 && lineOfSight(e.x, e.y, tg.x, tg.y)) { // ráfaga de piedras; cada tercera vez, ¡lluvia de piedras!
+        e.thrN = (e.thrN || 0) + 1; e.rq = [];
+        const rain = e.thrN % 3 === 0, n = rain ? (wave >= 15 ? 10 : 8) : (wave >= 15 ? 5 : 4);
+        for (let k = 0; k < n; k++) {
+          const a = rand(0, 6.28), r = k === 0 && !rain ? 0 : rain ? rand(40, 230) : rand(60, 140), tx = tg.x + Math.cos(a) * r, ty = tg.y + Math.sin(a) * r * 0.8;
+          if (tileAt(tx, ty) === WALL) continue;
+          const life = 0.85 + k * (rain ? 0.09 : 0.07); e.rq.push([tx, ty, life]);
+          zones.push({ x: r0(tx), y: r0(ty), r: 56, t: 0.7 + life, max: 0.7 + life, k: 0 });
+        }
+        e.windup = 0.7; e.rkd = rand(1.3, 1.8); continue;
       }
     }
     if (e.type === 'phlebo') { // SACASANGRE: te agarra, te inmoviliza y te saca sangre con una jeringa gigante
@@ -2990,7 +3023,7 @@ function buildSnap() {
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), al: allies.map(a => [a.k === 'dog' ? 0 : 1, r0(a.x), r0(a.y), r1(a.t), r2(a.ang || 0), a.bite > 0 ? 1 : 0]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
       e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || ''), (e.armor ? 1 : 0) | (e.shielded ? 2 : 0) | (e.frz > 0 ? 4 : 0)]),
-    zn: zones.map(z => [z.x, z.y, z.r, r2(z.t), r2(z.max), z.k]),
+    zn: zones.map(z => [z.x, z.y, z.r, r2(z.t), r2(z.max), z.k, z.w ? r2(z.a) : 0, z.w ? r2(z.w) : 0]),
     bu: bullets.map(b => [r0(b.x), r0(b.y), r0(b.vx), r0(b.vy), b.ci, r2(b.life), b.st || 1, b.blade ? 1 : 0]),
     mn: mines.map(m => [r0(m.x), r0(m.y), m.arm > 0 ? 0 : 1, m.lv || 1]),
     xo: orbs.map(o => [r0(o.x), r0(o.y), orbTier(o.v), r1(ORB_LIFE - o.t)]),
@@ -3124,7 +3157,7 @@ function applySnap(s) {
   fires = (s.fi || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4] }));
   boxes = (s.bx || []).map(a => ({ id: a[0], x: a[1], y: a[2], prog: a[3], open: a[4] }));
   mod = s.md || '';
-  zones = (s.zn || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4], k: a[5] }));
+  zones = (s.zn || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], max: a[4], k: a[5], a: a[6] || 0, w: a[7] || 0 }));
   for (const ev of s.ev || []) { const f = FX[ev[0]]; if (f) try { f(...ev.slice(1)); } catch (e) { } }
 }
 function clientUpdate(dt) {
@@ -3440,6 +3473,12 @@ function draw() {
   }
   for (const z of zones) { // aviso: aquí va a caer algo
     const k = clamp(1 - z.t / z.max, 0, 1), col = z.k ? '160,230,60' : '255,40,30';
+    if (z.w) { // aviso en forma de arco (barrido del Mastodonte)
+      ctx.save(); ctx.translate(z.x, z.y); ctx.scale(1, 0.58);
+      ctx.fillStyle = `rgba(${col},${0.15 + 0.3 * k})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, z.r * (0.3 + 0.7 * k), z.a - z.w, z.a + z.w); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(${col},${0.6 + 0.4 * Math.sin(performance.now() / 45)})`; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, z.r, z.a - z.w, z.a + z.w); ctx.closePath(); ctx.stroke();
+      ctx.restore(); continue;
+    }
     ctx.fillStyle = `rgba(${col},${0.12 + 0.25 * k})`; ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r * k, z.r * k * 0.58, 0, 0, 6.283); ctx.fill();
     ctx.strokeStyle = `rgba(${col},${0.55 + 0.4 * Math.sin(performance.now() / 50)})`; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r, z.r * 0.58, 0, 0, 6.283); ctx.stroke();
@@ -3989,7 +4028,13 @@ function drawBooms(now) {
       ctx.restore(); continue;
     }
     ctx.globalCompositeOperation = 'lighter';
-    if (b.k === 'ice') {
+    if (b.k === 'swing') {
+      ctx.save(); ctx.translate(b.x, b.y - 8); ctx.scale(1, 0.58);
+      const sweep = b.a - b.w + 2 * b.w * Math.min(1, k * 1.8);
+      ctx.strokeStyle = `rgba(255,230,200,${a})`; ctx.lineWidth = 22 * a + 4; ctx.beginPath(); ctx.arc(0, 0, b.R * 0.75, b.a - b.w, sweep); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,120,60,${a})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, b.R, b.a - b.w, sweep); ctx.stroke();
+      ctx.restore();
+    } else if (b.k === 'ice') {
       ctx.strokeStyle = `rgba(170,235,255,${a})`; ctx.lineWidth = 10 * a + 2; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.R * k, b.R * k * 0.6, 0, 0, 6.283); ctx.stroke();
       ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.R * k * 0.8, b.R * k * 0.48, 0, 0, 6.283); ctx.stroke();
     } else if (b.k === 'ult') {
@@ -4212,7 +4257,7 @@ const WARN_INFO = {
   griton: ['EL GRITÓN', 'Aguanta poco, pero cada grito llama a una horda de corredores. ¡Cállalo YA!'],
   jalador: ['EL JALADOR', 'Te atrapa con la lengua y te arrastra. ¡Pica RODAR varias veces para soltarte!'],
   jinete: ['EL JINETE', 'Se te sube encima y te maneja al revés. ¡Rueda para tumbarlo!'],
-  mastodonte: ['EL MASTODONTE', 'Enorme: te avienta pedazos de piso y de cerca golpea el suelo. Mira los círculos rojos.'],
+  mastodonte: ['EL MASTODONTE', 'Te avienta ráfagas y lluvias de piedras. De cerca da barridos en arco: ¡sal del arco rojo o rueda!'],
   leaper: ['SALTADOR', 'Brinca sobre ti desde lejos. Mira el círculo rojo y quítate (o rueda).'],
   mother: ['MADRE DE LA HORDA', 'Lenta y gorda: suelta corredores sin parar y al morir revienta en más. ¡Prioridad!'],
   boss: ['JEFE MUTANTE', '3 fases: embiste, salta sobre ti, llama refuerzos y se enfurece. ¡Mira el suelo!'],
