@@ -217,6 +217,8 @@
   @media (orientation:portrait){#menu .mtop .logo{font-size:5.6vw}#menu .mtop .logo small{display:none}.mtop{padding:6px 8px 0}.mtr{gap:5px}.ib{padding:5px 7px;font-size:16px}.mtr .coins{font-size:14px;padding:4px 8px}#tabs button{min-width:0;flex:1;padding:5px 4px}.pg{padding:4px 12px}#maps{--mh:clamp(110px,24vh,220px)}.carr{display:none}}
   @media (max-height:420px){#tabs button{padding:3px 10px 4px}.mtop{padding-top:2px}}
   /* guía visual */
+  img.ico{width:1.2em;height:1.2em;vertical-align:-0.24em;display:inline-block;pointer-events:none;-webkit-user-drag:none;user-select:none}
+  .pt.e img.ico{width:46px;height:46px;vertical-align:0}
   #gtabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px 6px;max-width:100%}
   #gtabs button{margin:0;padding:5px 11px;font-size:clamp(11px,3vmin,14px);background:rgba(0,0,0,.5);color:#cbbfa8;box-shadow:0 3px 0 #000;border:2px solid transparent;border-radius:12px}
   #gtabs button.on{color:#ffcf4a;border-color:#ffcf4a;background:#4a3218}
@@ -439,6 +441,57 @@ document.getElementById('ver').textContent = 'v' + VERSION;
 // (la revisión de versiones nuevas está en el <script> del <head>)
 // ---------- Setup ----------
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+// ---------- Íconos propios: cualquier emoji del juego se dibuja con nuestro ícono (en la página y en el lienzo) ----------
+const ICON_SVG = window.ICON_SVG || {};
+const EMO2IC = {"🔥": "fire", "♨": "fire", "💨": "dash", "💥": "boom", "🪙": "coin", "⚡": "bolt", "📦": "crate", "🛡": "shield", "🔫": "gun", "☠": "skull", "💀": "skull", "🎯": "target", "📏": "range", "🔷": "crystal", "🚀": "rocket", "❤": "heart", "💖": "heart", "💚": "heal", "✅": "check", "✓": "check", "❌": "cross", "🚫": "nope", "🏥": "hospital", "☣": "biohazard", "❓": "question", "🏆": "trophy", "🎁": "gift", "♻": "regen", "🪅": "pinata", "😡": "rage", "⭐": "star", "🌟": "star2", "💎": "gem", "🌊": "wave", "⚠": "warning", "🚧": "barrier", "🌐": "globe", "📱": "phone", "💻": "pc", "🛒": "cart", "🔊": "sound", "🔇": "mute", "👟": "boot", "🧬": "dna", "💰": "moneybag", "🤖": "robot", "❄": "snow", "🐕": "dog", "✈": "plane", "☢": "nuke", "♾": "infinity", "💪": "muscle", "🃏": "card", "🔁": "repeat", "🔒": "lock", "⚙": "gear", "📖": "book", "🕹": "joystick", "🏠": "home", "📤": "share", "🗑": "trash", "🧟": "zombie", "⬆": "up", "🦍": "gorilla", "🪚": "saw", "💣": "bomb", "🛸": "drone", "🧲": "magnet", "🆕": "new", "🏅": "medal", "🐒": "monkey", "👅": "tongue", "🩸": "blood", "💃": "dance", "💉": "syringe", "💊": "pill", "✨": "sparkle", "🦘": "leaper", "👆": "tap", "🥇": "gold", "🥈": "silver", "🥉": "bronze", "👥": "players", "🏃": "run", "↔": "sideways", "↪": "flank", "⭕": "ring", "🫀": "organ", "💡": "bulb", "🟣": "passive", "🗺": "map", "⏱": "timer", "⏳": "timer", "▶": "play", "⏸": "pause"};
+const ICON_URL = {}, ICON_IMG = {};
+for (const k in ICON_SVG) { ICON_URL[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG[k]); const im = new Image(); im.src = ICON_URL[k]; ICON_IMG[k] = im; }
+for (const e in EMO2IC) if (!ICON_URL[EMO2IC[e]]) delete EMO2IC[e]; // sin dibujo: se queda el emoji
+const EMO_RE = new RegExp('(' + Object.keys(EMO2IC).sort((a, b) => b.length - a.length).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\uFE0F?', 'gu');
+const ICO_ON = Object.keys(EMO2IC).length > 0, hasEmo = t => { if (!ICO_ON) return false; EMO_RE.lastIndex = 0; return EMO_RE.test(t); };
+const icoHTML = k => `<img class="ico" alt="" draggable="false" src="${ICON_URL[k]}">`;
+const splitCache = new Map();
+function emoSplit(t) { // 'texto 🔥 más' -> ['texto ', {k:'fire'}, ' más'] (o null si no trae emojis)
+  t = String(t); let r = splitCache.get(t); if (r !== undefined) return r;
+  r = null;
+  if (hasEmo(t)) { r = []; let last = 0; EMO_RE.lastIndex = 0; let mm; while ((mm = EMO_RE.exec(t))) { if (mm.index > last) r.push(t.slice(last, mm.index)); r.push({ k: EMO2IC[mm[1]] }); last = mm.index + mm[0].length; } if (last < t.length) r.push(t.slice(last)); }
+  if (splitCache.size > 4000) splitCache.clear(); splitCache.set(t, r); return r;
+}
+{
+  const CP = CanvasRenderingContext2D.prototype, _fill = CP.fillText, _stroke = CP.strokeText, _meas = CP.measureText;
+  const fsOf = c => { const m = /(\d+(?:\.\d+)?)px/.exec(c.font); return (m ? +m[1] : 10) * 1.15; };
+  const widthOf = (c, parts) => { const fs = fsOf(c); let w = 0; for (const p of parts) w += typeof p === 'string' ? _meas.call(c, p).width : fs * 1.06; return w; };
+  function draw(c, t, x, y, stroke, mw) {
+    const parts = emoSplit(t); if (!parts) return (stroke ? _stroke : _fill).call(c, t, x, y, ...(mw === undefined ? [] : [mw]));
+    const fs = fsOf(c), tot = widthOf(c, parts), al = c.textAlign, bl = c.textBaseline;
+    let sx = al === 'center' ? x - tot / 2 : al === 'right' || al === 'end' ? x - tot : x;
+    const top = bl === 'middle' ? y - fs / 2 : bl === 'top' || bl === 'hanging' ? y : bl === 'bottom' || bl === 'ideographic' ? y - fs * 0.9 : y - fs * 0.84;
+    c.textAlign = 'left';
+    for (const p of parts) {
+      if (typeof p === 'string') { (stroke ? _stroke : _fill).call(c, p, sx, y); sx += _meas.call(c, p).width; }
+      else { const im = ICON_IMG[p.k]; if (!stroke && im && im.complete && im.naturalWidth) c.drawImage(im, sx + fs * 0.03, top, fs, fs); sx += fs * 1.06; }
+    }
+    c.textAlign = al;
+  }
+  CP.fillText = function (t, x, y, mw) { draw(this, t, x, y, false, mw); };
+  CP.strokeText = function (t, x, y, mw) { draw(this, t, x, y, true, mw); };
+  CP.measureText = function (t) { const parts = emoSplit(t); if (!parts) return _meas.call(this, t); const m = _meas.call(this, t); return { width: widthOf(this, parts), actualBoundingBoxAscent: m.actualBoundingBoxAscent, actualBoundingBoxDescent: m.actualBoundingBoxDescent }; };
+}
+function iconize(root) { // cambia emojis por <img> en el texto de la página
+  if (!ICO_ON || !root) return;
+  if (root.nodeType === 3) { const pe = root.parentNode; if (pe && root.nodeValue && hasEmo(root.nodeValue) && !/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(pe.nodeName)) swapText(root); return; }
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|SELECT|CANVAS)$/.test(root.nodeName)) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+  while (tw.nextNode()) { const n = tw.currentNode; if (n.nodeValue && hasEmo(n.nodeValue) && !/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(n.parentNode.nodeName)) list.push(n); }
+  list.forEach(swapText);
+}
+function swapText(n) {
+  const parts = emoSplit(n.nodeValue); if (!parts) return; const f = document.createDocumentFragment();
+  for (const p of parts) { if (typeof p === 'string') f.appendChild(document.createTextNode(p)); else { const im = document.createElement('img'); im.className = 'ico'; im.alt = ''; im.draggable = false; im.src = ICON_URL[p.k]; f.appendChild(im); } }
+  n.parentNode.replaceChild(f, n);
+}
+iconize(document.body);
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') iconize(m.target); else m.addedNodes.forEach(iconize); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
 let W = 0, H = 0, DPR = 1, SCALE = 1;
 const safe = { t: 0, r: 0, b: 0, l: 0 };
 // en teléfono vertical el juego se pausa y pide girar (en Android y en la app instalada se intenta bloquear en horizontal)
