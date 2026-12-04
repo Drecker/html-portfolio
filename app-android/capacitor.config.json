@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.drecker.zombichos",
+  "appName": "Zombichos",
+  "webDir": "www",
+  "backgroundColor": "#1a120c",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

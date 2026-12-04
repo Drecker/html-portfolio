@@ -6,10 +6,12 @@ Este repositorio es el portafolio de Saúl y contiene un juego de zombis para iP
 
 | Carpeta | Qué es | ¿Se modifica? |
 |---|---|---|
-| `juego-base/` | **Versión base** (v1.10.0-base). Es la que se convertirá en app para la **App Store**. | **NO. Nunca la modifiques** salvo que el dueño lo pida de forma explícita diciendo "versión base" o "App Store". |
+| `juego-base/` | **Versión base / app de Google Play.** El 4-dic-2026 el dueño pidió copiar ahí toda la versión de la comunidad (v1.40.0) y empezar a trabajar en ella para subirla a la **Play Store**. La app de Android se arma desde aquí (ver `app-android/`). | Sí, pero solo cuando el dueño hable de la "versión base", la Play Store, la App Store o la app. |
 | `juego/` | **Versión de la comunidad.** Es la que está publicada en la web y se va mejorando con las ideas de los comentarios de TikTok ("Tú decides"). | Sí. Aquí van todos los cambios normales. |
 
 Si el dueño pide un cambio sin decir a cuál versión, **aplícalo solo en `juego/`**.
+
+`app-android/` es el proyecto de Capacitor que mete `juego-base/` dentro de una app de Android (instrucciones en `app-android/LEEME.md`, textos de la ficha en `app-android/tienda/ficha.md`). La política de privacidad de la app está en `privacidad/index.html`. Si cambias `juego-base/`, sube también `versionCode` en `app-android/android/app/build.gradle` cuando se vaya a mandar una versión nueva a Google Play.
 
 ## Cómo hacer un cambio en la versión de la comunidad
 
@@ -31,6 +33,6 @@ Si el dueño pide un cambio sin decir a cuál versión, **aplícalo solo en `jue
 
 ## Lo que NO hay que hacer
 
-- No modificar `juego-base/`.
+- No modificar `juego-base/` sin que el dueño hable de la versión base o de la app.
 - No borrar el progreso de los jugadores ni cambiar la clave de guardado.
 - No copiar juegos existentes (nombres, personajes o arte de otros juegos); las ideas de los fans se adaptan con arte y nombres propios.
