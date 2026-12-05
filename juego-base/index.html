@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.45.2">
+<meta name="game-version" content="1.45.3">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -325,6 +325,12 @@
   .offer.hot{grid-column:1/-1;border-color:#ffcf4a;background:linear-gradient(135deg,#5a3a10,#3a2410 60%,#2a1a0c);box-shadow:0 0 18px rgba(255,207,74,.35),0 4px 0 rgba(0,0,0,.35)}
   .offer.free{border-color:#46a5ff;background:linear-gradient(180deg,#1e2c3a,#16202a)}
   .offer .oi{font-size:30px;flex:0 0 auto}
+  /* tarjetas angostas (3 por renglón): ícono, texto y botón en columna y centrados */
+  .offer:not(.hot){flex-direction:column;justify-content:space-between;text-align:center;gap:5px;padding:10px 8px}
+  .offer:not(.hot) .ob{text-align:center;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .offer:not(.hot) .oi{font-size:28px;line-height:1}.offer:not(.hot) button{width:100%}
+  #restorenote{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;width:fit-content;max-width:100%;margin:6px auto 0;padding:8px 14px;box-sizing:border-box;text-align:center}
+  #restorenote button{margin:0;padding:6px 14px;font-size:clamp(11px,3vmin,13px);min-width:0}
   .offer .ob{flex:1;min-width:0;text-align:left}
   .offer .on{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(12px,3.2vmin,15px);color:#fff2c8;line-height:1.1}
   .offer .od{font-size:clamp(10px,2.8vmin,12px);font-weight:700;color:#d8c8a8;line-height:1.2}
@@ -3423,7 +3429,7 @@ function hostOnData(conn, d) {
     for (let k = 0; k < Math.min(5, d.st | 0); k++) struggle(pl);
     if (d.ul) doUlt(pl);
     if (d.ds && !(pl.tongueT > 0)) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; }
-    if (d.ab && !(pl.tongueT > 0) && !(pl.abHost > performance.now())) { const k = skinOf(pl); pl.abHost = performance.now() + (ABIL_CD[k] || 3) * 800; if (k === 'luchador' || k === 'jaguar') { pl.dashT = 0.26; pl.inv = Math.max(pl.inv || 0, 0.35); } charAbility(pl); }
+    if (d.ab && !(pl.tongueT > 0) && !(pl.abHost > performance.now())) { const k = skinOf(pl); pl.abHost = performance.now() + (ABIL_CD[k] || 3) * 800; pl.ang = pl.input.a; if (k === 'luchador' || k === 'jaguar') { pl.dashT = 0.26; pl.inv = Math.max(pl.inv || 0, 0.35); } charAbility(pl); }
   } else if (d.t === 'card') applyCard(pl, d.k !== undefined ? String(d.k).slice(0, 20) : d.i | 0);
   else if (d.t === 'choose') { if (pl.pendingCards > 0) startChoosing(pl); }
 }
