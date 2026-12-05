@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.45.0">
+<meta name="game-version" content="1.45.1">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -346,9 +346,13 @@
   .skin.sel{border-color:#7ad34a;box-shadow:0 0 14px rgba(122,211,74,.45),0 4px 0 rgba(0,0,0,.35)}
   .skin.pack{border-color:#ffcf4a;background:linear-gradient(135deg,#5a3a10,#2a1a0c)}
   .skin img{width:84px;height:84px;object-fit:contain;background:radial-gradient(circle at 50% 70%,rgba(255,220,150,.18),transparent 70%);border-radius:12px}
-  .skin .sn{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(11px,3vmin,13px);color:#fff2c8;text-align:center;line-height:1.1}
+  .skin .sn{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(11px,3vmin,13px);color:#fff2c8;text-align:center;line-height:1.1;min-height:2.2em;display:flex;align-items:center;justify-content:center}
   .skin .sd{font-size:11px;font-weight:700;color:#d8c8a8;text-align:center;min-height:2.4em;line-height:1.2}
-  .skin .sb{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .skin .sb{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:2px}
+  .pjrow{align-items:stretch}.pjrow .skin .ab{flex:0 0 auto}
+  #pgnet{position:relative}
+  #pjmore{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;margin:0;padding:7px 14px;font-size:clamp(11px,3.2vmin,13px);border-radius:99px;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.6);animation:pjb 1.3s ease-in-out infinite;transition:opacity .3s}
+  #pjmore.off{opacity:0;pointer-events:none}@keyframes pjb{50%{transform:translateX(-50%) translateY(-5px)}}
   .skin .ab{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border:1px solid rgba(122,211,255,.45);border-radius:9px;padding:3px 6px;width:100%;box-sizing:border-box}
   .skin .ab b{font-family:'Bungee','Arial Black',sans-serif;font-size:11px;color:#7ad3ff;white-space:nowrap}.skin .ab span{font-size:10px;font-weight:700;color:#e6f6ff;line-height:1.15;text-align:left}
   .skin .ab .ico{width:18px;height:18px}
@@ -506,7 +510,8 @@
         <p class="small" id="best"></p>
       </section>
       <section class="pg" id="pgnet">
-        <div class="pgscroll"><div id="skinhead"><h2 class="pgt">👥 PERSONAJES</h2></div><div id="skins"></div></div>
+        <div class="pgscroll" id="pjscroll"><div id="skinhead"><h2 class="pgt">👥 PERSONAJES</h2></div><div id="skins"></div></div>
+        <button id="pjmore">▼ Más abajo: personajes GRATIS y ganables</button>
         <div hidden><div id="netsoon"></div><p id="netmsg"></p><button id="online" hidden></button></div>
       </section>
       <section class="pg" id="pgshop">
@@ -5751,6 +5756,11 @@ const SOON_SVG = [
   '<path d="M16 4l8 12h16l8-12 2 16-6 6H20l-6-6z"/><path d="M22 16h20v14H22z"/><path d="M14 30h36l6 30H8z"/>',
   '<path d="M24 14h16v12H24z"/><path d="M28 4h8v10h-8z"/><path d="M18 26h28v20H18z"/><path d="M6 24l12 4v6L4 32zM58 24l-12 4v6l14-2zM6 40l12-2v6L6 48zM58 40l-12-2v6l12 4z"/><path d="M22 46h8v14h-8zM34 46h8v14h-8z"/>',
 ].map(d => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#0a0710">' + d + '</g></svg>'));
+{ const sc = $('pjscroll'), mb = $('pjmore');
+  // se esconde en cuanto la sección de gratis ya se alcanza a ver (o si ya bajaste)
+  window.pjMoreUpd = () => { const t = [...document.querySelectorAll('#skins .pjsec')][1], r = sc.getBoundingClientRect(); mb.classList.toggle('off', sc.scrollTop > 40 || !t || t.getBoundingClientRect().top < r.bottom - 70); };
+  sc.addEventListener('scroll', pjMoreUpd, { passive: true }); addEventListener('resize', () => setTimeout(pjMoreUpd, 100));
+  mb.onclick = () => { initAudio(); sfx.click(); const t = [...document.querySelectorAll('#skins .pjsec')][1]; if (t) sc.scrollTo({ top: t.offsetTop - sc.offsetTop - 4, behavior: 'smooth' }); }; }
 function renderSkins() {
   const el = $('skins'); if (!el) return;
   const base = { body: PCOLORS[0], head: '#f0d2a8', legs: '#2a2a35', eyes: '#1a1a1a', gun: 18 };
@@ -6031,7 +6041,7 @@ function goPage(k, quiet) {
   tabs.forEach((t, i) => t.classList.toggle('on', i === k));
   $('carprev').style.visibility = k ? 'visible' : 'hidden'; $('carnext').style.visibility = k < NPG - 1 ? 'visible' : 'hidden';
   if (k === 2) { renderShop(); renderOffers(); }
-  if (k === 1) renderSkins();
+  if (k === 1) { renderSkins(); setTimeout(pjMoreUpd, 60); }
 }
 const goSlide = goPage; // nombre viejo (pruebas)
 tabs.forEach(t => t.onclick = () => { initAudio(); goPage(+t.dataset.pg); });
