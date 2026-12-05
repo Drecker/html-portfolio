@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.45.4">
+<meta name="game-version" content="1.45.5">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -285,7 +285,6 @@
   .pprem button{display:block;width:100%;margin:8px 0 0}.pown{margin-top:8px;text-align:center;font-family:'Bungee','Arial Black',sans-serif;color:#7ad34a}
   @media (orientation:portrait){.pcmp{grid-template-columns:1fr}.pprem{order:-1}}
   .pnote{margin:8px 0 0;font-size:12px;color:#ffe9a0}.plv{margin-top:8px;font-size:12px;opacity:.85}
-  .webnote{grid-column:1/-1;margin:0 0 8px;text-align:center;font:700 13px -apple-system,Roboto,sans-serif;color:#cfefff}
   .prow{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;max-width:640px;margin:0 auto 5px}
   .prow .pl{font-family:'Bungee','Arial Black',sans-serif;color:#ffd75a;text-align:center;font-size:15px}.prow.lock .pl{color:#6a5a7a}
   .prow .pc{display:flex;align-items:center;justify-content:space-between;gap:4px;border-radius:10px;padding:5px 8px;font:800 12px -apple-system,Roboto,sans-serif;color:#f3e9d8;background:#2a2016;border:1px solid #6a4e2a}
@@ -5801,7 +5800,7 @@ const offerCard = (id, cls) => { const pr = PRODUCTS[id]; return `<div class="of
 function renderOffers() {
   const el = $('offers'); if (!el) return;
   const web = !MON.on, card = (id, cls) => web ? offerCard(id, cls).replace(/<button data-buy="[^"]*">[^<]*<\/button>/, '<button class="sec" disabled>📱 EN LA APP</button>') : offerCard(id, cls);
-  let h = '<h3>💎 OFERTAS</h3>' + (web ? '<p class="webnote">📱 Las compras se hacen en la <b>app de Android</b> de Zombichos. Aquí puedes ver lo que trae:</p>' : '');
+  let h = '<h3>💎 OFERTAS</h3>';
   if (!save.owned.includes('paquete_inicio')) h += card('paquete_inicio', 'hot');
   const fl = Math.max(0, MON.freeLeft());
   if (!web) h += `<div class="offer free"><div class="oi">📺</div><div class="ob"><div class="on">Monedas gratis</div><div class="od">Mira un anuncio: +${MON_CFG.freeCoins} 🪙 · te quedan ${fl} hoy</div></div><button class="adbtn" id="freecoins" ${fl ? '' : 'disabled'}>${fl ? '▶ VER' : 'MAÑANA'}</button></div>`;
