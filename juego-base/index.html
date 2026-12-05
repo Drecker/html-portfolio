@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.44.0">
+<meta name="game-version" content="1.44.1">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -336,8 +336,10 @@
   .skin .ab b{font-family:'Bungee','Arial Black',sans-serif;font-size:11px;color:#7ad3ff;white-space:nowrap}.skin .ab span{font-size:10px;font-weight:700;color:#e6f6ff;line-height:1.15;text-align:left}
   .skin .ab .ico{width:18px;height:18px}
   .pjsec{grid-column:1/-1;text-align:center;font-family:'Bungee','Arial Black',sans-serif;color:#ffcf4a;font-size:clamp(14px,4vmin,20px);margin:8px 0 0;text-shadow:0 2px 0 #000}
-  .pjsec.mx{position:relative;padding:18px 0 4px;margin-top:6px;color:#fff;font-size:clamp(17px,5vmin,26px);letter-spacing:1px;border-radius:14px;background:linear-gradient(90deg,#0b7a3a 0 33%,#3a2a1a 33% 67%,#b81c2a 67%);text-shadow:0 3px 0 #000,0 0 12px rgba(0,0,0,.6)}
-  .pjsec.mx:before{content:'';position:absolute;left:0;right:0;top:0;height:16px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,#e63e7a 0 30px,#ffcf2e 30px 60px,#2fb36b 60px 90px,#2f8be6 90px 120px,#ff7a1a 120px 150px);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+  .pjsec.mx{position:relative;overflow:hidden;padding:18px 0 6px;margin-top:6px;color:#ffcf4a;font-size:clamp(17px,5vmin,26px);letter-spacing:1px;border-radius:14px;background:linear-gradient(180deg,#3a2c1e,#2a2016);border:2px solid #6a4e2a;box-shadow:0 4px 0 rgba(0,0,0,.35);text-shadow:0 3px 0 #000}
+  .pjsec.mx:after{content:'';position:absolute;left:50%;bottom:0;width:min(60%,320px);height:4px;transform:translateX(-50%);border-radius:4px 4px 0 0;background:linear-gradient(90deg,#1f9a52 0 33%,#f3e9d8 33% 67%,#d83a3a 67%);opacity:.85}
+  .pjsec.mx small{color:#f3e9d8}
+  .pjsec.mx:before{content:'';position:absolute;left:0;right:0;top:0;height:16px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,#e63e7a 0 30px,#ffcf2e 30px 60px,#2fb36b 60px 90px,#2f8be6 90px 120px,#ff7a1a 120px 150px);opacity:.55;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
   .pjsec small{display:block;font-family:inherit;font-size:11px;font-weight:700;opacity:.85;letter-spacing:0;font-family:-apple-system,Roboto,sans-serif}
   .skin.mx{border-color:#c9a23a}
   .skin.soon{opacity:.85;border-style:dashed;border-color:#4a3a5a;background:linear-gradient(180deg,#221a2a,#15101a)}
@@ -5739,7 +5741,10 @@ function renderSkins() {
   h += `</div><div class="pjsec">PRÓXIMAMENTE</div><div class="pjrow">`;
   for (const src of SOON_SVG) h += `<div class="skin soon"><img alt="" src="${src}"><div class="sn">???</div><div class="sd">Muy pronto…</div><div class="sb"><button class="sec" disabled>🔒 PRÓXIMAMENTE</button></div></div>`;
   h += '</div>';
+  // conserva hasta dónde había deslizado cada fila (si no, al redibujar regresaba al primer personaje)
+  const keep = [...el.querySelectorAll('.pjrow')].map(r => r.scrollLeft), pg = el.closest('.pgscroll'), top = pg ? pg.scrollTop : 0;
   el.innerHTML = h;
+  el.querySelectorAll('.pjrow').forEach((r, i) => { r.scrollLeft = keep[i] || 0; }); if (pg) pg.scrollTop = top;
   el.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); save.skin = b.dataset.use; persist(); renderSkins(); });
   el.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); openPreview(b.dataset.pv); });
   el.querySelectorAll('[data-coin]').forEach(b => b.onclick = () => { const k = SKINS.find(x => x.id === b.dataset.coin); if (!k || save.coins < k.coins) return; save.coins -= k.coins; save.skins.push(k.id); save.skin = k.id; persist(); initAudio(); sfx.buy(); refreshCoins(); renderSkins(); renderShop(); });
@@ -5978,7 +5983,7 @@ $('carprev').onclick = () => { initAudio(); goPage(pageNow - 1); };
 $('carnext').onclick = () => { initAudio(); goPage(pageNow + 1); };
 { // deslizar con el dedo (el carrusel de mapas tiene su propio deslizamiento)
   let sw = null;
-  const start = (x, y, t) => { if (t.closest && t.closest('#maps, button, kbd')) return; sw = { x, y, dx: 0, h: null }; };
+  const start = (x, y, t) => { if (t.closest && t.closest('#maps, .pjrow, button, kbd')) return; sw = { x, y, dx: 0, h: null }; };
   const move = (x, y, e) => {
     if (!sw) return; sw.dx = x - sw.x; const dy = y - sw.y;
     if (sw.h === null && Math.hypot(sw.dx, dy) > 10) sw.h = Math.abs(sw.dx) > Math.abs(dy) * 1.3;
