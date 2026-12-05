@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.45.5">
+<meta name="game-version" content="1.46.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -5364,7 +5364,7 @@ function renderDaily() {
 // Se activa cuando pongas los IDs de Play Console en PGS_CFG (ver app-android/LEEME.md). Mientras, no hace nada.
 const PGS_CFG = { enabled: false, board: '', ach: {} }; // board: ID del récord de puntos; ach: { g1: 'CgkI...', ... }
 const PGS = (() => {
-  const C = window.Capacitor, G = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins.PlayGames;
+  const C = window.Capacitor, G = C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'android' && C.Plugins.PlayGames; // solo Android
   const on = !!(G && PGS_CFG.enabled);
   let ok = false;
   async function init() {
@@ -5519,14 +5519,16 @@ function go(id) {
   if (id === 'menu') requestAnimationFrame(() => { goPage(pageNow, true); goMap(mapNow, true); });
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); go(b.dataset.go); });
-// ---------- Ventas dentro de la app: anuncios (AdMob) y compras (Google Play) ----------
-// Solo funcionan dentro de la app de Android (Capacitor). En la web no hay compras ni anuncios,
+// ---------- Ventas dentro de la app: anuncios (AdMob) y compras (Google Play / App Store) ----------
+// Solo funcionan dentro de la app de Android o iPhone (Capacitor). En la web no hay compras ni anuncios,
 // salvo si la dirección trae ?prueba (todo se simula y no se cobra nada: sirve para probar).
 const MON_CFG = {
   // IDs de AdMob: ahora son los de PRUEBA de Google. Cámbialos por los de tu cuenta de AdMob antes de publicar
   // (y pon testing: false). El ID de la APP va en app-android/android/app/src/main/AndroidManifest.xml.
+  // El ID de la APP de iPhone va en app-android/ios/App/App/Info.plist (GADApplicationIdentifier).
   rewarded: 'ca-app-pub-3940256099942544/5224354917',
   interstitial: 'ca-app-pub-3940256099942544/1033173712',
+  ios: { rewarded: 'ca-app-pub-3940256099942544/1712485313', interstitial: 'ca-app-pub-3940256099942544/4411468910' },
   testing: true,
   freeCoins: 200, freePerDay: 5, // monedas gratis por ver un anuncio (máximo 5 al día)
   interEvery: 3,                 // anuncio entre partidas: 1 de cada 3 partidas (nunca si compraste "Sin anuncios")
@@ -5670,6 +5672,8 @@ let lastRunTime = 0, lastEarned = 0, reviveT = null;
 function toastMsg(t, secs) { const el = $('buymsg'); el.textContent = t; el.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => { el.hidden = true; }, (secs || 2.6) * 1000); }
 const MON = (() => {
   const C = window.Capacitor, native = !!(C && C.isNativePlatform && C.isNativePlatform());
+  const ios = native && C.getPlatform && C.getPlatform() === 'ios';
+  const AD = ios ? Object.assign({}, MON_CFG, MON_CFG.ios) : MON_CFG; // IDs de anuncios según el teléfono
   const sim = !native && /[?&]prueba\b/.test(location.search), on = native || sim;
   const AdMob = native ? C.Plugins.AdMob : null, Pay = native ? C.Plugins.NativePurchases : null;
   const prices = {};
@@ -5688,6 +5692,7 @@ const MON = (() => {
     renderOffers(); renderSkins();
     if (!native) return;
     try {
+      if (ios) { try { const st = await AdMob.trackingAuthorizationStatus(); if (st && st.status === 'notDetermined') await AdMob.requestTrackingAuthorization(); } catch (e) { } } // aviso de Apple (ATT)
       await AdMob.initialize({ initializeForTesting: MON_CFG.testing });
       try { const ci = await AdMob.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await AdMob.showConsentForm(); } catch (e) { }
       ready = true;
@@ -5715,12 +5720,12 @@ const MON = (() => {
   async function buy(id) {
     const pr = PRODUCTS[id]; if (!pr || busy) return;
     if (sim) { if (confirm('COMPRA DE PRUEBA (no se cobra nada)\n\n' + pr.nm + ' · ' + price(id))) grant(id); return; }
-    if (!native) { toastMsg('📱 Las compras están en la app de Android'); return; }
+    if (!native) { toastMsg('📱 Las compras están en la app (Android y iPhone)'); return; }
     busy = true;
     try { const t = await Pay.purchaseProduct({ productIdentifier: id, productType: 'inapp', isConsumable: !!pr.cons }); handleTx(Object.assign({ productIdentifier: id, purchaseState: '1' }, t || {}), false); }
     catch (e) {
       const m = String((e && (e.code || e.message)) || e);
-      if (/PENDING/i.test(m)) toastMsg('⏳ Tu pago está pendiente (OXXO / efectivo). En cuanto se confirme, te llega solito.', 6);
+      if (/PENDING/i.test(m)) toastMsg(ios ? '⏳ Tu compra está pendiente de aprobación. En cuanto se confirme, te llega solita.' : '⏳ Tu pago está pendiente (OXXO / efectivo). En cuanto se confirme, te llega solito.', 6);
       else if (/ALREADY_OWNED/i.test(m)) restore(true);
       else if (!/cancel/i.test(m)) toastMsg('⚠️ No se pudo completar la compra');
     }
@@ -5738,7 +5743,7 @@ const MON = (() => {
     persist();
     if (pr.cons && tok) consume(tok);
   }
-  function consume(tok) { if (Pay && Pay.consumePurchase) Pay.consumePurchase({ purchaseToken: tok }).catch(() => { }); }
+  function consume(tok) { if (ios) return; /* en iPhone la App Store cierra la compra sola */ if (Pay && Pay.consumePurchase) Pay.consumePurchase({ purchaseToken: tok }).catch(() => { }); }
   async function syncPurchases(quiet) { // revisa lo que Google Play dice que ya pagaste
     if (!native) return 0;
     let n = 0;
@@ -5747,7 +5752,7 @@ const MON = (() => {
   }
   async function restore(fromBuy) {
     if (sim) { toastMsg('✅ Compras restauradas (prueba)'); return; }
-    if (!native) { toastMsg('📱 Las compras están en la app de Android'); return; }
+    if (!native) { toastMsg('📱 Las compras están en la app (Android y iPhone)'); return; }
     try { if (Pay.restorePurchases) await Pay.restorePurchases(); } catch (e) { }
     for (const id of save.owned) { const pr = PRODUCTS[id]; if (pr && pr.noAds) save.noAds = true; for (const k of (pr && pr.skins) || []) if (!save.skins.includes(k)) save.skins.push(k); }
     const n = await syncPurchases(true); persist(); refreshCoins(); renderOffers(); renderSkins(); renderShop();
@@ -5758,7 +5763,7 @@ const MON = (() => {
     try {
       if (sim) { adThisRun = true; return await simAd(); }
       if (!native || !ready) { toastMsg('⚠️ No hay anuncio disponible ahorita'); return false; }
-      await AdMob.prepareRewardVideoAd({ adId: MON_CFG.rewarded, isTesting: MON_CFG.testing });
+      await AdMob.prepareRewardVideoAd({ adId: AD.rewarded, isTesting: MON_CFG.testing });
       let got = false; const h = await AdMob.addListener('onRewardedVideoAdReward', () => { got = true; });
       const closed = untilEvent('onRewardedVideoAdDismissed', 120000);
       const r = await AdMob.showRewardVideoAd(); if (r) got = true;
@@ -5778,7 +5783,7 @@ const MON = (() => {
     (async () => {
       try {
         if (sim) await simAd();
-        else if (ready) { await AdMob.prepareInterstitial({ adId: MON_CFG.interstitial, isTesting: MON_CFG.testing }); const closed = untilEvent('interstitialAdDismissed', 90000); await AdMob.showInterstitial(); await closed; }
+        else if (ready) { await AdMob.prepareInterstitial({ adId: AD.interstitial, isTesting: MON_CFG.testing }); const closed = untilEvent('interstitialAdDismissed', 90000); await AdMob.showInterstitial(); await closed; }
       } catch (e) { }
       next();
     })();

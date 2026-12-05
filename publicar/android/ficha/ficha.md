@@ -116,7 +116,7 @@ Los paquetes de monedas y el `pack_antijefe` son **consumibles** (se pueden comp
 2. Agrega la app (Android, "Zombichos: Horda Mutante"). Te da un **ID de app** (`ca-app-pub-XXXX~YYYY`).
 3. Crea 2 bloques de anuncios: **Bonificado** (videos con premio) e **Intersticial** (entre partidas). Cada uno te da un ID `ca-app-pub-XXXX/ZZZZ`.
 4. Cambia los IDs de PRUEBA por los tuyos:
-   - `juego-base/index.html` → `MON_CFG.rewarded`, `MON_CFG.interstitial` y pon `testing: false`.
+   - `juego-base/index.html` → `MON_CFG.rewarded`, `MON_CFG.interstitial` y pon `testing: false` (los de iPhone van en `MON_CFG.ios`, ver `publicar/apple/LEEME.md`).
    - `app-android/android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID`.
 5. **app-ads.txt:** AdMob pide un archivo `app-ads.txt` en la raíz del sitio de desarrollador que pongas en Play Console. Como el repo vive en `drecker.github.io/html-portfolio`, hay que crear el repo `Drecker/drecker.github.io` (sitio raíz) con el archivo `app-ads.txt` que te da AdMob, y poner `https://drecker.github.io` como sitio web en la ficha. Sin esto los anuncios funcionan, pero AdMob paga menos.
 6. **Nunca** des clic a tus propios anuncios reales (Google puede cerrar la cuenta). Para probar, usa los IDs de prueba o registra tu teléfono como dispositivo de prueba en AdMob.
@@ -126,7 +126,7 @@ Los paquetes de monedas y el `pack_antijefe` son **consumibles** (se pueden comp
 |---|---|
 | icono_512.png | Ícono de la app (512×512) |
 | imagen_destacada_1024x500.png | Imagen destacada / Feature graphic (1024×500) |
-| captura_1_horda … captura_7_diario (1920×1080) | Capturas de pantalla de teléfono y tableta, en este orden: horda, jefe, cartas, personajes, Mastodonte, pase, premio diario. Ya traen texto grande arriba (se leen en la tienda). |
+| ../capturas/01_katana … 08_diario (1920×1080) | Capturas de pantalla de teléfono y tableta (están en `publicar/android/capturas/`), en este orden: katana, horda, jefe, personajes, cartas, Mastodonte, pase, premio diario. Ya traen texto grande arriba (se leen en la tienda). |
 | icono_alt_luchador.png / icono_alt_zombi_charro.png (512×512) | Íconos alternativos para el **experimento de ficha** (Play Console > Crecimiento > Experimentos de ficha de la tienda): prueba el ícono actual contra uno de estos durante 2–4 semanas y quédate con el que más instale. |
 | promo_personajes_vertical.png (1080×1920) | Para TikTok / historias / anuncios, no va en Play Console |
 

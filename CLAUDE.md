@@ -11,7 +11,7 @@ Este repositorio es el portafolio de Saúl y contiene un juego de zombis para iP
 
 Si el dueño pide un cambio sin decir a cuál versión, **aplícalo solo en `juego/`**.
 
-`app-android/` es el proyecto de Capacitor que mete `juego-base/` dentro de una app de Android (instrucciones en `app-android/LEEME.md`, textos de la ficha en `app-android/tienda/ficha.md`). La política de privacidad de la app está en `privacidad/index.html`. Si cambias `juego-base/`, sube también `versionCode` en `app-android/android/app/build.gradle` cuando se vaya a mandar una versión nueva a Google Play.
+`app-android/` es el proyecto de Capacitor que mete `juego-base/` dentro de las apps de Android (`app-android/android/`) y de iPhone (`app-android/ios/`); instrucciones en `app-android/LEEME.md`. Todo lo que se sube a las tiendas (APK/AAB, capturas, íconos, textos de las fichas y guías) está en `publicar/android/` y `publicar/apple/` (ver `publicar/LEEME.md`). La política de privacidad de la app está en `privacidad/index.html`. Si cambias `juego-base/`, sube también `versionName` en `app-android/android/app/build.gradle`, `version` en `app-android/package.json` y `MARKETING_VERSION` en `app-android/ios/App/App.xcodeproj/project.pbxproj`; cuando se vaya a mandar una versión nueva a las tiendas, sube `versionCode` / `CURRENT_PROJECT_VERSION`, recompila y deja el APK/AAB nuevos en `publicar/android/`.
 
 ## Cómo hacer un cambio en la versión de la comunidad
 
