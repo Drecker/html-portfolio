@@ -14,6 +14,6 @@ El crítico dijo que los infectados especiales (Panzón, Gritón, Jalador, Jinet
 - Quitar textos/funciones que solo sirven en la web (ya se ocultan con `.webonly`, pero se pueden borrar del build de la app).
 
 ## 33. Inglés
-- Traducir el juego y hacer la ficha en inglés (la de portugués ya está en `tienda/ficha.md`).
+- Traducir el juego y hacer la ficha en inglés (la de portugués ya está en `publicar/android/ficha/ficha.md`).
 
 ## 5. Antes de lanzar (checklist en `LEEME.md`, sección "Checklist de lanzamiento")
