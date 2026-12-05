@@ -20,7 +20,7 @@ android {
         applicationId "io.github.drecker.zombichos"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.45.4"
+        versionName "1.45.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
