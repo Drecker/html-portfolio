@@ -2,11 +2,8 @@
 
 Ideas del crítico (lista del 4-dic-2026) que el dueño pidió **guardar** para cuando empecemos a pulir. No están implementadas.
 
-## 39. Reforzar la identidad de los zombis
-El crítico dijo que los infectados especiales (Panzón, Gritón, Jalador, Jinete, Mastodonte) se parecen demasiado en concepto a los de otros juegos de zombis famosos. Para pulir:
-- Darles un toque mexicano/propio a cada uno (ropa, accesorios, sonidos, nombres) para que se reconozcan como "de Zombichos".
-- Revisar que ninguno copie diseño, nombre o comportamiento exacto de otro juego.
-- Opcional: una "ficha" de cada zombi en Cómo jugar con su dibujo.
+## 39. Reforzar la identidad de los zombis ✅ (hecho en v1.47.0)
+Los especiales ya tienen look, frases y detalles propios: Panzón piñata, La Llorona, El Lazador (charro con reata), El Chaneque y el Mastodonte albañil.
 
 ## 40. Limpieza del código de la app
 - Quitar de la app el código del modo en línea que está oculto ("Próximamente") y `peerjs.min.js`, mientras no se active (app más ligera y menos permisos que explicar).

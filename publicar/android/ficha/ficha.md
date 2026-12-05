@@ -12,7 +12,7 @@ Sobrevive a la horda zombi, mejora tus armas y vence a jefes gigantes.
 Zombichos es un juego de acción con vista desde arriba: mueves a tu personaje con un dedo y apuntas con el otro. Sobrevive oleada tras oleada de zombis cada vez más rápidos, fuertes y raros.
 
 🧟 ZOMBIS PARA TODOS LOS GUSTOS
-Corredores, brutos, escupidores, bombitas que explotan, curanderos que reviven a la horda… y los infectados especiales: el Panzón, el Gritón, el Jalador, el Jinete y el gigantesco Mastodonte.
+Corredores, brutos, escupidores, bombitas que explotan, curanderos que reviven a la horda… y los infectados especiales con sabor mexicano: el Panzón (¡una piñata zombi que revienta!), La Llorona, El Lazador con su reata, El Chaneque que se te sube encima y el Mastodonte, un albañil gigante que avienta ladrillos.
 
 ☠️ JEFES ÉPICOS
 Cada 10 oleadas llega un jefe con fases, ataques en el suelo que tienes que esquivar y refuerzos.
@@ -143,7 +143,7 @@ A horda mutante chegou e só você pode detê-la!
 Zombichos é um jogo de ação com visão de cima: mova seu personagem com um dedo e mire com o outro. Sobreviva a ondas e mais ondas de zumbis cada vez mais rápidos, fortes e esquisitos.
 
 🧟 ZUMBIS PARA TODOS OS GOSTOS
-Corredores, brutamontes, cuspidores, bombinhas que explodem, curandeiros que revivem a horda… e os infectados especiais, incluindo o gigantesco Mastodonte.
+Corredores, brutamontes, cuspidores, bombinhas que explodem, curandeiros que revivem a horda… e os infectados especiais com sabor mexicano: o Panzón (uma piñata zumbi que explode!), La Llorona, o Laçador com seu laço, o Chaneque que pula em você e o Mastodonte, um pedreiro gigante que arremessa tijolos.
 
 ☠️ CHEFES ÉPICOS
 A cada 10 ondas chega um chefe com fases, ataques no chão que você precisa desviar e reforços.
