@@ -1,9 +1,9 @@
-# Android · Google Play (v1.48.0)
+# Android · Google Play (v1.49.0)
 
 | Archivo | Para qué |
 |---|---|
-| `Zombichos-v1.48.0-prueba.apk` | Instálalo directo en un teléfono Android para probar (abre el archivo y acepta "instalar apps de fuentes desconocidas"). Trae **anuncios de prueba** de Google y compras de prueba; no sirve para la tienda. |
-| `Zombichos-v1.48.0-sin-firmar.aab` | El paquete para Google Play, **sin firmar**. Play Console lo rechaza hasta que lo firmes con tu llave de subida (abajo). |
+| `Zombichos-v1.49.0-prueba.apk` | Instálalo directo en un teléfono Android para probar (abre el archivo y acepta "instalar apps de fuentes desconocidas"). Trae **anuncios de prueba** de Google y compras de prueba; no sirve para la tienda. |
+| `Zombichos-v1.49.0-sin-firmar.aab` | El paquete para Google Play, **sin firmar**. Play Console lo rechaza hasta que lo firmes con tu llave de subida (abajo). |
 | `capturas/01…08.png` (1920×1080) | Capturas de teléfono y tableta, en orden: katana, horda, jefe, personajes, cartas, Mastodonte, pase, premio diario. |
 | `ficha/icono_512.png` | Ícono de la app (512×512). |
 | `ficha/imagen_destacada_1024x500.png` | Imagen destacada (Feature graphic). |
@@ -18,7 +18,7 @@ La llave de subida **nunca** se sube a GitHub. Opción fácil (sale firmado dire
 
 O firma este mismo archivo con Java:
 ```bash
-jarsigner -keystore zombichos-upload.jks Zombichos-v1.48.0-sin-firmar.aab zombichos
+jarsigner -keystore zombichos-upload.jks Zombichos-v1.49.0-sin-firmar.aab zombichos
 ```
 
 ## Antes de publicar (resumen; la lista completa está en `app-android/LEEME.md`)
