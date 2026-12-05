@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.44.1">
+<meta name="game-version" content="1.45.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -268,7 +268,24 @@
   #passov{position:fixed;inset:0;z-index:60;background:#140e09;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
   #passov[hidden]{display:none!important}#passov .phead{display:flex;align-items:center;justify-content:space-between}#passov h2{margin:0;font-size:clamp(15px,4.5vmin,24px)}
   #passov .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
-  #passhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:6px 0;font:800 12px -apple-system,Roboto,sans-serif;color:#eadcff}
+  #passhead{max-width:720px;margin:6px auto 10px;font:800 12px -apple-system,Roboto,sans-serif;color:#eadcff;text-align:center}
+  .psteps{display:flex;align-items:stretch;justify-content:center;gap:6px;margin-bottom:10px}
+  .psteps>div{flex:1;max-width:190px;background:#2a1f3a;border:2px solid #6a4e9a;border-radius:12px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .psteps i{font-style:normal;font-size:24px}.psteps b{font-family:'Bungee','Arial Black',sans-serif;color:#fff;font-size:12px}.psteps span{font-size:11px;opacity:.85;line-height:1.2}
+  .psteps em{align-self:center;font-style:normal;color:#ffd75a;font-size:18px}
+  .pcmp{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;align-items:stretch}
+  .pcmp>div{position:relative;border-radius:14px;padding:10px 10px 12px;text-align:left}
+  .pcmp h4{margin:0 0 4px;font-family:'Bungee','Arial Black',sans-serif;font-size:15px}
+  .pcmp ul{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.5}
+  .pfree{background:#2a2016;border:2px solid #6a4e2a;color:#d8c8a8}.pfree h4{color:#d8c8a8}
+  .pprem{background:linear-gradient(135deg,#5a3c0c,#2a1a08);border:3px solid #ffd75a;color:#fff3d0;box-shadow:0 0 18px rgba(255,215,90,.35)}.pprem h4{color:#ffd75a}
+  .pprem .tagx{position:absolute;top:-10px;right:10px;background:#e04a3a;color:#fff;font:800 11px -apple-system,sans-serif;padding:3px 8px;border-radius:8px;box-shadow:0 2px 0 #000;transform:rotate(3deg)}
+  .pbig{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(18px,5vmin,26px);color:#fff}
+  .pplus{margin-top:4px;font-size:13px;color:#ffe9a0}.pplus small{opacity:.8}
+  .pprem button{display:block;width:100%;margin:8px 0 0}.pown{margin-top:8px;text-align:center;font-family:'Bungee','Arial Black',sans-serif;color:#7ad34a}
+  @media (orientation:portrait){.pcmp{grid-template-columns:1fr}.pprem{order:-1}}
+  .pnote{margin:8px 0 0;font-size:12px;color:#ffe9a0}.plv{margin-top:8px;font-size:12px;opacity:.85}
+  .webnote{grid-column:1/-1;margin:0 0 8px;text-align:center;font:700 13px -apple-system,Roboto,sans-serif;color:#cfefff}
   .prow{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;max-width:640px;margin:0 auto 5px}
   .prow .pl{font-family:'Bungee','Arial Black',sans-serif;color:#ffd75a;text-align:center;font-size:15px}.prow.lock .pl{color:#6a5a7a}
   .prow .pc{display:flex;align-items:center;justify-content:space-between;gap:4px;border-radius:10px;padding:5px 8px;font:800 12px -apple-system,Roboto,sans-serif;color:#f3e9d8;background:#2a2016;border:1px solid #6a4e2a}
@@ -366,6 +383,7 @@
   .gc.spec{border-color:#b06ad0;background:#2a1f30}.gc.boss{border-color:#e04a3a;background:#301c18}
   .gc .pt{width:62px;height:62px;flex:0 0 62px;object-fit:contain;border-radius:10px;background:radial-gradient(circle at 50% 75%,rgba(255,255,255,.1),transparent 70%)}
   .gc .pt.w{image-rendering:pixelated;object-fit:contain;padding:6px;box-sizing:border-box}
+  .gc .pt.hid{filter:brightness(0);opacity:.75}.gc.hid{border-style:dashed;opacity:.85}.gc.hid .gn{color:#8a7a6a!important;letter-spacing:2px}
   .gc .pt.e{display:flex;align-items:center;justify-content:center;font-size:36px}
   .gc .gb{flex:1;min-width:0}
   .gc .gn{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(12px,3.4vmin,15px);color:#e8ff9a;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.1}
@@ -488,7 +506,7 @@
         <p class="small" id="best"></p>
       </section>
       <section class="pg" id="pgnet">
-        <div class="pgscroll"><div id="skinhead"><h2 class="pgt">👥 PERSONAJES</h2><p class="small">Todos ruedan para esquivar; cada uno tiene su HABILIDAD única. Toca ▶ para verla</p></div><div id="skins"></div></div>
+        <div class="pgscroll"><div id="skinhead"><h2 class="pgt">👥 PERSONAJES</h2></div><div id="skins"></div></div>
         <div hidden><div id="netsoon"></div><p id="netmsg"></p><button id="online" hidden></button></div>
       </section>
       <section class="pg" id="pgshop">
@@ -1116,6 +1134,7 @@ function loadSave() {
   d.pass = d.pass && d.pass.s === PASS_SEASON ? d.pass : { s: PASS_SEASON, xp: 0, prem: !!(d.owned || []).includes('pase_temporada_' + PASS_SEASON), f: [], p: [] };
   d.abDay = d.abDay || '';
   d.daily = d.daily && typeof d.daily === 'object' ? d.daily : { last: '', streak: 0 }; d.dm = d.dm && d.dm.list ? d.dm : { d: '', list: [] }; d.ach = Array.isArray(d.ach) ? d.ach : []; d.achSeen = Array.isArray(d.achSeen) ? d.achSeen : [];
+  d.seen = Array.isArray(d.seen) ? d.seen : null; // zombis y jefes que ya te salieron (guía "por descubrir"); null = rellenar con tu avance
   d.tokens = Array.isArray(d.tokens) ? d.tokens : []; d.paidCoins = d.paidCoins | 0; // compras ya entregadas y monedas pagadas con dinero
   return d;
 }
@@ -3227,7 +3246,7 @@ function update(dt) {
 
 // Animaciones que corren en todos los teléfonos (partículas, textos, rastros)
 function cosmetic(dt) {
-  earnTick(); perfTick();
+  earnTick(); perfTick(); seenTick(dt);
   for (const pl of players) if (pl.salsaT > 0) { // rastro de salsa del Taquero (lo ven todos)
     if (isClient()) pl.salsaT -= dt;
     if (Math.random() < 0.8) addP(pl.x + rand(-8, 8), pl.y + rand(-4, 4), rand(-15, 15), rand(-15, 15), 0.9, Math.random() < 0.5 ? '#d8261a' : '#ff8a1a', 5);
@@ -5323,13 +5342,23 @@ function claimPass(i, prem) {
 }
 function renderPassBar() {
   const el = $('passbar'); if (!el) return; const L = passLevel(), xp = save.pass.xp - L * PASS_XP;
-  el.innerHTML = `<div class="pi">🏅</div><div class="pb"><b>PASE · TEMPORADA 1</b> · nivel ${L}/${PASS_LV}${save.pass.prem ? ' · ⭐ PREMIUM' : ''}<div class="bar"><i style="width:${L >= PASS_LV ? 100 : xp}%"></i></div>${passClaimable() ? '¡Tienes premios para reclamar!' : 'Juega partidas para subir de nivel'}</div><button id="passopen">${passClaimable() ? '🎁 RECLAMAR' : 'VER'}</button>`;
+  el.innerHTML = `<div class="pi">🏅</div><div class="pb"><b>PASE · TEMPORADA 1</b> · nivel ${L}/${PASS_LV}${save.pass.prem ? ' · ⭐ PREMIUM' : ''}<div class="bar"><i style="width:${L >= PASS_LV ? 100 : xp}%"></i></div>${passClaimable() ? '¡Tienes premios para reclamar!' : save.pass.prem ? 'Juega partidas para subir de nivel' : 'Premios gratis en cada nivel · ⭐ Premium: ' + passTotals().x + ' veces más + Bazuca'}</div><button id="passopen">${passClaimable() ? '🎁 RECLAMAR' : 'VER'}</button>`;
   $('passopen').onclick = () => { initAudio(); sfx.click(); renderPass(); $('passov').hidden = false; };
 }
+function passTotals() {
+  let fr = 0, pr = 0; for (let i = 1; i <= PASS_LV; i++) { fr += passFree(i); const r = passPrem(i); if (r !== 'sbaz') pr += r; }
+  const baz = (UPGRADES.find(u => u.id === 'sbaz') || {}).cost || 30000;
+  return { fr, pr, baz, x: Math.round((pr + baz) / fr) };
+}
 function renderPass() {
-  const L = passLevel();
-  $('passhead').innerHTML = `<span>Nivel <b>${L}</b>/${PASS_LV} · ${fmt(save.pass.xp)} pts · sube jugando (oleadas, jefes y bajas)</span>` +
-    (save.pass.prem ? '<span>⭐ Tienes el Pase Premium</span>' : MON.on ? `<button data-buy="pase_temporada_1">⭐ PREMIUM ${MON.price('pase_temporada_1')}</button>` : '<span>⭐ El Pase Premium está en la app</span>');
+  const L = passLevel(), T = passTotals(), prem = save.pass.prem;
+  const buy = prem ? '<div class="pown">⭐ ¡Ya tienes el Premium!</div>' : MON.on ? `<button data-buy="pase_temporada_1">⭐ QUIERO EL PREMIUM · ${MON.price('pase_temporada_1')}</button>` : '<button class="sec" disabled>📱 Se compra en la app</button>';
+  $('passhead').innerHTML = `<div class="psteps"><div><i>🎮</i><b>JUEGA</b><span>Oleadas, jefes y zombis te dan puntos</span></div><em>➜</em><div><i>⭐</i><b>SUBE DE NIVEL</b><span>20 niveles en la temporada</span></div><em>➜</em><div><i>🎁</i><b>RECLAMA</b><span>Un premio en cada nivel</span></div></div>
+    <div class="pcmp"><div class="pfree"><h4>GRATIS</h4><div class="pbig">🪙 ${fmt(T.fr)}</div><ul><li>✔ Un premio en cada nivel</li><li>✔ Para todos</li></ul></div>
+    <div class="pprem ${prem ? 'own' : ''}"><span class="tagx">¡VALE ${T.x} VECES MÁS!</span><h4>⭐ PREMIUM</h4><div class="pbig">🪙 ${fmt(T.pr)}</div><div class="pplus">+ 🚀 <b>Empieza con Bazuca</b> para siempre <small>(vale ${fmt(T.baz)} 🪙)</small></div>
+    <ul><li>✔ Además de los premios gratis</li><li>✔ Cuenta los niveles que ya subiste</li><li>✔ Un solo pago, sin suscripción</li></ul>${buy}</div></div>
+    ${prem ? '' : `<p class="pnote">💡 Todo junto vale más de ${fmt(T.pr + T.baz)} 🪙. El Cofre de 15,000 🪙 cuesta $99.</p>`}
+    <div class="plv">Tu nivel: <b>${L}</b>/${PASS_LV} · ${fmt(save.pass.xp)} pts</div>`;
   let h = '<div class="prow"><span></span><b style="text-align:center;color:#d8c8a8">GRATIS</b><b style="text-align:center;color:#ffd75a">⭐ PREMIUM</b></div>';
   for (let i = 1; i <= PASS_LV; i++) {
     const ok = i <= L, f = save.pass.f.includes(i), pp = save.pass.p.includes(i), r = passPrem(i);
@@ -5344,9 +5373,9 @@ function renderPass() {
 }
 let shopTab = 'up';
 function setShopTab(t) {
-  shopTab = MON.on ? t : 'up';
-  $('stup').hidden = shopTab !== 'up'; $('stbuy').hidden = shopTab !== 'buy';
-  $('shoptabs').hidden = !MON.on;
+  shopTab = t === 'buy' ? 'buy' : 'up';
+  $('stup').hidden = shopTab !== 'up'; $('stbuy').hidden = shopTab !== 'buy'; $('restore2').hidden = !MON.on;
+  if (shopTab === 'buy') renderOffers();
   [...$('shoptabs').children].forEach(b => b.classList.toggle('on', b.dataset.st === shopTab));
 }
 function renderShop() {
@@ -5702,17 +5731,17 @@ const MON = (() => {
 const offerCard = (id, cls) => { const pr = PRODUCTS[id]; return `<div class="offer ${cls || ''}">${pr.tag ? `<span class="tagx">${pr.tag}</span>` : ''}<div class="oi">${pr.ic}</div><div class="ob"><div class="on">${pr.nm}</div><div class="od">${pr.ds}</div></div><button data-buy="${id}">${MON.price(id)}</button></div>`; };
 function renderOffers() {
   const el = $('offers'); if (!el) return;
-  if (!MON.on) { el.innerHTML = ''; return; }
-  const card = offerCard;
-  let h = '<h3>💎 OFERTAS</h3>';
+  const web = !MON.on, card = (id, cls) => web ? offerCard(id, cls).replace(/<button data-buy="[^"]*">[^<]*<\/button>/, '<button class="sec" disabled>📱 EN LA APP</button>') : offerCard(id, cls);
+  let h = '<h3>💎 OFERTAS</h3>' + (web ? '<p class="webnote">📱 Las compras se hacen en la <b>app de Android</b> de Zombichos. Aquí puedes ver lo que trae:</p>' : '');
   if (!save.owned.includes('paquete_inicio')) h += card('paquete_inicio', 'hot');
   const fl = Math.max(0, MON.freeLeft());
-  h += `<div class="offer free"><div class="oi">📺</div><div class="ob"><div class="on">Monedas gratis</div><div class="od">Mira un anuncio: +${MON_CFG.freeCoins} 🪙 · te quedan ${fl} hoy</div></div><button class="adbtn" id="freecoins" ${fl ? '' : 'disabled'}>${fl ? '▶ VER' : 'MAÑANA'}</button></div>`;
+  if (!web) h += `<div class="offer free"><div class="oi">📺</div><div class="ob"><div class="on">Monedas gratis</div><div class="od">Mira un anuncio: +${MON_CFG.freeCoins} 🪙 · te quedan ${fl} hoy</div></div><button class="adbtn" id="freecoins" ${fl ? '' : 'disabled'}>${fl ? '▶ VER' : 'MAÑANA'}</button></div>`;
   for (const id of ['monedas_2000', 'monedas_6500', 'monedas_15000', 'monedas_40000']) h += card(id);
   if (!save.noAds) h += card('quitar_anuncios');
   if (!save.pass.prem) h += card('pase_temporada_1', 'hot');
   el.innerHTML = h;
   el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); MON.buy(b.dataset.buy); });
+  if (web) return;
   const fc = $('freecoins'); if (fc) fc.onclick = () => { initAudio(); sfx.click(); MON.freeCoins(); };
 }
 // siluetas de los personajes que vienen (todavía sin definir)
@@ -5916,14 +5945,41 @@ const GUIDE = {
 const pips = (n, cls, ic) => `<span class="${cls}">${ic}${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const gcard = (img, name, wave, bars, tip, chips, cls) => `<div class="gc ${cls || ''}">${img}<div class="gb"><div class="gn">${name}${wave ? `<span class="gw">🌊 ${wave}</span>` : ''}</div>${bars ? `<div class="bars">${bars}</div>` : ''}${tip ? `<div class="gt">${tip}</div>` : ''}${chips ? `<div class="chips">${chips}</div>` : ''}</div></div>`;
 let gTab = 'bodega';
+// Guía "por descubrir": cada zombi o jefe aparece oculto hasta que te sale en la pantalla
+const guideKey = (type, map, lookName) => type === 'boss' ? 'boss:' + map + ':' + (lookName && lookName.indexOf('ARMOR') === 0 ? 'a' : 'n') : type;
+const enemyKey = e => e.type === 'boss' ? 'boss:' + MAP + ':' + (e.armor ? 'a' : 'n') : e.type;
+if (!save.seen) { // primera vez con esta versión: lo que ya debiste ver según tu avance
+  save.seen = []; const mb = save.mapBest || {}, best = Math.max(mb.bodega || 0, mb.hospital || 0);
+  for (const [tab, T] of Object.entries(GUIDE)) if (T.z) for (const [type, , w, , , , , , , lookName, map] of T.z) {
+    const m = map || (tab === 'hospital' ? 'hospital' : 'bodega'), played = (save.stats.games | 0) > 0 && (m === 'bodega' || (mb.hospital | 0) > 0 || (mb.bodega | 0) >= 20), ok = played && (tab === 'spec' ? best >= w + 6 : (mb[m] || 0) + 1 >= w);
+    const k = guideKey(type, m, lookName); if (ok && !save.seen.includes(k)) save.seen.push(k);
+  }
+  persist();
+}
+let seenT = 0;
+function seenTick(dt) { // corre en cada cuadro de juego (anfitrión e invitados)
+  if (state !== 'play' || !P || (seenT -= dt) > 0) return; seenT = 0.4; if (!save.seen) save.seen = [];
+  const R = Math.max(W, H) * 0.7; let nw = null;
+  for (const e of enemies) { if (!(e.hp > 0) || e.type === 'pylon' || Math.abs(e.x - P.x) > R || Math.abs(e.y - P.y) > R) continue; const k = enemyKey(e); if (!save.seen.includes(k)) { save.seen.push(k); nw = e; } }
+  if (nw) { persist(); if (!isMP()) toastMsg('📖 ¡Nuevo en tu guía: ' + guideName(nw) + '!'); }
+}
+function guideName(e) { const k = enemyKey(e); for (const T of Object.values(GUIDE)) if (T.z) for (const [type, nm, , , , , , , , lookName, map] of T.z) if (guideKey(type, map || (T === GUIDE.hospital ? 'hospital' : 'bodega'), lookName) === k) return nm; return 'zombi nuevo'; }
 function renderGuide(tab) {
   gTab = tab || gTab; const T = GUIDE[gTab];
   $('gtabs').innerHTML = Object.entries(GUIDE).map(([k, v]) => `<button data-t="${k}" class="${k === gTab ? 'on' : ''}">${v.ic} ${v.nm}</button>`).join('');
   [...$('gtabs').children].forEach(b => b.onclick = () => { initAudio(); sfx.click(); renderGuide(b.dataset.t); $('gscroll').scrollTop = 0; });
   $('gnote').textContent = T.note; let h = '', leg = '';
   if (T.z) {
-    for (const [type, nm, w, hp, sp, dm, tip, ok, no, lookName, map] of T.z) {
+    if (!save.seen) save.seen = [];
+    const keyOf = z => guideKey(z[0], z[10] || (gTab === 'hospital' ? 'hospital' : 'bodega'), z[9]), got = T.z.filter(z => save.seen.includes(keyOf(z))).length;
+    $('gnote').textContent = T.note + ' · 📖 Descubiertos: ' + got + '/' + T.z.length;
+    for (const z of T.z) {
+      const [type, nm, w, hp, sp, dm, tip, ok, no, lookName, map] = z;
       const look = lookName ? { ARMOR_LOOK, BOSS_LOOK_BIG, ARMOR_LOOK_H }[lookName] : ENEMY_LOOK[type];
+      if (!save.seen.includes(keyOf(z))) { // oculto: silueta y pista
+        h += gcard(`<img class="pt hid" alt="" src="${portrait(nm, look, RADIUS[type])}">`, '???' + (map === 'hospital' ? ' 🏥' : map ? ' 📦' : ''), (gTab === 'spec' ? 'desde ' : '') + w, '', '🔒 Aún no lo descubres', `<span class="chip">Sobrevive hasta la oleada ${w}${map === 'hospital' || gTab === 'hospital' ? ' del Hospital' : ''}</span>`, (T.cls || '') + ' hid');
+        continue;
+      }
       const img = `<img class="pt" alt="" src="${portrait(nm, look, RADIUS[type])}">`;
       h += gcard(img, nm + (map === 'hospital' ? ' 🏥' : map ? ' 📦' : ''), (gTab === 'spec' ? 'desde ' : '') + w, pips(hp, 'hp', '❤️') + pips(sp, 'sp', '💨') + pips(dm, 'dm', '💥'), '⚠️ ' + tip,
         `<span class="chip">✅ ${ok}</span>${no ? `<span class="chip bad">❌ ${no}</span>` : ''}`, T.cls);
