@@ -44,7 +44,7 @@ Empieza con el Clásico, que rueda para esquivar todo. Desbloquea la colección 
 📺 ¿TE ALCANZARON? ¡REVIVE!
 Mira un video y regresa a la pelea con la vida llena. También puedes ganar monedas gratis o duplicar las de tu partida.
 
-✔ Gratis: todo se puede desbloquear jugando
+✔ Gratis para jugar: el Clásico y todas las armas y mejoras se ganan jugando
 ✔ Funciona sin internet
 ✔ Partidas rápidas, perfectas para cualquier momento
 

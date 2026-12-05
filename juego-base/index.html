@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.42.0">
+<meta name="game-version" content="1.42.1">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -5104,7 +5104,7 @@ const MON_CFG = {
   interEvery: 3,                 // anuncio entre partidas: 1 de cada 3 partidas (nunca si compraste "Sin anuncios")
 };
 // Personajes: cada uno tiene su habilidad en el botón de RODAR (todos ruedan y esquivan; el Clásico solo esquiva).
-// Se compran con monedas del juego o con dinero. (En el guardado se siguen llamando skins/skin.)
+// Solo se compran con dinero (en la app); las monedas del juego son para mejoras. (En el guardado se siguen llamando skins/skin.)
 const SKINS = [
   { id: '', nm: 'Clásico', ds: 'El sobreviviente de siempre', ab: ['💨', 'EVADIR', 'Rueda y esquiva todo'], look: {} },
   { id: 'luchador', nm: 'El Luchador Zombicida', ds: 'Máscara, mallas y ¡llave al zombi!', ab: ['💪', 'PLANCHA', 'Rueda y cae de plancha: golpea y avienta zombis'], coins: 30000, look: { body: '#c62828', legs: '#1a1a40', head: '#d81b60' } },
@@ -5317,7 +5317,7 @@ function renderSkins() {
     const own = !k.id || save.skins.includes(k.id), sel = (save.skin || '') === k.id;
     const img = portrait('skin_' + k.id, { ...base, ...skinLook(k.id) }, 11, 0.8);
     const btn = own ? `<button ${sel ? 'disabled' : `data-use="${k.id}"`}>${sel ? '✅ EN USO' : 'USAR'}</button>`
-      : `<button class="sec" data-coin="${k.id}" ${save.coins >= k.coins ? '' : 'disabled'}>🪙 ${fmt(k.coins)}</button>` + (MON.on ? `<button data-buy="personaje_${k.id}">${MON.price('personaje_' + k.id)}</button>` : '');
+      : MON.on ? `<button data-buy="personaje_${k.id}">${MON.price('personaje_' + k.id)}</button>` : `<button class="sec" disabled>📱 SOLO EN LA APP</button>`;
     return `<div class="skin ${sel ? 'sel' : ''} ${k.id ? 'mx' : ''}"><img alt="" src="${img}"><div class="sn">${k.nm}</div><div class="ab">${k.ab[0]}<div><b>${k.ab[1]}</b><br><span>${k.ab[2]}</span></div></div><div class="sb">${btn}</div></div>`;
   };
   let h = card(SKINS[0]);
