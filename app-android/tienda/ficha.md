@@ -39,12 +39,12 @@ Sube de nivel jugando y reclama premios gratis en cada nivel. Con el pase premiu
 La Bodega y el Hospital (se desbloquea al pasar la oleada 20).
 
 👥 PERSONAJES CON HABILIDAD
-Empieza con Toño, el sobreviviente del barrio, que rueda para esquivar todo. Gánate a la Doctora Remedios (cura a todo el equipo) terminando la oleada 20 del Hospital… y si lo logras sin recibir ni un golpe, el legendario El Invicto será tuyo. Además, la colección MÉXICO EDITION:
-• El Luchador Zombicida: ¡Plancha voladora que avienta zombis!
+Todos ruedan para esquivar y cada uno tiene su HABILIDAD única. Empieza con Toño, el sobreviviente del barrio, que saca su katana y parte zombis en arco. Gánate a la Doctora Remedios (cura a todo el equipo) terminando la oleada 20 del Hospital… y si lo logras sin recibir ni un golpe, el legendario El Invicto será tuyo. Además, la colección MÉXICO EDITION:
+• El Luchador Zombicida: salta y cae de ¡plancha! aventando zombis
 • Mariachi del Apocalipsis: un "¡AJÚA!" que aturde a la horda
 • La Catrina Brava: se vuelve fantasma y los zombis no la ven
-• El Taquero Veloz: rueda dejando salsa que quema
-• Guerrero Jaguar: zarpazos a todo lo que toca
+• El Taquero Veloz: corre dejando salsa que quema
+• Guerrero Jaguar: salta sobre la horda dando zarpazos
 ¡Y vienen más personajes misteriosos!
 
 📺 ¿TE ALCANZARON? ¡REVIVE!
@@ -161,7 +161,7 @@ Entre todo dia para pegar seu prêmio, cumpra 3 missões diárias e desbloqueie 
 Suba de nível jogando e resgate prêmios grátis. Com o passe premium, recompensas muito maiores e a Bazuca Dourada no final.
 
 👥 PERSONAGENS COM HABILIDADE
-Comece com o Toño, que rola para desviar de tudo. Ganhe a Doutora Remedios terminando a onda 20 do Hospital… e se conseguir sem levar nenhum golpe, o lendário El Invicto é seu. E ainda tem a coleção MÉXICO EDITION: Luchador, Mariachi, Catrina, Taqueiro e Guerreiro Jaguar.
+Todos rolam para desviar e cada um tem sua HABILIDADE única. Comece com o Toño, que saca sua katana e corta zumbis em arco. Ganhe a Doutora Remedios terminando a onda 20 do Hospital… e se conseguir sem levar nenhum golpe, o lendário El Invicto é seu. E ainda tem a coleção MÉXICO EDITION: Luchador, Mariachi, Catrina, Taqueiro e Guerreiro Jaguar.
 
 📺 TE PEGARAM? REVIVA!
 Assista a um vídeo e volte à luta com a vida cheia.
