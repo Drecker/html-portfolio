@@ -55,5 +55,5 @@ cd android
 - Anuncios: plugin `@capacitor-community/admob`. Compras: `@capgo/native-purchases` (Google Play Billing).
 - Los IDs de AdMob que vienen en el código son los **de prueba de Google**: muestran anuncios de ejemplo y no pagan. Antes de publicar, cámbialos (pasos en `tienda/ficha.md`, sección "Anuncios: AdMob").
 - Toda la lógica está en `juego-base/index.html`, buscando `MON_CFG`, `SKINS`, `PRODUCTS` y `MON`.
-- En la web normal no hay anuncios ni compras (los skins se compran con monedas del juego). Para probar la tienda en el navegador abre `juego-base/?prueba`: simula anuncios y compras sin cobrar nada.
+- En la web normal no hay anuncios ni compras (los personajes se compran con monedas del juego). Para probar la tienda en el navegador abre `juego-base/?prueba`: simula anuncios y compras sin cobrar nada.
 - Para probar compras reales sin pagar: en Play Console > Configuración > Pruebas de licencia agrega tu correo; tus compras serán de prueba.

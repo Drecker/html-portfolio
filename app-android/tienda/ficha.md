@@ -32,13 +32,19 @@ Gana monedas en cada partida y mejora daño, cadencia, vida, armadura, velocidad
 🏥 DOS MAPAS
 La Bodega y el Hospital (se desbloquea al pasar la oleada 20).
 
-🇲🇽 ¡SKINS MEXICANOS!
-Viste a tu sobreviviente como El Luchador Zombicida, el Mariachi del Apocalipsis, La Catrina Brava, El Taquero Veloz o el Guerrero Jaguar. Son solo de estilo: se ganan con monedas del juego o se compran.
+👥 PERSONAJES CON HABILIDAD
+Empieza con el Clásico, que rueda para esquivar todo. Desbloquea la colección MÉXICO EDITION:
+• El Luchador Zombicida: ¡Plancha voladora que avienta zombis!
+• Mariachi del Apocalipsis: un "¡AJÚA!" que aturde a la horda
+• La Catrina Brava: se vuelve fantasma y los zombis no la ven
+• El Taquero Veloz: rueda dejando salsa que quema
+• Guerrero Jaguar: zarpazos a todo lo que toca
+¡Y vienen más personajes misteriosos!
 
 📺 ¿TE ALCANZARON? ¡REVIVE!
 Mira un video y regresa a la pelea con la vida llena. También puedes ganar monedas gratis o duplicar las de tu partida.
 
-✔ Gratis para jugar, sin pagar para ganar
+✔ Gratis: todo se puede desbloquear jugando
 ✔ Funciona sin internet
 ✔ Partidas rápidas, perfectas para cualquier momento
 
@@ -72,25 +78,25 @@ Recomendado: 13+ (para no entrar al programa de Familias, que tiene reglas extra
   - Actividad en la app → **Interacciones con la app**.
   - Información y rendimiento de la app → **Registros de fallas** y **Diagnóstico**.
 - Compras: las procesa Google Play; la app no ve datos de pago (no se declara "Información financiera").
-- El progreso del juego (monedas, mejoras, skins) se guarda solo en el teléfono.
+- El progreso del juego (monedas, mejoras, personajes) se guarda solo en el teléfono.
 
 ## Productos para crear en Play Console (Monetizar > Productos > Productos integrados)
 Los **ID deben ser exactamente estos** (el juego los busca por nombre). Precios sugeridos en pesos mexicanos; Google convierte a otras monedas.
 
 | ID del producto | Nombre | Qué da | Precio sugerido |
 |---|---|---|---|
-| `paquete_inicio` | Paquete de inicio | 12,000 monedas + sin anuncios + skin Luchador (una sola vez) | $59 MXN |
+| `paquete_inicio` | Paquete de inicio | 12,000 monedas + sin anuncios + personaje Luchador (una sola vez) | $59 MXN |
 | `monedas_2000` | Bolsita de monedas | 2,000 monedas | $19 MXN |
 | `monedas_6500` | Costal de monedas | 6,500 monedas | $49 MXN |
 | `monedas_15000` | Cofre de monedas | 15,000 monedas | $99 MXN |
 | `monedas_40000` | Tesoro azteca | 40,000 monedas | $199 MXN |
 | `quitar_anuncios` | Sin anuncios | Quita los anuncios entre partidas (los videos con premio siguen siendo opcionales) | $49 MXN |
-| `paquete_fiesta` | Fiesta Mexicana | Los 5 skins | $79 MXN |
-| `skin_luchador` | Skin El Luchador Zombicida | 1 skin | $29 MXN |
-| `skin_mariachi` | Skin Mariachi del Apocalipsis | 1 skin | $29 MXN |
-| `skin_catrina` | Skin La Catrina Brava | 1 skin | $29 MXN |
-| `skin_taquero` | Skin El Taquero Veloz | 1 skin | $29 MXN |
-| `skin_jaguar` | Skin Guerrero Jaguar | 1 skin | $29 MXN |
+| `paquete_mexico` | México Edition | Los 5 personajes | $79 MXN |
+| `personaje_luchador` | El Luchador Zombicida | 1 personaje con su habilidad | $29 MXN |
+| `personaje_mariachi` | Mariachi del Apocalipsis | 1 personaje con su habilidad | $29 MXN |
+| `personaje_catrina` | La Catrina Brava | 1 personaje con su habilidad | $29 MXN |
+| `personaje_taquero` | El Taquero Veloz | 1 personaje con su habilidad | $29 MXN |
+| `personaje_jaguar` | Guerrero Jaguar | 1 personaje con su habilidad | $29 MXN |
 
 Los paquetes de monedas son **consumibles** (se pueden comprar muchas veces); los demás se compran una vez y se recuperan solos si reinstalas la app.
 
@@ -109,5 +115,5 @@ Los paquetes de monedas son **consumibles** (se pueden comprar muchas veces); lo
 |---|---|
 | icono_512.png | Ícono de la app (512×512) |
 | imagen_destacada_1024x500.png | Imagen destacada / Feature graphic (1024×500) |
-| captura_1 … captura_8 (1920×1080) | Capturas de pantalla de teléfono y tableta (la 8 presume los skins) |
-| promo_skins_vertical.png (1080×1920) | Para TikTok / historias / anuncios, no va en Play Console |
+| captura_1 … captura_8 (1920×1080) | Capturas de pantalla de teléfono y tableta (la 8 presume los personajes) |
+| promo_personajes_vertical.png (1080×1920) | Para TikTok / historias / anuncios, no va en Play Console |
