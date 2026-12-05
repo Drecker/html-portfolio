@@ -1,4 +1,4 @@
-# iPhone · App Store (v1.48.0)
+# iPhone · App Store (v1.49.0)
 
 | Archivo | Para qué |
 |---|---|

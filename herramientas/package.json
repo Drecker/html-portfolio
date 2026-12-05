@@ -1,0 +1,11 @@
+{
+  "name": "zombichos-herramientas",
+  "private": true,
+  "description": "Herramientas para proteger (ofuscar) el juego antes de publicarlo en la web y en las apps",
+  "scripts": {
+    "sitio": "node armar-sitio.js"
+  },
+  "dependencies": {
+    "javascript-obfuscator": "^4.1.1"
+  }
+}

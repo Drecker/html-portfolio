@@ -1,0 +1,35 @@
+Copyright (c) 2026 Drecker. Todos los derechos reservados.
+Copyright (c) 2026 Drecker. All rights reserved.
+
+"Zombichos: Horda Mutante" (antes "Bloqueados"), su código, arte, personajes,
+nombres, textos, sonidos, música, diseño de niveles y todo el material de este
+repositorio son obra protegida de Drecker.
+
+NO se otorga ninguna licencia. Sin permiso previo y por escrito del autor queda
+prohibido:
+
+  1. Copiar, descargar para redistribuir o volver a publicar el juego o su código,
+     total o parcialmente, en cualquier página web, tienda de aplicaciones o
+     plataforma.
+  2. Modificar el juego, crear versiones derivadas o "clones", o usar su código,
+     arte o personajes en otros proyectos.
+  3. Quitar o alterar los avisos de derechos de autor, la marca de agua o el
+     candado de dominio del juego.
+  4. Usar el nombre "Zombichos" o su logotipo para identificar otros productos.
+  5. Vender, alquilar o sacar provecho comercial del juego o de cualquier parte
+     de él.
+
+Se permite únicamente jugar el juego en su página oficial
+(https://drecker.github.io/html-portfolio/juego/) o desde sus apps oficiales,
+y compartir el link oficial.
+
+El incumplimiento podrá dar lugar a las acciones previstas en la Ley Federal del
+Derecho de Autor (México), la Ley Federal de Protección a la Propiedad Industrial
+y los tratados internacionales aplicables, así como a solicitudes de retiro
+(DMCA o equivalentes) ante los servicios que alojen copias no autorizadas.
+
+Excepción: el archivo juego/peerjs.min.js (y su copia en juego-base/) pertenece
+a sus autores y se distribuye bajo su propia licencia MIT (ver peerjs-LICENSE.txt).
+La fuente Bungee de juego/fonts/ conserva su licencia SIL OFL (ver OFL-Bungee.txt).
+
+Contacto para permisos: a través de https://github.com/Drecker

@@ -31,6 +31,17 @@ Si el dueño pide un cambio sin decir a cuál versión, **aplícalo solo en `jue
 - El video promocional de TikTok se generó con un script de Playwright que avanza el juego cuadro por cuadro; si el dueño pide otro video, se puede repetir la técnica.
 - **Cada vez que entregues un video para TikTok, entrégalo SIEMPRE con su caption listo para copiar, los hashtags (incluye siempre `#zombichos` y `#tudecides`) y un comentario para fijar con el link del juego** (`drecker.github.io/html-portfolio/juego`).
 
+## Protección contra copias
+
+- El repo tiene `LICENSE` de **todos los derechos reservados** (© 2026 Drecker) y avisos de copyright al inicio de cada `index.html` del juego. No los quites.
+- Marca de agua: el texto `#ver` del menú muestra `© 2026 Drecker · Zombichos · drecker.github.io/html-portfolio/juego · vX.Y.Z`.
+- `herramientas/proteger.js` **ofusca** el `<script>` grande del juego (javascript-obfuscator) y le pone **candado de dominio**: solo corre en `drecker.github.io`, `localhost` (las apps de Capacitor) y `127.0.0.1` (pruebas); en otro dominio manda a la página oficial. Si el juego se publica en otro dominio, agrégalo a `DOMINIOS`.
+- El código fuente del repo NO se ofusca; solo lo que se publica:
+  - Web: `.github/workflows/pages.yml` corre `herramientas/armar-sitio.js` en cada push a `main` y publica `_site/` en GitHub Pages (Settings → Pages → Source debe estar en "GitHub Actions"). `_site/` no se sube al repo.
+  - Apps: `npm run sync` en `app-android/` llama a `herramientas/proteger.js` (antes hay que correr `npm install` en `herramientas/`).
+- Las pruebas con Playwright sobre `file://` usan el código sin ofuscar. Para probar lo publicado, corre `node herramientas/armar-sitio.js` y sirve `_site/` en `http://127.0.0.1:PUERTO`, porque `file://` no pasa el candado.
+- No actives `controlFlowFlattening`, `deadCodeInjection` ni `selfDefending`: bajan el rendimiento o truenan en iPhone. Tampoco `renameGlobals` ni `renameProperties`: rompen el guardado, el modo en línea y los `<script>` separados.
+
 ## Lo que NO hay que hacer
 
 - No modificar `juego-base/` sin que el dueño hable de la versión base o de la app.

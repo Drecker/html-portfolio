@@ -16,8 +16,9 @@ El juego corre dentro de la app sin internet, en pantalla completa y en horizont
 ## Compilar
 ```bash
 cd app-android
+(cd ../herramientas && npm install)   # una sola vez: instala el ofuscador
 npm install
-npm run sync                # copia juego-base/ a www/ y lo mete al proyecto de Android
+npm run sync                # copia juego-base/ a www/, lo protege (ofusca) y lo mete al proyecto de Android
 cd android
 ./gradlew assembleDebug     # APK de prueba: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew bundleRelease     # AAB para Google Play: app/build/outputs/bundle/release/app-release.aab
