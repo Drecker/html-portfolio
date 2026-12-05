@@ -57,3 +57,36 @@ cd android
 - Toda la lógica está en `juego-base/index.html`, buscando `MON_CFG`, `SKINS`, `PRODUCTS` y `MON`.
 - En la web normal no hay anuncios ni compras (los personajes solo se compran dentro de la app). Para probar la tienda en el navegador abre `juego-base/?prueba`: simula anuncios y compras sin cobrar nada.
 - Para probar compras reales sin pagar: en Play Console > Configuración > Pruebas de licencia agrega tu correo; tus compras serán de prueba.
+
+## Novedades v1.43 (lista del crítico)
+- **Pagos pendientes (OXXO):** el juego escucha `transactionUpdated` y revisa compras al abrir; entrega lo pendiente en cuanto Google lo confirma. Cada compra se guarda por su `purchaseToken` para no darla dos veces; los consumibles se consumen después de entregarse.
+- **Restaurar compras** en Ajustes y en la Tienda. **Borrar progreso** ya no borra lo comprado.
+- **Vibración:** plugin `@capacitor/haptics` (se apaga en Ajustes).
+- **Google Play Juegos:** plugin `@idleflowgames/capacitor-play-games`, **apagado** hasta tener los IDs (ver abajo).
+- `.npmrc` trae `legacy-peer-deps=true` porque ese plugin todavía declara Capacitor 8 como dependencia; funciona con el 9.
+
+## Activar Google Play Juegos (logros, récords y guardado en la nube)
+1. Play Console > **Servicios de juegos de Play** > Configuración: crea el proyecto y enlázalo a la app (te da el **ID del proyecto**, un número).
+2. Crea las credenciales de Android (con la huella SHA-1 de la llave de firma de Google Play, en Configuración > Integridad de la app).
+3. Crea una **tabla de clasificación** ("Mejor oleada") y los **logros** (los mismos que `ACH` en `juego-base/index.html`). Copia sus IDs.
+4. Crea `android/app/src/main/res/values/games-ids.xml`:
+   ```xml
+   <resources><string name="game_services_project_id" translatable="false">TU_ID_DE_PROYECTO</string></resources>
+   ```
+   y en `AndroidManifest.xml`, dentro de `<application>`:
+   ```xml
+   <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />
+   ```
+5. En `juego-base/index.html`, en `PGS_CFG`: `enabled: true`, `board: 'ID_DE_LA_TABLA'` y en `ach` pon `{ id_del_logro_en_el_juego: 'ID_DE_PLAY' }`.
+6. Agrega en la ficha de seguridad de datos lo de Play Juegos (está en `tienda/ficha.md`).
+
+## Checklist de lanzamiento (punto 5)
+- [ ] AdMob: IDs reales en `MON_CFG` (`rewarded`, `interstitial`), `testing: false`, y `APPLICATION_ID` en `AndroidManifest.xml`.
+- [ ] `app-ads.txt` publicado (ver `tienda/ficha.md`).
+- [ ] Productos creados con los ID exactos de `tienda/ficha.md` (incluye los nuevos `pack_antijefe` —consumible— y `pase_temporada_1`).
+- [ ] Pagos pendientes activados en Play Console.
+- [ ] Google Play Juegos configurado (opcional, pasos arriba).
+- [ ] Contacto de privacidad (nombre y correo) en `privacidad/index.html`.
+- [ ] `versionCode` +1 y `versionName` igual a `game-version`.
+- [ ] Prueba cerrada con 12 testers × 14 días.
+- [ ] Experimento de ícono (`tienda/icono_alt_*.png`) una vez que haya instalaciones.
