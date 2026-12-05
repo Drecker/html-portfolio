@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.43.0">
+<meta name="game-version" content="1.44.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -152,9 +152,9 @@
   .mtr .coins{position:static}
   .ib{margin:0;padding:6px 10px;font-size:20px;line-height:1;border-radius:12px;background:rgba(0,0,0,.45);box-shadow:0 3px 0 #000;border:2px solid rgba(255,207,74,.4)}
   #pager{position:relative;flex:1;width:100%;overflow:hidden;min-height:0}
-  #pages{display:flex;width:400%;height:100%;transition:transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
+  #pages{display:flex;width:500%;height:100%;transition:transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
   #pages.drag{transition:none}
-  .pg{width:25%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 54px;min-height:0}
+  .pg{width:20%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 54px;min-height:0}
   .pgt{font-family:'Bungee','Arial Black',sans-serif;font-weight:400;margin:2px 0;font-size:clamp(20px,6vmin,34px);color:#ffcf4a;text-shadow:0 3px 0 #8a3b12}
   .pgscroll{width:100%;max-width:980px;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 10px;box-sizing:border-box;touch-action:pan-y}
   .shopnote{text-align:center;margin:0 0 8px}
@@ -189,6 +189,11 @@
   #best{margin:4px 0 0;font-size:11px;opacity:.75}
   /* Cómo jugar: el celular ocupa más (≈60/40) y todo se dibuja proporcional al tamaño del teléfono */
   #pghelp .pgscroll{display:flex;flex-direction:column}
+  #pgguide{justify-content:flex-start;padding-top:2px}#pgguide #gscroll{flex:1;min-height:0}
+  #pgguide #gtabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;max-width:1100px;padding:2px 4px 7px;scrollbar-width:none;touch-action:pan-x;flex-shrink:0}#pgguide #gtabs::-webkit-scrollbar{display:none}
+  #pgguide #gtabs button{flex-shrink:0;white-space:nowrap}#pgguide #gtabs button:first-child{margin-left:auto}#pgguide #gtabs button:last-child{margin-right:auto}
+  #pgguide .gc{background:#2a2016}#pgguide .gc.hid{opacity:1;background:#1c160f}#pgguide .gc.spec{background:#2a1f30}#pgguide .gc.boss{background:#301c18}
+  @media (orientation:portrait){#tabs button{white-space:nowrap;letter-spacing:0;font-size:clamp(9px,2.5vw,12px)}}
   .ctrls{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start;width:100%;max-width:980px;margin:auto}
   .cpanel{background:linear-gradient(180deg,rgba(58,40,22,.82),rgba(26,18,11,.9));border:2px solid rgba(255,207,74,.45);border-radius:18px;padding:8px 10px 10px;box-sizing:border-box;
     box-shadow:0 5px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);min-width:0}
@@ -395,6 +400,10 @@
       <section class="pg" id="pgshop">
         <div class="pgscroll"><p class="small shopnote">Mejoras que <b>nunca se acaban</b>: cada nivel te da un poquito más, pero cuesta más que el anterior. Al final están las <b>ventajas especiales</b>.</p><div id="shopgrid" class="grid"></div></div>
       </section>
+      <section class="pg" id="pgguide">
+        <div id="gtabs"></div>
+        <div class="pgscroll" id="gscroll"><p class="gnote" id="gnote"></p><div id="guide"></div><div id="glegend"></div></div>
+      </section>
       <section class="pg" id="pghelp">
         <div class="pgscroll">
           <div class="ctrls">
@@ -424,7 +433,6 @@
                   <div class="krow"><div><kbd>P</kbd><kbd class="w">Esc</kbd></div><span>Pausa</span></div>
                 </div>
               </div>
-              <button class="sec lnk" data-go="help">📖 Guía de zombis, jefes y armas</button>
             </div>
           </div>
         </div>
@@ -432,7 +440,7 @@
     </div>
     <button class="carr" id="carnext" aria-label="Siguiente">›</button>
   </div>
-  <nav id="tabs"><button data-pg="0"><i>▶️</i>JUGAR</button><button data-pg="1"><i>🌐</i>EN LÍNEA</button><button data-pg="2"><i>🛒</i>TIENDA</button><button data-pg="3"><i>🕹️</i>CÓMO JUGAR</button></nav>
+  <nav id="tabs"><button data-pg="0"><i>▶️</i>JUGAR</button><button data-pg="1"><i>🌐</i>EN LÍNEA</button><button data-pg="2"><i>🛒</i>TIENDA</button><button data-pg="3"><i>📖</i>GUÍA</button><button data-pg="4"><i>🕹️</i>CÓMO JUGAR</button></nav>
   <p class="small" id="ver" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 2px);right:calc(env(safe-area-inset-right) + 8px);margin:0;font-size:10px;opacity:.6"></p>
   <p class="small" id="tip" hidden></p>
 </div>
@@ -445,12 +453,6 @@
 <div id="records" class="screen panel">
   <div class="phead"><button class="sec back" data-go="menu">← Volver</button><h2>RÉCORDS</h2><span class="coins">🪙 <span class="coinval">0</span></span></div>
   <div class="scroll"><div id="statgrid" class="stats"></div><table id="runtable"></table></div>
-</div>
-
-<div id="help" class="screen panel">
-  <div class="phead"><button class="sec back" data-go="menu">← Volver</button><h2>GUÍA</h2><span style="width:80px"></span></div>
-  <div id="gtabs"></div>
-  <div class="scroll" id="gscroll"><p class="gnote" id="gnote"></p><div id="guide"></div><div id="glegend"></div></div>
 </div>
 
 <div id="net" class="screen panel">
@@ -5085,7 +5087,7 @@ function menuDemo(dt) {
 
 // ---------- Bucle y pantallas ----------
 const $ = id => document.getElementById(id);
-const SCREENS = ['menu', 'pause', 'over', 'cards', 'shop', 'records', 'help', 'settings', 'net'];
+const SCREENS = ['menu', 'pause', 'over', 'cards', 'shop', 'records', 'settings', 'net'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('on', s === id); }
 function coinsFor() { return Math.floor((Math.floor(score / 200) + wave * 4 + bossKills * 60 + missionCoins) * (1 + Math.min(upLv('coins'), 1e4) * 0.02)); }
 const fmt = n => n.toLocaleString('es-MX');
@@ -5172,12 +5174,12 @@ function renderRecords() {
 }
 function renderSettings() { $('sound').textContent = save.sound ? '🔊 Sonido: Sí' : '🔇 Sonido: No'; }
 function go(id) {
+  if (id === 'help') { id = 'menu'; pageNow = 3; } // la guía ahora es una página del menú
   if (id === 'shop') { id = 'menu'; pageNow = 2; } // la tienda ahora es una página del menú
   if (id === 'menu') { if (isMP()) netClose(); if (state !== 'menu' || MAP !== save.map) { buildMap(mapUnlocked(save.map) ? save.map : 'bodega'); resetWorld(); } state = 'menu'; updateBest(); renderMapSel(); }
   if (id === 'menu') renderShop();
   if (id === 'records') renderRecords();
   if (id === 'settings') renderSettings();
-  if (id === 'help') renderGuide();
   if (id === 'net') { $('pname').value = save.name; if (!isMP()) { $('netmain').hidden = false; $('netroom').hidden = true; } }
   refreshCoins(); show(id);
   if (id === 'menu') requestAnimationFrame(() => { goPage(pageNow, true); goMap(mapNow, true); });
@@ -5315,14 +5317,15 @@ function paintIcon(c, rows) {
 document.querySelectorAll('.sic').forEach(c => paintIcon(c, MENU_IC[c.dataset.ic]));
 paintIcon($('logoic'), MENU_IC.zombie);
 // páginas del menú: JUGAR · EN LÍNEA · TIENDA · CÓMO JUGAR (se deslizan con el dedo, las flechas o las pestañas)
-const pagesEl = $('pages'), NPG = 4, tabs = [...document.querySelectorAll('#tabs button')];
+const pagesEl = $('pages'), NPG = 5, tabs = [...document.querySelectorAll('#tabs button')];
 let pageNow = 0;
 function goPage(k, quiet) {
   k = clamp(k | 0, 0, NPG - 1);
   if (k !== pageNow && !quiet) tone(700 + k * 60, 900 + k * 60, 0.04, 0.06, 'triangle');
-  pageNow = k; pagesEl.classList.remove('drag'); pagesEl.style.transform = `translateX(${-k * 25}%)`;
+  pageNow = k; pagesEl.classList.remove('drag'); pagesEl.style.transform = `translateX(${-k * 20}%)`;
   tabs.forEach((t, i) => t.classList.toggle('on', i === k));
   $('carprev').style.visibility = k ? 'visible' : 'hidden'; $('carnext').style.visibility = k < NPG - 1 ? 'visible' : 'hidden';
+  if (k === 3) renderGuide();
   if (k === 2) renderShop();
 }
 const goSlide = goPage; // nombre viejo (pruebas)
@@ -5331,11 +5334,11 @@ $('carprev').onclick = () => { initAudio(); goPage(pageNow - 1); };
 $('carnext').onclick = () => { initAudio(); goPage(pageNow + 1); };
 { // deslizar con el dedo (el carrusel de mapas tiene su propio deslizamiento)
   let sw = null;
-  const start = (x, y, t) => { if (t.closest && t.closest('#maps, button, kbd')) return; sw = { x, y, dx: 0, h: null }; };
+  const start = (x, y, t) => { if (t.closest && t.closest('#maps, #gtabs, button, kbd')) return; sw = { x, y, dx: 0, h: null }; };
   const move = (x, y, e) => {
     if (!sw) return; sw.dx = x - sw.x; const dy = y - sw.y;
     if (sw.h === null && Math.hypot(sw.dx, dy) > 10) sw.h = Math.abs(sw.dx) > Math.abs(dy) * 1.3;
-    if (sw.h) { if (e.cancelable) e.preventDefault(); pagesEl.classList.add('drag'); const w = $('pager').clientWidth || 1, edge = (pageNow === 0 && sw.dx > 0) || (pageNow === NPG - 1 && sw.dx < 0) ? 0.3 : 1; pagesEl.style.transform = `translateX(calc(${-pageNow * 25}% + ${sw.dx * edge}px))`; }
+    if (sw.h) { if (e.cancelable) e.preventDefault(); pagesEl.classList.add('drag'); const w = $('pager').clientWidth || 1, edge = (pageNow === 0 && sw.dx > 0) || (pageNow === NPG - 1 && sw.dx < 0) ? 0.3 : 1; pagesEl.style.transform = `translateX(calc(${-pageNow * 20}% + ${sw.dx * edge}px))`; }
   };
   const end = () => { if (!sw) return; const d = sw.h ? sw.dx : 0; sw = null; const w = $('pager').clientWidth || 1; goPage(pageNow + (d < -w * 0.15 ? 1 : d > w * 0.15 ? -1 : 0), Math.abs(d) < w * 0.15); };
   pagesEl.addEventListener('touchstart', e => { const t = e.touches[0]; start(t.clientX, t.clientY, e.target); }, { passive: true });
