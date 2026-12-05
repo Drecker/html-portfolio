@@ -1,6 +1,6 @@
 # Publicar Zombichos en las tiendas
 
-Aquí está todo lo que se sube a **Google Play** (Android) y a la **App Store** (iPhone), con la versión actual de la app (**v1.46.0**, armada desde `juego-base/`).
+Aquí está todo lo que se sube a **Google Play** (Android) y a la **App Store** (iPhone), con la versión actual de la app (**v1.47.0**, armada desde `juego-base/`).
 
 | Carpeta | Qué tiene |
 |---|---|

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.41.1">
+<meta name="game-version" content="1.42.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -658,6 +658,7 @@ const sfx = {
   bottle: () => { tone(900, 400, 0.12, 0.08, 'triangle'); },
   box: () => { tone(500, 1000, 0.15, 0.13); setTimeout(() => tone(700, 1400, 0.18, 0.13), 120); },
   tick: () => tone(1300, 1200, 0.03, 0.06),
+  jiji: () => { for (let i = 0; i < 3; i++) setTimeout(() => tone(1500 + i * 140, 1900 + i * 140, 0.06, 0.07, 'square'), i * 90); }, // risita del Chaneque
   join: () => { tone(600, 900, 0.1, 0.15); setTimeout(() => tone(900, 1200, 0.1, 0.15), 100); },
 };
 
@@ -1037,7 +1038,7 @@ const TYPES = ['zombie', 'runner', 'brute', 'spitter', 'boss', 'thrower', 'armor
 const SPEC = ['panzon', 'griton', 'jalador', 'jinete', 'mastodonte'];
 const isSpec = t => SPEC.includes(t);
 const PANZON_TRIGGER = 135; // si te acercas a menos de esto, el Panzón revienta
-const SPEC_NAME = { panzon: 'EL PANZÓN', griton: 'EL GRITÓN', jalador: 'EL JALADOR', jinete: 'EL JINETE', mastodonte: 'EL MASTODONTE' };
+const SPEC_NAME = { panzon: 'EL PANZÓN', griton: 'LA LLORONA', jalador: 'EL LAZADOR', jinete: 'EL CHANEQUE', mastodonte: 'EL MASTODONTE' }; // cada uno con su toque propio (pendiente #39)
 const RADIUS = { zombie: 11, runner: 10, brute: 16, spitter: 12, boss: 26, thrower: 12, armored: 13, bomber: 11, healer: 11, leaper: 10, mother: 18, pylon: 16, nurse: 11, patient: 10, doctor: 12, phlebo: 12, orderly: 16, panzon: 19, griton: 12, jalador: 12, jinete: 9, mastodonte: 25 };
 const BLOOD = { spitter: '#9acd32', boss: '#5a3a7a', thrower: '#5a2a4a' };
 const GIBS = { spitter: '#b4dc32', boss: '#9a6ad0', thrower: '#8a7a9a', armored: '#8a96a4', bomber: '#c8401a', healer: '#e8e0c8', leaper: '#5aa0a0', mother: '#c07aa0', pylon: '#7ad8ff', nurse: '#3ab0a8', patient: '#a8c8e8', doctor: '#f4f4f0', phlebo: '#e86a9a', orderly: '#3a6aa0', panzon: '#8ab83a', griton: '#8a5aa8', jalador: '#6a6a4a', jinete: '#7a9a5a', mastodonte: '#6a6a72' };
@@ -1188,9 +1189,11 @@ const FX = {
     sfx.boom(); noise(0.5, 900, 0.3); shake = Math.max(shake, 16); hitStop = Math.max(hitStop, 0.06);
     flashes.push({ x, y, r: 320, t: 0.45, max: 0.45, c: '150,255,50' });
     for (let i = 0; i < 60; i++) { const a = rand(0, 6.28), v = rand(80, 420); addP(x, y - 10, Math.cos(a) * v, Math.sin(a) * v * 0.7, rand(0.4, 0.9), ['#a8ff3a', '#6ad81a', '#e8ff9a', '#3a8a1a'][i % 4], rand(4, 9)); }
+    for (let i = 0; i < 40; i++) { const a = rand(0, 6.28), v = rand(120, 380); addP(x, y - 30, Math.cos(a) * v, Math.sin(a) * v * 0.7 - 120, rand(0.7, 1.3), ['#ff4a9a', '#ffd23a', '#3ac8e8', '#7ad84a', '#ff8a2a'][i % 5], rand(3, 6)); } // confeti de piñata
     splat(x, y, 'rgba(90,160,20,.6)', 70, 150);
   },
-  scream(x, y) { flashes.push({ x, y, r: 200, t: 0.4, max: 0.4, c: '190,110,255' }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; addP(x, y - 20, Math.cos(a) * 260, Math.sin(a) * 260, 0.4, '#c88aff', 4); } tone(900, 180, 0.6, 0.18, 'sawtooth'); shake = Math.max(shake, 6); },
+  scream(x, y) { flashes.push({ x, y, r: 200, t: 0.4, max: 0.4, c: '190,110,255' }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; addP(x, y - 20, Math.cos(a) * 260, Math.sin(a) * 260, 0.4, '#c88aff', 4); } tone(820, 560, 0.7, 0.14, 'triangle'); setTimeout(() => tone(760, 300, 0.9, 0.12, 'triangle'), 380); shake = Math.max(shake, 6); }, // lamento de la Llorona
+  vanish(x, y) { for (let i = 0; i < 16; i++) { const a = rand(0, 6.28), v = rand(40, 140); addP(x, y - 24, Math.cos(a) * v, Math.sin(a) * v - 40, rand(0.4, 0.8), i % 2 ? '#e8e0ff' : '#a890d8', rand(4, 8)); } },
   newEnemy(ti) { warn = { ti, t: 3.85 }; }, // aviso de nuevo zombi (aparece tras el letrero de oleada)
   hurt(pid, x, y) { splat(x, y, 'rgba(110,14,14,.5)', 6, 12); if (isMe(pid)) { shake = Math.max(shake, 7); sfx.hurt(); hurtFlash = 0.35; } },
   level(pid, x, y, lv) {
@@ -2313,7 +2316,7 @@ function killEnemy(e, pl) {
   if (e.type === 'bomber' && !e.boomed) { e.boomed = true; explode(e.x, e.y, pl, 2); }
   if (e.type === 'mother') brood(e, 4);
   if (e.type === 'panzon') { // revienta y deja ácido por todo su alrededor
-    fx('splash', r0(e.x), r0(e.y)); fx('acidBoom', r0(e.x), r0(e.y));
+    fx('splash', r0(e.x), r0(e.y)); fx('acidBoom', r0(e.x), r0(e.y)); fx('float', r0(e.x), r0(e.y) - 70, '🍬 ¡SE ROMPIÓ LA PIÑATA!', '#ff8ad8'); dropOrbs(e.x, e.y, 45); // los dulces: gemas extra
     const R = 170; // explosión enorme
     puddles.push({ x: e.x, y: e.y, r: 52, t: 8, max: 8, toxic: true });
     for (const [n, rr, pr] of [[8, 80, 38], [14, 145, 34]]) for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rand(-0.12, 0.12), x = e.x + Math.cos(a) * rr, y = e.y + Math.sin(a) * rr * 0.85; if (tileAt(x, y) !== WALL) puddles.push({ x, y, r: pr, t: 8, max: 8, toxic: true }); }
@@ -2323,7 +2326,7 @@ function killEnemy(e, pl) {
   if (isSpec(e.type)) {
     if (e.ridePl) e.ridePl.rideT = 0;
     if (e.pullPl) { e.pullPl.tongueT = 0; e.pullPl.tgHits = 0; e.pullPl.grabT = 0; }
-    fx('float', r0(e.x), r0(e.y) - 50, '☣ ¡' + SPEC_NAME[e.type] + ' ELIMINADO!', '#d88aff');
+    fx('float', r0(e.x), r0(e.y) - 50, '☣ ¡' + SPEC_NAME[e.type] + (e.type === 'griton' ? ' ELIMINADA!' : ' ELIMINADO!'), '#d88aff');
     if (!boxes.length && Math.random() < 0.35) spawnBox(e.x, e.y);
   }
   if (e.mu === 'explosivo' && !e.boomed) { e.boomed = true; explode(e.x, e.y, pl, true); }
@@ -2501,12 +2504,13 @@ function update(dt) {
     const d = Math.hypot(dx, dy) || 1;
     let dir = flowDir(e);
     if (!dir) dir = [dx / d, dy / d];
-    if (e.type === 'jinete') { // EL JINETE: se te sube encima y te maneja; rueda para tumbarlo
-      e.rcd = (e.rcd || 0) - dt;
+    if (e.type === 'jinete') { // EL CHANEQUE: duende travieso que se te sube y te hace perder el rumbo; rueda para tumbarlo
+      e.rcd = (e.rcd || 0) - dt; e.hid = Math.max(0, (e.hid || 0) - dt);
       if (e.rideT > 0) {
         const pl = e.ridePl; e.rideT -= dt;
         if (!pl || pl.dead || pl.dashT > 0 || pl.shield > 0 || e.rideT <= 0) {
           if (pl) { pl.rideT = 0; if (pl.dashT > 0) fx('float', r0(pl.x), r0(pl.y) - 40, '¡TE LO QUITASTE DE ENCIMA!', '#7ad3ff', pl.id); e.x = pl.x + rand(-50, 50); e.y = pl.y + rand(-50, 50); collideWalls(e, false); }
+          if (pl) { e.hid = 1.6; fx('float', r0(e.x), r0(e.y) - 40, '¡JIJIJI!', '#b8ff6a'); fx('sfx', 'jiji'); } // se ríe y se esconde un ratito
           e.rideT = 0; e.rcd = 1.8; e.charge = 0; e.h = 0; e.ridePl = null;
         } else {
           pl.rideT = 0.35; e.x = pl.x; e.y = pl.y + 1; e.h = 24; e.charge = 1; e.ang = pl.ang;
@@ -2514,7 +2518,7 @@ function update(dt) {
           continue;
         }
       } else if (e.rcd <= 0 && d < e.r + tg.r + 8 && !(tg.dashT > 0) && !(tg.shield > 0) && !(tg.rideT > 0)) {
-        e.rideT = 5; e.ridePl = tg; fx('float', r0(tg.x), r0(tg.y) - 46, '🐒 ¡SE TE SUBIÓ EL JINETE! ¡RUEDA!', '#ffb46a', tg.id); fx('sfx', 'hurt'); continue;
+        e.rideT = 5; e.ridePl = tg; fx('float', r0(tg.x), r0(tg.y) - 46, '🍃 ¡SE TE SUBIÓ EL CHANEQUE! ¡RUEDA!', '#ffb46a', tg.id); fx('sfx', 'hurt'); continue;
       }
     }
     if (e.type === 'jalador') { // EL JALADOR: te atrapa con la lengua y te arrastra
@@ -2523,7 +2527,7 @@ function update(dt) {
         const pl = e.pullPl; e.pullT -= dt; e.charge = e.pullT;
         const cut = e.hp < e.pullHp - e.max * 0.2, freed = pl && (pl.tgHits || 0) >= (pl.tgNeed || 3);
         if (!pl || pl.dead || pl.shield > 0 || e.pullT <= 0 || cut || freed || !lineOfSight(e.x, e.y, pl.x, pl.y)) {
-          if (pl && (freed || cut)) { fx('float', r0(pl.x), r0(pl.y) - 40, cut ? '¡LE CORTASTE LA LENGUA!' : '💪 ¡TE SOLTASTE!', '#7ad3ff', pl.id); pl.inv = Math.max(pl.inv || 0, 0.6); fx('sfx', 'pick'); }
+          if (pl && (freed || cut)) { fx('float', r0(pl.x), r0(pl.y) - 40, cut ? '¡LE CORTASTE LA REATA!' : '💪 ¡TE SOLTASTE!', '#7ad3ff', pl.id); pl.inv = Math.max(pl.inv || 0, 0.6); fx('sfx', 'pick'); }
           if (pl) { pl.tongueT = 0; pl.tgHits = 0; pl.grabT = 0; }
           e.pullT = 0; e.charge = 0; e.tcd = 2.2; e.pullPl = null;
         } else {
@@ -2540,15 +2544,15 @@ function update(dt) {
           const pl = e.tPl;
           if (pl && !pl.dead && !(pl.dashT > 0) && !(pl.shield > 0) && dist2(pl.x, pl.y, e.x, e.y) < 420 * 420 && lineOfSight(e.x, e.y, pl.x, pl.y)) {
             e.pullT = 7; e.pullPl = pl; e.pullHp = e.hp; pl.tgNeed = tongueNeed(); pl.tgHits = 0; pl.tongueT = 0.3;
-            fx('float', r0(pl.x), r0(pl.y) - 46, '👅 ¡TE ATRAPÓ LA LENGUA! ¡PICA RODAR ' + pl.tgNeed + ' VECES!', '#ff8ab4', pl.id); fx('sfx', 'hurt');
+            fx('float', r0(pl.x), r0(pl.y) - 46, '🪢 ¡TE LAZÓ! ¡PICA RODAR ' + pl.tgNeed + ' VECES!', '#ffc86a', pl.id); fx('sfx', 'hurt');
           } else e.tcd = 1.2;
         }
         continue;
-      } else if (e.tcd <= 0 && d > 60 && d < 380 && lineOfSight(e.x, e.y, tg.x, tg.y) && !(tg.tongueT > 0)) { e.windup = 0.4; e.tPl = tg; e.ang = Math.atan2(dy, dx); fx('sfx', 'throw'); continue; }
+      } else if (e.tcd <= 0 && d > 60 && d < 380 && lineOfSight(e.x, e.y, tg.x, tg.y) && !(tg.tongueT > 0)) { e.windup = 0.6; e.tPl = tg; e.ang = Math.atan2(dy, dx); fx('sfx', 'throw'); continue; }
     }
     if (e.type === 'panzon') { // EL PANZÓN: vomita ácido; si te le acercas mucho, se infla y REVIENTA
       if (e.popT > 0) { e.popT -= dt; e.flash = Math.floor(e.popT * 14) % 2 ? 0.02 : 0; e.r = RADIUS.panzon * (1 + 0.35 * (1 - e.popT / 0.75)); if (e.popT <= 0 && e.hp > 0) { e.hp = 0; killEnemy(e, null); } continue; }
-      if (d < PANZON_TRIGGER && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.popT = 0.75; fx('sfx', 'tick'); fx('float', r0(e.x), r0(e.y) - 60, '💥 ¡VA A REVENTAR! ¡ALÉJATE!', '#a8ff3a'); zones.push({ x: r0(e.x), y: r0(e.y), r: 170, t: 0.75, max: 0.75, k: 1 }); continue; }
+      if (d < PANZON_TRIGGER && lineOfSight(e.x, e.y, tg.x, tg.y)) { e.popT = 0.75; fx('sfx', 'tick'); fx('float', r0(e.x), r0(e.y) - 60, '💥 ¡DALE, DALE, DALE! ¡ALÉJATE!', '#a8ff3a'); zones.push({ x: r0(e.x), y: r0(e.y), r: 170, t: 0.75, max: 0.75, k: 1 }); continue; }
       e.vcd = (e.vcd === undefined ? rand(1.2, 2) : e.vcd) - dt;
       if (e.vcd <= 0 && d < 260 && lineOfSight(e.x, e.y, tg.x, tg.y)) {
         e.vcd = rand(2.4, 3.2); e.mouthT = 0.5; fx('sfx', 'spit', 3);
@@ -2564,12 +2568,13 @@ function update(dt) {
       if (e.windup > 0) {
         e.windup -= dt; e.mouthT = 0.2;
         if (e.windup <= 0) {
-          fx('scream', r0(e.x), r0(e.y)); e.scd = rand(2.5, 3.3);
+          fx('scream', r0(e.x), r0(e.y)); fx('float', r0(e.x), r0(e.y) - 60, '😭 ¡AAAY, MIS HIJOOOS!', '#d8c8ff'); e.scd = rand(2.5, 3.3);
           for (let k = 0; k < (wave >= 12 ? 7 : 5) && enemies.length < 140; k++) {
             if (!spawnEnemy(mt(Math.random() < 0.5 ? 'runner' : 'zombie'))) continue;
             const z = enemies[enemies.length - 1], a = rand(0, 6.28), r = rand(30, 70); z.x = e.x + Math.cos(a) * r; z.y = e.y + Math.sin(a) * r; collideWalls(z, false);
           }
           for (const pl of players) { const dd = Math.hypot(pl.x - e.x, pl.y - e.y); if (!pl.dead && dd < 170) { pl.x += (pl.x - e.x) / (dd || 1) * 60; pl.y += (pl.y - e.y) / (dd || 1) * 60; collideWalls(pl, true); hurtPlayer(pl, 6 * edm()); } }
+          { const ox = e.x, oy = e.y; for (let k = 0; k < 8; k++) { const a = rand(0, 6.28), r = rand(170, 260), nx = tg.x + Math.cos(a) * r, ny = tg.y + Math.sin(a) * r * 0.8; if (nx > 40 && ny > 40 && nx < WW - 40 && ny < WH - 40 && tileAt(nx, ny) !== WALL) { e.x = nx; e.y = ny; collideWalls(e, false); fx('vanish', r0(ox), r0(oy)); fx('vanish', r0(e.x), r0(e.y)); break; } } } // se esfuma y aparece en otro lado
         }
         continue;
       }
@@ -2602,7 +2607,7 @@ function update(dt) {
       }
       if (e.windup > 0) {
         e.windup -= dt;
-        if (e.windup <= 0) { for (const q of e.rq || []) fireballs.push({ kind: 'rock', x: e.x, y: e.y, vx: (q[0] - e.x) / q[2], vy: (q[1] - e.y) / q[2], life: q[2], max: q[2] }); e.rq = null; fx('sfx', 'throw', 6); }
+        if (e.windup <= 0) { for (const q of e.rq || []) fireballs.push({ kind: 'rock', x: e.x, y: e.y, vx: (q[0] - e.x) / q[2], vy: (q[1] - e.y) / q[2], life: q[2], max: q[2], bag: q[3] }); e.rq = null; fx('sfx', 'throw', 6); }
         continue;
       }
       if (e.rkd <= 0 && d > 140 && d < 540 && lineOfSight(e.x, e.y, tg.x, tg.y)) { // ráfaga de piedras; cada tercera vez, ¡lluvia de piedras!
@@ -2611,10 +2616,10 @@ function update(dt) {
         for (let k = 0; k < n; k++) {
           const a = rand(0, 6.28), r = k === 0 && !rain ? 0 : rain ? rand(40, 230) : rand(60, 140), tx = tg.x + Math.cos(a) * r, ty = tg.y + Math.sin(a) * r * 0.8;
           if (tileAt(tx, ty) === WALL) continue;
-          const life = 0.85 + k * (rain ? 0.09 : 0.07); e.rq.push([tx, ty, life]);
+          const life = 0.85 + k * (rain ? 0.09 : 0.07); e.rq.push([tx, ty, life, rain && k % 2 ? 1 : 0]);
           zones.push({ x: r0(tx), y: r0(ty), r: 56, t: 0.7 + life, max: 0.7 + life, k: 0 });
         }
-        e.windup = 0.7; e.rkd = rand(1.3, 1.8); continue;
+        if (rain) fx('float', r0(e.x), r0(e.y) - 110, '🧱 ¡AHÍ VA EL MATERIAL!', '#ffb46a'); e.windup = 0.7; e.rkd = rand(1.3, 1.8); continue;
       }
     }
     if (e.type === 'phlebo') { // SACASANGRE: te agarra, te inmoviliza y te saca sangre con una jeringa gigante
@@ -3261,7 +3266,7 @@ function buildSnap() {
       p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0)), p.tongueT > 0 ? [p.tgNeed || 3, p.tgHits || 0] : 0, PERM_STATS.map(k => (p.perm && p.perm[k]) || 0), r0(Math.max(0, p.ultCd || 0))]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), al: allies.map(a => [a.k === 'dog' ? 0 : 1, r0(a.x), r0(a.y), r1(a.t), r2(a.ang || 0), a.bite > 0 ? 1 : 0]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
-      e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || ''), (e.armor ? 1 : 0) | (e.shielded ? 2 : 0) | (e.frz > 0 ? 4 : 0)]),
+      e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || ''), (e.armor ? 1 : 0) | (e.shielded ? 2 : 0) | (e.frz > 0 ? 4 : 0) | (e.hid > 0 ? 8 : 0)]),
     zn: zones.map(z => [z.x, z.y, z.r, r2(z.t), r2(z.max), z.k, z.w ? r2(z.a) : 0, z.w ? r2(z.w) : 0]),
     bu: bullets.map(b => [r0(b.x), r0(b.y), r0(b.vx), r0(b.vy), b.ci, r2(b.life), b.st || 1, b.blade ? 1 : 0]),
     mn: mines.map(m => [r0(m.x), r0(m.y), m.arm > 0 ? 0 : 1, m.lv || 1]),
@@ -3379,7 +3384,7 @@ function applySnap(s) {
     let e = oldE.get(id);
     if (!e) e = { id, x, y, walk: rand(0, 6) };
     const type = TYPES[ti];
-    Object.assign(e, { type, r: rr || RADIUS[type], gold: !!gd, burn: bn, tx: x, ty: y, hp, max, ang, flash: fl ? 0.05 : 0, mouthT: mo ? 0.1 : 0, windup: wu, charge: ch, h: hh || 0, phase: ph || 0, mu: MUTS[mi || 0] || '', armor: !!(bf & 1), shielded: !!(bf & 2), frz: (bf & 4) ? 1 : 0 });
+    Object.assign(e, { type, r: rr || RADIUS[type], gold: !!gd, burn: bn, tx: x, ty: y, hp, max, ang, flash: fl ? 0.05 : 0, mouthT: mo ? 0.1 : 0, windup: wu, charge: ch, h: hh || 0, phase: ph || 0, mu: MUTS[mi || 0] || '', armor: !!(bf & 1), shielded: !!(bf & 2), frz: (bf & 4) ? 1 : 0, hid: (bf & 8) ? 1 : 0 });
     if (nm) e.name = nm;
     return e;
   });
@@ -3501,6 +3506,10 @@ function drawPerson(o, opts) {
   // piernas
   box(o.x - 4 * s, o.y, 6 * s, 6 * s, 7 * s, Math.max(0, bob), legs, flash);
   box(o.x + 4 * s, o.y, 6 * s, 6 * s, 7 * s, Math.max(0, -bob), legs, flash);
+  if (opts.dress && !flash) { // vestido largo de la Llorona
+    ctx.fillStyle = shade(opts.dress, 0.85); ctx.beginPath(); ctx.moveTo(o.x - 8 * s, o.y - 12 * s); ctx.lineTo(o.x + 8 * s, o.y - 12 * s); ctx.lineTo(o.x + 12 * s, o.y + 3 * s); ctx.lineTo(o.x - 12 * s, o.y + 3 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.4)'; for (const k of [-9, -4, 1, 6]) ctx.fillRect(o.x + k * s, o.y + 1 * s, 3 * s, 2 * s);
+  }
   const arms = side => { // brazos estirados hacia ti (los zombis clásicos)
     const ax = Math.cos(o.ang), ay = Math.sin(o.ang), L = 10 * s * (opts.longArms || 1);
     box(o.x + ax * L - ay * 8 * s * bw * side, o.y + ay * L * 0.6 + ax * 4 * s * side, 5 * s, 5 * s, 4 * s, 11 * s, opts.armCol || head, flash);
@@ -3512,6 +3521,18 @@ function drawPerson(o, opts) {
     ctx.fillStyle = shade(body, 1.25); ctx.beginPath(); ctx.ellipse(o.x + Math.cos(o.ang) * 3 * s, o.y - 9 * s, 10 * s * bw, 7.5 * s, 0, 0, 6.283); ctx.fill();
     ctx.fillStyle = 'rgba(255,200,230,.6)'; for (const [dx, dy] of [[-4, -2], [3, 1], [0, -5]]) { ctx.beginPath(); ctx.arc(o.x + dx * s, o.y - 9 * s + dy * s, 1.6 * s, 0, 6.283); ctx.fill(); }
   }
+  if (opts.pinata && !flash) { // flecos de papel de china de la piñata
+    const C = ['#ffd23a', '#3ac8e8', '#7ad84a'];
+    for (let k = 0; k < 3; k++) { const yy = o.y - (14 - k * 4.2) * s, w = (k === 1 ? 9.5 : 8) * s * bw; ctx.fillStyle = C[k]; ctx.fillRect(o.x - w, yy, w * 2, 2.2 * s); for (let q = -w; q < w - 1; q += 3 * s) ctx.fillRect(o.x + q, yy + 2.2 * s, 1.5 * s, 1.6 * s); }
+  }
+  if (opts.charro && !flash) { // botonadura de plata y moño rojo del charro
+    ctx.fillStyle = '#d8dce4'; for (const k of [-16, -12, -8]) { ctx.fillRect(o.x - 6.5 * s * bw, o.y + k * s, 1.8 * s, 1.8 * s); ctx.fillRect(o.x + 4.7 * s * bw, o.y + k * s, 1.8 * s, 1.8 * s); }
+    ctx.fillStyle = '#c83a2a'; ctx.fillRect(o.x - 2.5 * s, o.y - 19.5 * s, 5 * s, 3 * s);
+  }
+  if (opts.toolBelt && !flash) { // cinturón de herramientas del albañil
+    ctx.fillStyle = '#5a3a1a'; ctx.fillRect(o.x - 6 * s * bw, o.y - 9 * s, 12 * s * bw, 2.5 * s); ctx.fillStyle = '#c8a040'; ctx.fillRect(o.x - 1.5 * s, o.y - 9.2 * s, 3 * s, 3 * s);
+    ctx.fillStyle = '#9a9aa2'; ctx.fillRect(o.x + 5 * s, o.y - 8 * s, 1.5 * s, 6 * s); ctx.fillStyle = '#6a4a2a'; ctx.fillRect(o.x + 3.8 * s, o.y - 3 * s, 4 * s, 2 * s);
+  }
   if (opts.spikes && !flash) { // hombreras con picos del Bruto
     ctx.fillStyle = '#c8ccd4';
     for (const sd of [-1, 1]) { const px = o.x + sd * 9 * s * bw; for (const k of [-2.5, 2.5]) { ctx.beginPath(); ctx.moveTo(px + k * s - 2.5 * s, o.y - 24 * s); ctx.lineTo(px + k * s, o.y - 31 * s); ctx.lineTo(px + k * s + 2.5 * s, o.y - 24 * s); ctx.fill(); } }
@@ -3520,6 +3541,7 @@ function drawPerson(o, opts) {
   // cabeza
   const hz = 18 * s;
   box(o.x, o.y, 16 * s, 13 * s, 14 * s, hz, head, flash);
+  if (opts.ears && !flash) { ctx.fillStyle = opts.ears; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(o.x + sd * 7 * s, o.y - 34 * s); ctx.lineTo(o.x + sd * 7 * s, o.y - 27 * s); ctx.lineTo(o.x + sd * 16 * s, o.y - 38 * s); ctx.closePath(); ctx.fill(); } } // orejas puntiagudas del Chaneque
   if (opts.gurney && !flash) { // camilla que empuja el Camillero (lo cubre de frente)
     const ax = Math.cos(o.ang), ay = Math.sin(o.ang), cx = o.x + ax * 20 * s, cy = o.y + ay * 12 * s;
     ctx.save(); ctx.translate(cx, cy - 8 * s); ctx.rotate(Math.atan2(ay * 0.6, ax));
@@ -3561,6 +3583,7 @@ function drawPerson(o, opts) {
     ctx.fillStyle = opts.eyes || '#1a1a1a';
     ctx.fillRect(o.x + ex - 5 * s, fy, 3 * s, 3 * s);
     ctx.fillRect(o.x + ex + 2 * s, fy, 3 * s, 3 * s);
+    if (opts.tears) { ctx.fillStyle = '#8ad0ff'; const tq = ((performance.now() / 400) % 1) * 4 * s; ctx.fillRect(o.x + ex - 4.5 * s, fy + 3 * s, 1.2 * s, 3 * s + tq); ctx.fillRect(o.x + ex + 3 * s, fy + 3 * s, 1.2 * s, 3 * s + tq); } // lágrimas
     if (opts.spit) {
       const open = (o.mouthT || 0) > 0 ? 2 : 0;
       ctx.fillStyle = '#1f2a08'; ctx.fillRect(o.x + ex - 4 * s, fy + 4 * s, 8 * s, (3 + open) * s);
@@ -3570,12 +3593,12 @@ function drawPerson(o, opts) {
     if (opts.grin) { ctx.fillStyle = '#fff'; ctx.fillRect(o.x + ex - 5 * s, fy + 4 * s, 10 * s, 2.5 * s); ctx.fillStyle = '#1a1a1a'; for (const q of [-3, 0, 3]) ctx.fillRect(o.x + ex + q * s, fy + 4 * s, 0.8 * s, 2.5 * s); }
     if (opts.mask) { ctx.fillStyle = opts.mask; ctx.fillRect(o.x + ex - 6 * s, fy + 3.5 * s, 12 * s, 5 * s); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(o.x + ex - 6 * s, fy + 5 * s, 12 * s, 1 * s); }
     if (opts.mustache) { // bigotazo
-      ctx.fillStyle = '#e8e8e4'; ctx.fillRect(o.x + ex - 7 * s, fy + 3.5 * s, 14 * s, 3.5 * s); ctx.fillRect(o.x + ex - 9 * s, fy + 5 * s, 4 * s, 3 * s); ctx.fillRect(o.x + ex + 5 * s, fy + 5 * s, 4 * s, 3 * s);
+      ctx.fillStyle = opts.mustache === true ? '#e8e8e4' : opts.mustache; ctx.fillRect(o.x + ex - 7 * s, fy + 3.5 * s, 14 * s, 3.5 * s); ctx.fillRect(o.x + ex - 9 * s, fy + 5 * s, 4 * s, 3 * s); ctx.fillRect(o.x + ex + 5 * s, fy + 5 * s, 4 * s, 3 * s);
       ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(o.x + ex - 7 * s, fy + 6 * s, 14 * s, 1 * s);
     }
     if (opts.glasses) { ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1 * s; ctx.strokeRect(o.x + ex - 6 * s, fy - 1 * s, 5 * s, 5 * s); ctx.strokeRect(o.x + ex + 1 * s, fy - 1 * s, 5 * s, 5 * s); }
   }
-  if (opts.spit && !flash) {
+  if (opts.spit && !flash && !opts.noPus) {
     // pústulas
     ctx.fillStyle = opts.pus || '#d8ec6a';
     const hy = o.y - 6.5 * s - hz - 14 * s, by = o.y - 5.5 * s - 19 * s;
@@ -3586,6 +3609,24 @@ function drawPerson(o, opts) {
   }
   const hzz = 18 * s, topY = o.y - 6.5 * s - hzz - 14 * s;
   if (opts.skin && !flash) drawSkin(o, opts.skin, s, behind, topY);
+  if (opts.partyHat && !flash) { // pico de piñata en la cabeza del Panzón
+    ctx.fillStyle = '#ff4a9a'; ctx.beginPath(); ctx.moveTo(o.x - 7 * s, topY + 1 * s); ctx.lineTo(o.x + 7 * s, topY + 1 * s); ctx.lineTo(o.x + 1 * s, topY - 15 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd23a'; ctx.fillRect(o.x - 4.5 * s, topY - 5 * s, 9 * s, 2 * s); ctx.fillRect(o.x - 2 * s, topY - 10 * s, 5 * s, 1.6 * s);
+    ctx.fillStyle = '#3ac8e8'; ctx.beginPath(); ctx.arc(o.x + 1 * s, topY - 15 * s, 2.6 * s, 0, 6.283); ctx.fill();
+  }
+  if (opts.sombrero && !flash) { // sombrero de charro del Lazador
+    const c = opts.sombrero; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(o.x, topY + 2 * s, 17 * s, 5.5 * s, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = shade(c, 1.25); ctx.beginPath(); ctx.ellipse(o.x, topY - 1 * s, 7 * s, 8 * s, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(o.x - 7 * s, topY - 1 * s, 14 * s, 3 * s);
+    ctx.fillStyle = '#d8b04a'; ctx.fillRect(o.x - 7 * s, topY + 0.3 * s, 14 * s, 1.6 * s);
+  }
+  if (opts.palm && !flash) { // sombrerito de palma del Chaneque
+    ctx.fillStyle = opts.palm; ctx.beginPath(); ctx.ellipse(o.x, topY + 1 * s, 12 * s, 4 * s, 0, 0, 6.283); ctx.fill(); ctx.fillRect(o.x - 4.5 * s, topY - 5 * s, 9 * s, 6 * s);
+    ctx.fillStyle = 'rgba(120,80,20,.45)'; for (const k of [-3, 0, 3]) ctx.fillRect(o.x + k * s, topY - 5 * s, 0.8 * s, 6 * s);
+  }
+  if (opts.hardHat) { // casco de albañil del Mastodonte
+    ctx.fillStyle = flash ? '#fff' : opts.hardHat; ctx.beginPath(); ctx.ellipse(o.x, topY + 2 * s, 9.5 * s, 8 * s, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(o.x - 12 * s, topY + 1 * s, 24 * s, 2.5 * s);
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(o.x - 1 * s, topY - 5 * s, 2 * s, 6 * s);
+  }
   if (opts.helmet) { // casco de metal
     ctx.fillStyle = flash ? '#fff' : '#9aa6b2'; ctx.fillRect(o.x - 9 * s, topY - 3 * s, 18 * s, 9 * s);
     ctx.fillStyle = flash ? '#ddd' : '#6a7682'; ctx.fillRect(o.x - 9 * s, topY + 6 * s, 18 * s, 3 * s);
@@ -3665,11 +3706,11 @@ const ENEMY_LOOK = {
   doctor: { body: '#f4f4f0', head: '#9ab87a', legs: '#2a3a5a', eyes: '#1a1a1a', mouth: '#3a1a1a', coat: true, glasses: true, mirror: true, gun: 11, gunColor: '#9ae8ff' },
   phlebo: { body: '#e86a9a', head: '#8fae6a', legs: '#b84a7a', eyes: '#ff3a3a', mouth: '#3a0a1a', cap: '#ffd8e8', bigSyringe: true, bw: 1.1 },
   orderly: { body: '#3a6aa0', head: '#748c55', legs: '#22324a', eyes: '#f22', mouth: '#2a0a0a', s: 1.4, bw: 1.2, arms: true, armCol: '#5a7a48', gurney: true },
-  panzon: { body: '#7a9a3a', head: '#9ab86a', legs: '#4a5a2a', eyes: '#ffe040', mouth: '#2a3a0a', spit: true, pus: '#c8f04a', belly: true, bw: 1.8, s: 1.7, arms: true },
-  griton: { body: '#6a3a8a', head: '#d8c8e0', legs: '#3a2a4a', eyes: '#ffffff', mouth: '#000', bw: 0.75, s: 1.15, longHair: '#2a1a2a', scream: true, arms: true, longArms: 1.2 },
-  jalador: { body: '#4a4a3a', head: '#8a9a6a', legs: '#2a2a22', eyes: '#ff5a8a', mouth: '#3a0a1a', spit: true, pus: '#c86a8a', bw: 0.95, s: 1.2, tongue: true },
-  jinete: { body: '#6a8a5a', head: '#a8c07a', legs: '#3a4a2a', eyes: '#ffe040', mouth: '#fff', bw: 0.8, s: 0.85, arms: true, longArms: 1.6, grin: true },
-  mastodonte: { body: '#5a5a62', head: '#7a8a6a', legs: '#2a2a32', eyes: '#ff2a2a', mouth: '#1a0a0a', bw: 1.8, s: 2.2, arms: true, armCol: '#6a6a72', longArms: 1.3, spikes: true },
+  panzon: { body: '#d8508a', head: '#9ab86a', legs: '#4a5a2a', eyes: '#ffe040', mouth: '#2a3a0a', spit: true, pus: '#c8f04a', belly: true, bw: 1.8, s: 1.7, arms: true, pinata: true, partyHat: true, noPus: true }, // piñata zombi
+  griton: { body: '#ece8f2', head: '#d8d0e0', legs: '#ece8f2', eyes: '#1a1020', mouth: '#000', bw: 0.75, s: 1.15, longHair: '#141018', scream: true, arms: true, armCol: '#d8d0e0', longArms: 1.2, dress: '#ece8f2', tears: true, ghost: true }, // la Llorona
+  jalador: { body: '#2a2a32', head: '#8a9a6a', legs: '#2a2a32', eyes: '#ff5a5a', mouth: '#3a0a1a', mustache: '#1a1410', bw: 0.95, s: 1.2, tongue: true, charro: true, sombrero: '#3a2418' }, // charro con reata
+  jinete: { body: '#4a6a2a', head: '#8aa85a', legs: '#3a4a2a', eyes: '#ffe040', mouth: '#fff', bw: 0.8, s: 0.85, arms: true, longArms: 1.6, grin: true, ears: '#8aa85a', palm: '#d8b860' }, // el Chaneque
+  mastodonte: { body: '#d8d0b8', head: '#7a8a6a', legs: '#3a5a8a', eyes: '#ff2a2a', mouth: '#1a0a0a', bw: 1.8, s: 2.2, arms: true, armCol: '#7a8a6a', longArms: 1.3, hardHat: '#f0c020', toolBelt: true }, // albañil gigante
   healer: { body: '#f4f0e4', head: '#8fae6a', legs: '#4a4a52', eyes: '#2a6a2a', mouth: '#3a1a1a', cross: true, halo: true },
 };
 
@@ -3740,12 +3781,17 @@ function draw() {
     ctx.strokeStyle = `rgba(80,230,120,${0.7 * (1 - k)})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(h.x, h.y, 140 * k, 80 * k, 0, 0, 6.283); ctx.stroke();
   }
-  for (const e of enemies) if (e.type === 'jalador' && e.charge > 0) { // lengua del Jalador
+  for (const e of enemies) if (e.type === 'jalador' && e.charge > 0) { // reata del Lazador
     const pl = nearestPlayer(e.x, e.y); if (!pl) continue;
     const x0 = e.x + Math.cos(e.ang) * 6, y0 = e.y - 26, x1 = pl.x, y1 = pl.y - 16, t = performance.now() / 90;
-    ctx.strokeStyle = '#8a2a4a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y0);
+    ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x0, y0);
     for (let k = 1; k <= 10; k++) { const q = k / 10, nx = -(y1 - y0), ny = x1 - x0, l = Math.hypot(nx, ny) || 1; ctx.lineTo(x0 + (x1 - x0) * q + nx / l * Math.sin(t + q * 9) * 4, y0 + (y1 - y0) * q + ny / l * Math.sin(t + q * 9) * 4); }
-    ctx.stroke(); ctx.strokeStyle = '#e86a9a'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.stroke(); ctx.strokeStyle = '#d8b070'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#c89a58'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x1, y1 + 8, 15, 6, 0, 0, 6.283); ctx.stroke(); // la lazada alrededor de ti
+  }
+  for (const e of enemies) if (e.type === 'jalador' && e.windup > 0 && !(e.charge > 0)) { // gira la reata sobre su cabeza antes de lanzarla
+    const tt = performance.now() / 70; ctx.strokeStyle = '#d8b070'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(e.x, e.y - 62, 20, 7, 0, 0, 6.283); ctx.stroke();
+    ctx.fillStyle = '#fff6c0'; ctx.fillRect(e.x + Math.cos(tt) * 20 - 2.5, e.y - 62 + Math.sin(tt) * 7 - 2.5, 5, 5);
   }
   for (const e of enemies) if (e.type === 'phlebo' && e.charge > 0) { // tubo de sangre hacia ti
     const pl = nearestPlayer(e.x, e.y); if (!pl) continue;
@@ -3849,7 +3895,8 @@ function draw() {
         const g = ctx.createRadialGradient(e.x, e.y - 40, 5, e.x, e.y - 40, 80); g.addColorStop(0, 'rgba(255,40,20,.35)'); g.addColorStop(1, 'rgba(255,40,20,0)');
         ctx.fillStyle = g; ctx.fillRect(e.x - 80, e.y - 120, 160, 160); ctx.globalCompositeOperation = 'source-over';
       }
-      drawPerson(e, { ...L, s: sc, flash: e.flash > 0, ...(e.gold ? { head: '#e8c84a', body: '#b8902a', legs: '#6a5418' } : {}), ...(e.burn > 0 ? { body: shade(L.body, 0.6) } : {}), ...(e.frz > 0 ? { body: '#8fd0ec', head: '#cdeefa', legs: '#5a9ab8' } : {}) });
+      const ghA = e.hid > 0 ? 0.3 : L.ghost ? 0.8 : 1; if (ghA < 1) { ctx.save(); ctx.globalAlpha = ghA; } // la Llorona es medio fantasma; el Chaneque se esconde
+      drawPerson(e, { ...L, s: sc, flash: e.flash > 0, ...(e.gold ? { head: '#e8c84a', body: '#b8902a', legs: '#6a5418' } : {}), ...(e.burn > 0 ? { body: shade(L.body, 0.6) } : {}), ...(e.frz > 0 ? { body: '#8fd0ec', head: '#cdeefa', legs: '#5a9ab8' } : {}) }); if (ghA < 1) ctx.restore();
       if (e.frz > 0) { ctx.fillStyle = 'rgba(190,240,255,.35)'; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(e.x - e.r * 1.25, e.y - 44 * sc, e.r * 2.5, 46 * sc); ctx.fill(); ctx.stroke(); }
       if (e.shielded) { // burbuja de escudo
         const yy = e.y - 46 * sc * 0.5;
@@ -4007,12 +4054,13 @@ function draw() {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 5, 2.5, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#8fb81e'; ctx.beginPath(); ctx.arc(f.x, f.y - h, 6, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#e0ff7a'; ctx.beginPath(); ctx.arc(f.x - 1.5, f.y - h - 1.5, 2.5, 0, 6.283); ctx.fill();
-    } else if (f.kind === 'rock') { // pedazo de piso volando
+    } else if (f.kind === 'rock') { // ladrillo (o bulto de cemento) del Mastodonte
       const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 80 * Math.sin(Math.PI * k);
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 11, 5, 0, 0, 6.283); ctx.fill();
       ctx.save(); ctx.translate(f.x, f.y - h); ctx.rotate(now / 120);
-      ctx.fillStyle = '#7a6a5a'; ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-4, -12); ctx.lineTo(10, -8); ctx.lineTo(13, 5); ctx.lineTo(2, 12); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#9a8a78'; ctx.fillRect(-6, -8, 8, 5); ctx.restore();
+      if (f.bag) { ctx.fillStyle = '#b8b4a8'; ctx.fillRect(-13, -9, 26, 18); ctx.fillStyle = '#8a867a'; ctx.fillRect(-13, 5, 26, 4); ctx.fillStyle = '#d83a2a'; ctx.fillRect(-7, -4, 14, 6); ctx.fillStyle = '#fff'; ctx.fillRect(-5, -2.5, 10, 1.5); }
+      else { ctx.fillStyle = '#b8482e'; ctx.fillRect(-14, -7, 28, 14); ctx.fillStyle = '#e0c0a0'; ctx.fillRect(-14, -1, 28, 2); ctx.fillRect(-1, -7, 2, 6); ctx.fillRect(-8, 1, 2, 6); ctx.fillRect(6, 1, 2, 6); ctx.fillStyle = '#d8664a'; ctx.fillRect(-12, -6, 10, 3); }
+      ctx.restore();
     } else if (f.kind === 'capsule') { // pastillota gigante girando en arco
       const k = clamp(1 - f.life / f.max, 0, 1), h = 14 + 70 * Math.sin(Math.PI * k);
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 9, 4, 0, 0, 6.283); ctx.fill();
@@ -4548,11 +4596,11 @@ const WARN_INFO = {
   doctor: ['DOCTOR', 'Avienta jeringas con sedante: si te pegan, te alentas. ¡Muévete de lado!'],
   phlebo: ['SACASANGRE', '¡Te agarra y te saca sangre con una jeringa gigante! Rueda 💨 para soltarte.'],
   orderly: ['CAMILLERO', 'Embiste con su camilla y lo cubre de frente: dispárale de lado o por detrás.'],
-  panzon: ['EL PANZÓN', 'Si entras a su círculo verde REVIENTA. Su ácido QUEMA: no lo pises. ¡Mátalo de lejos!'],
-  griton: ['EL GRITÓN', 'Aguanta poco, pero cada grito llama a una horda de corredores. ¡Cállalo YA!'],
-  jalador: ['EL JALADOR', 'Te atrapa con la lengua y te arrastra. ¡Pica RODAR varias veces para soltarte!'],
-  jinete: ['EL JINETE', 'Se te sube encima y te maneja al revés. ¡Rueda para tumbarlo!'],
-  mastodonte: ['EL MASTODONTE', 'Te avienta ráfagas y lluvias de piedras. De cerca da barridos en arco: ¡sal del arco rojo o rueda!'],
+  panzon: ['EL PANZÓN', '¡Piñata zombi! Si entras a su círculo verde REVIENTA y su ácido QUEMA. Mátalo de lejos… y recoge sus dulces.'],
+  griton: ['LA LLORONA', '«¡Aaay, mis hijos!» Cada lamento llama a una horda de corredores y luego se esfuma. ¡Cállala YA!'],
+  jalador: ['EL LAZADOR', 'Charro zombi: gira la reata y te laza. ¡Pica RODAR varias veces o dispárale para cortarla!'],
+  jinete: ['EL CHANEQUE', 'Duende travieso: se te sube y te hace perder el rumbo (controles al revés). ¡Rueda para tumbarlo!'],
+  mastodonte: ['EL MASTODONTE', 'Albañil gigante: avienta ladrillos y bultos de cemento. De cerca da barridos en arco: ¡sal del arco rojo o rueda!'],
   leaper: ['SALTADOR', 'Brinca sobre ti desde lejos. Mira el círculo rojo y quítate (o rueda).'],
   mother: ['MADRE DE LA HORDA', 'Lenta y gorda: suelta corredores sin parar y al morir revienta en más. ¡Prioridad!'],
   boss: ['JEFE MUTANTE', '3 fases: embiste, salta sobre ti, llama refuerzos y se enfurece. ¡Mira el suelo!'],
@@ -5136,7 +5184,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { initAudi
 const portCache = {};
 function portrait(key, look, r) { // dibuja al zombi en una orilla del lienzo y lo copia como imagen
   if (portCache[key]) return portCache[key];
-  const S = 112, k = 112 / (46 * (look.s || 1));
+  const S = 112, k = 112 / (46 * (look.s || 1)) * (look.sombrero || look.hardHat || look.partyHat ? 0.8 : 1); // con sombrero o casco: un poco más chico para que quepa
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, S, S);
   ctx.translate(S / 2, S - 20); ctx.scale(k, k);
   try { drawPerson({ x: 0, y: 0, r: r || 11, ang: Math.PI / 2, walk: 1.2, mouthT: 0 }, { ...look }); } catch (e) { }
@@ -5168,11 +5216,11 @@ const GUIDE = {
     ['leaper', 'SALTADOR', 12, 2, 4, 3, 'Te cae encima', '💨 rueda'],
   ] },
   spec: { ic: '☣️', nm: 'ESPECIALES', note: '☣️ Uno al azar cada 3 oleadas (dos desde la 12) · en los dos mapas', cls: 'spec', z: [
-    ['panzon', 'EL PANZÓN', 3, 4, 1, 5, 'Revienta si entras a su círculo', '📏 de lejos', '🚫 pisar su ácido'],
-    ['griton', 'EL GRITÓN', 3, 2, 2, 1, 'Cada grito trae una horda', '🎯 cállalo rápido'],
-    ['jalador', 'EL JALADOR', 3, 3, 2, 2, 'Te jala con la lengua', '💨💨💨 · 🔫 la lengua'],
-    ['jinete', 'EL JINETE', 3, 3, 5, 2, 'Se te sube y te maneja al revés', '💨 rueda'],
-    ['mastodonte', 'EL MASTODONTE', 9, 5, 1, 5, 'Piedras y barridos en arco', '💨 sal del arco rojo · 🚀 🔥'],
+    ['panzon', 'EL PANZÓN', 3, 4, 1, 5, 'Piñata zombi: revienta si te acercas', '📏 de lejos', '🚫 pisar su ácido'],
+    ['griton', 'LA LLORONA', 3, 2, 2, 1, 'Llama a sus «hijos» y se esfuma', '🎯 cállala rápido'],
+    ['jalador', 'EL LAZADOR', 3, 3, 2, 2, 'Charro que te laza con su reata', '💨💨💨 · 🔫 la reata'],
+    ['jinete', 'EL CHANEQUE', 3, 3, 5, 2, 'Duende que se te sube y te pierde', '💨 rueda'],
+    ['mastodonte', 'EL MASTODONTE', 9, 5, 1, 5, 'Albañil: ladrillos y barridos', '💨 sal del arco rojo · 🚀 🔥'],
   ] },
   boss: { ic: '☠️', nm: 'JEFES', note: '☠️ Un jefe cada 10 oleadas · mira siempre el piso', cls: 'boss', z: [
     ['boss', 'JEFE MUTANTE', 10, 5, 3, 4, 'Embiste, salta y llama refuerzos', '💨 rueda antes de que caiga', '', null, 'bodega'],
