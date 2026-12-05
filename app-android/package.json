@@ -1,7 +1,7 @@
 {
   "name": "zombichos-android",
   "private": true,
-  "version": "1.45.0",
+  "version": "1.45.1",
   "description": "App de Android (Play Store) de Zombichos: Horda Mutante, hecha con Capacitor a partir de juego-base/",
   "scripts": {
     "www": "node scripts/copiar-juego.js",
