@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.41.0">
+<meta name="game-version" content="1.42.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -272,6 +272,17 @@
   .skin .sn{font-family:'Bungee','Arial Black',sans-serif;font-size:clamp(11px,3vmin,13px);color:#fff2c8;text-align:center;line-height:1.1}
   .skin .sd{font-size:11px;font-weight:700;color:#d8c8a8;text-align:center;min-height:2.4em;line-height:1.2}
   .skin .sb{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .skin .ab{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border:1px solid rgba(122,211,255,.45);border-radius:9px;padding:3px 6px;width:100%;box-sizing:border-box}
+  .skin .ab b{font-family:'Bungee','Arial Black',sans-serif;font-size:11px;color:#7ad3ff;white-space:nowrap}.skin .ab span{font-size:10px;font-weight:700;color:#e6f6ff;line-height:1.15;text-align:left}
+  .skin .ab .ico{width:18px;height:18px}
+  .pjsec{grid-column:1/-1;text-align:center;font-family:'Bungee','Arial Black',sans-serif;color:#ffcf4a;font-size:clamp(14px,4vmin,20px);margin:8px 0 0;text-shadow:0 2px 0 #000}
+  .pjsec.mx{position:relative;padding:22px 0 6px;color:#fff;font-size:clamp(17px,5vmin,26px);letter-spacing:1px;border-radius:14px;background:linear-gradient(90deg,#0b7a3a 0 33%,#3a2a1a 33% 67%,#b81c2a 67%);text-shadow:0 3px 0 #000,0 0 12px rgba(0,0,0,.6)}
+  .pjsec.mx:before{content:'';position:absolute;left:0;right:0;top:0;height:16px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,#e63e7a 0 30px,#ffcf2e 30px 60px,#2fb36b 60px 90px,#2f8be6 90px 120px,#ff7a1a 120px 150px);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+  .pjsec small{display:block;font-family:inherit;font-size:11px;font-weight:700;opacity:.85;letter-spacing:0;font-family:-apple-system,Roboto,sans-serif}
+  .skin.mx{border-color:#c9a23a}
+  @media (min-width:600px){.pjsec.mx{grid-column:2/-1;margin:0;display:flex;flex-direction:column;justify-content:center;font-size:clamp(20px,4vw,34px)}.pjsec.mx small{font-size:13px}}
+  .skin.soon{opacity:.85;border-style:dashed;border-color:#4a3a5a;background:linear-gradient(180deg,#221a2a,#15101a)}
+  .skin.soon img{filter:drop-shadow(0 0 6px rgba(170,110,255,.55))}.skin.soon .sn{color:#b8a0d8}
   .adbtn{background:linear-gradient(180deg,#5ab8ff,#2a7ad8)!important;color:#fff!important;box-shadow:0 4px 0 #134a8a!important;border-color:#0c2a4a!important}
   #dblcoins{margin:2px auto 8px;display:block}#dblcoins[hidden]{display:none}
   #revive{gap:12px}
@@ -416,7 +427,7 @@
         <p class="small" id="best"></p>
       </section>
       <section class="pg" id="pgnet">
-        <div class="pgscroll"><div id="skinhead"><h2 class="pgt">✨ SKINS MEXICANOS</h2><p class="small">Viste a tu personaje · se ven también en línea</p></div><div id="skins"></div></div>
+        <div class="pgscroll"><div id="skinhead"><h2 class="pgt">👥 PERSONAJES</h2><p class="small">Cada uno tiene su habilidad: se activa con el botón de RODAR</p></div><div id="skins"></div></div>
         <div hidden><div id="netsoon"></div><p id="netmsg"></p><button id="online" hidden></button></div>
       </section>
       <section class="pg" id="pgshop">
@@ -458,7 +469,7 @@
     </div>
     <button class="carr" id="carnext" aria-label="Siguiente">›</button>
   </div>
-  <nav id="tabs"><button data-pg="0"><i>▶️</i>JUGAR</button><button data-pg="1"><i>✨</i>SKINS</button><button data-pg="2"><i>🛒</i>TIENDA</button><button data-pg="3"><i>🕹️</i>CÓMO JUGAR</button></nav>
+  <nav id="tabs"><button data-pg="0"><i>▶️</i>JUGAR</button><button data-pg="1"><i>👥</i>PERSONAJES</button><button data-pg="2"><i>🛒</i>TIENDA</button><button data-pg="3"><i>🕹️</i>CÓMO JUGAR</button></nav>
   <p class="small" id="ver" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 2px);right:calc(env(safe-area-inset-right) + 8px);margin:0;font-size:10px;opacity:.6"></p>
   <p class="small" id="tip" hidden></p>
 </div>
@@ -1251,6 +1262,13 @@ const FX = {
     if (isMe(pid)) { tone(900, 1800, 0.15, 0.15, 'sine'); if (!isMP()) hitStop = Math.max(hitStop, 0.1); }
   },
   grab(pid) { if (isMe(pid)) { dashHint = 2.5; tone(220, 160, 0.2, 0.15, 'sawtooth'); } },
+  abil(k, x, y, pid) { // habilidades de los personajes
+    if (k === 'mariachi') { tone(520, 780, 0.25, 0.16, 'square'); setTimeout(() => tone(780, 1040, 0.3, 0.14, 'square'), 120); flashes.push({ x, y, r: 160, t: 0.35, max: 0.35, c: '255,210,80' }); booms.push({ k: 'ice', x, y, R: 150, t: 0.5, max: 0.5, gold: 1 }); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; addP(x, y - 14, Math.cos(a) * 240, Math.sin(a) * 240, 0.45, i % 2 ? '#ffd84a' : '#ffffff', 4); } floats.push({ x, y: y - 40, t: 1, txt: '¡AJÚA!', c: '#ffd84a' }); if (isMe(pid)) shake = Math.max(shake, 6); }
+    else if (k === 'catrina') { tone(900, 300, 0.4, 0.1, 'sine'); for (let i = 0; i < 16; i++) addP(x + rand(-14, 14), y - rand(0, 30), rand(-60, 60), -rand(20, 80), 0.7, i % 3 ? '#ff9a1a' : '#c070ff', 4); flashes.push({ x, y, r: 90, t: 0.4, max: 0.4, c: '190,110,255' }); }
+    else if (k === 'taquero') { noise(0.25, 900, 0.15); for (let i = 0; i < 14; i++) addP(x + rand(-10, 10), y + rand(-6, 6), rand(-70, 70), rand(-70, 70), 0.6, i % 2 ? '#d8261a' : '#ff8a1a', 4); }
+    else if (k === 'jaguar') { noise(0.12, 3000, 0.16); tone(200, 90, 0.2, 0.15, 'sawtooth'); for (let i = 0; i < 10; i++) addP(x, y - 10, rand(-120, 120), rand(-120, 120), 0.3, i % 2 ? '#ffcf4a' : '#3a2410', 3); }
+    else if (k === 'slam') { flashes.push({ x, y, r: 130, t: 0.3, max: 0.3, c: '255,90,160' }); floats.push({ x, y: y - 40, t: 1, txt: '¡PLANCHA!', c: '#ff6aa8' }); if (isMe(pid)) { shake = Math.max(shake, 10); hitStop = Math.max(hitStop, 0.05); } }
+  },
   dash(x, y) { tone(300, 900, 0.12, 0.1, 'sine'); noise(0.1, 2500, 0.12); for (let i = 0; i < 8; i++) addP(x + rand(-6, 6), y, rand(-40, 40), rand(-40, 40), 0.3, '#d8c8a0', 3); },
   toast(txt) { toasts.push({ txt, t: 3.5 }); sfx.join(); },
   died(pid, x, y) { splat(x, y, 'rgba(110,14,14,.8)', 30, 20); for (let i = 0; i < 14; i++) addP(x, y, rand(-140, 140), rand(-140, 140), 0.6, '#2f6fb3', 4); if (isMe(pid)) { shake = 14; sfx.hurt(); } },
@@ -1359,7 +1377,7 @@ function newGame() {
 }
 function nearestPlayer(x, y) {
   let best = null, bd = Infinity;
-  for (const p of players) { if (p.dead) continue; const d = dist2(x, y, p.x, p.y); if (d < bd) { bd = d; best = p; } }
+  for (const p of players) { if (p.dead || p.ghostT > 0) continue; const d = dist2(x, y, p.x, p.y); if (d < bd) { bd = d; best = p; } }
   return best;
 }
 const aliveCount = () => players.filter(p => !p.dead).length;
@@ -1824,10 +1842,11 @@ function tryDash() {
   let dx = 0, dy = 0;
   const inp = readLocalInput();
   if (Math.hypot(inp.mx, inp.my) > 0.2) { const l = Math.hypot(inp.mx, inp.my); dx = inp.mx / l; dy = inp.my / l; } else { dx = Math.cos(P.ang); dy = Math.sin(P.ang); }
-  P.dashT = 0.24; P.dashVx = dx * 620; P.dashVy = dy * 620; P.dashCd = 2.2; dashes++; P.perfectDone = false; P.grabT = 0;
+  P.dashT = 0.24; P.dashVx = dx * 620; P.dashVy = dy * 620; P.dashCd = ABIL_CD[save.skin || ''] || 2.2; dashes++; P.perfectDone = false; P.grabT = 0;
   P.inv = Math.max(P.inv || 0, 0.32);
   NET.dashPending = true;
   FX.dash(P.x, P.y);
+  if (!isClient()) charAbility(P);
 }
 function movePlayer(pl, mx, my, dt) {
   if (pl.dashCd > 0) pl.dashCd -= dt;
@@ -2434,6 +2453,7 @@ function updatePlayer(pl, dt) {
   } else { movePlayer(pl, inp.mx, inp.my, dt); pl.ang = inp.a || 0; }
   if (bonus(pl, 'regen')) pl.hp = Math.min(pl.max, pl.hp + bonus(pl, 'regen') * dt);
   if (pl.remote && pl.dashT > 0) pl.dashT -= dt;
+  abilTick(pl, dt);
   if (pl.remote && pl.grabT > 0) pl.grabT -= dt;
   pl.cd -= dt; pl.inv -= dt; pl.failT = (pl.failT || 0) - dt; pl.blastInv = (pl.blastInv || 0) - dt; if (pl.acid > 0) pl.acid -= dt; if (pl.burnT > 0) pl.burnT -= dt;
   if (pl.fury > 0) pl.fury -= dt;
@@ -2500,6 +2520,7 @@ function update(dt) {
     } else if (e.mu === 'regenera' && e.hp < e.max) e.hp = Math.min(e.max, e.hp + e.max * 0.07 * dt);
     if (e.type === 'pylon') continue; // cristal del escudo: no se mueve
     if (e.frz > 0) { e.frz -= dt; continue; } // congelado: no se mueve ni ataca
+    if (e.stun > 0) { e.stun -= dt; continue; } // aturdido por el ¡AJÚA! del Mariachi
     const tg = nearestPlayer(e.x, e.y);
     if (!tg) continue;
     const dx = tg.x - e.x, dy = tg.y - e.y;
@@ -3219,7 +3240,7 @@ function hostOnData(conn, d) {
     pl.input = { x: typeof d.x === 'number' ? d.x : undefined, y: typeof d.y === 'number' ? d.y : undefined, a: +d.a || 0, sh: !!d.sh, w: d.w | 0 }; pl.seen = performance.now();
     for (let k = 0; k < Math.min(5, d.st | 0); k++) struggle(pl);
     if (d.ul) doUlt(pl);
-    if (d.ds && !(pl.tongueT > 0)) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; }
+    if (d.ds && !(pl.tongueT > 0)) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; charAbility(pl); }
   } else if (d.t === 'card') applyCard(pl, d.k !== undefined ? String(d.k).slice(0, 20) : d.i | 0);
   else if (d.t === 'choose') { if (pl.pendingCards > 0) startChoosing(pl); }
 }
@@ -3262,7 +3283,7 @@ function buildSnap() {
     sc: score, cb: combo, ct: r2(comboTimer), bk: bossKills, k: kills,
     pl: players.map(p => [p.id, p.name, p.ci, r1(p.x), r1(p.y), r2(p.ang), Math.ceil(p.hp), p.max, p.inv > 0 ? 1 : 0, p.w, p.dead ? 1 : 0,
       p.level, r2(p.xp / xpNeed(p)), p.acid > 0 ? 1 : 0, p.ammo.map(a => a === Infinity ? -1 : a), p.unlocked.map(u => u ? 1 : 0),
-      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0)), p.tongueT > 0 ? [p.tgNeed || 3, p.tgHits || 0] : 0, PERM_STATS.map(k => (p.perm && p.perm[k]) || 0), r0(Math.max(0, p.ultCd || 0)), (p.meta && p.meta.skin) || 0]),
+      p.buffs.map(b => [b.stat, b.val, b.waves, b.ic]), p.pendingCards, p.kills, p.cardsApplied || 0, r1(Math.max(0, p.shield || 0)), p.choosing ? 1 : 0, p.stars, r1(Math.max(0, p.fury || 0)), p.grabT > 0 ? 1 : 0, PASSIVES.map(q => (p.pas && p.pas[q.id]) || 0), r2(p.sa || 0), r1(Math.max(0, p.rideT || 0)), p.tongueT > 0 ? [p.tgNeed || 3, p.tgHits || 0] : 0, PERM_STATS.map(k => (p.perm && p.perm[k]) || 0), r0(Math.max(0, p.ultCd || 0)), (p.meta && p.meta.skin) || 0, p.ghostT > 0 ? 1 : 0]),
     tu: turrets.map(t => [r0(t.x), r0(t.y), r2(t.ang), r1(t.t)]), al: allies.map(a => [a.k === 'dog' ? 0 : 1, r0(a.x), r0(a.y), r1(a.t), r2(a.ang || 0), a.bite > 0 ? 1 : 0]), wtm: r1(waveTimer), wtx: r1(waveTimeMax),
     en: enemies.map(e => [e.id, TYPES.indexOf(e.type), r1(e.x), r1(e.y), r0(e.hp), r0(e.max), r2(e.ang), e.flash > 0 ? 1 : 0,
       e.mouthT > 0 ? 1 : 0, e.windup > 0 ? 1 : 0, e.charge > 0 ? 1 : 0, e.name || 0, e.gold ? 1 : 0, e.burn > 0 ? 1 : 0, e.r, r0(e.h || 0), e.phase || 0, MUTS.indexOf(e.mu || ''), (e.armor ? 1 : 0) | (e.shielded ? 2 : 0) | (e.frz > 0 ? 4 : 0)]),
@@ -3356,11 +3377,11 @@ function applySnap(s) {
   wave = s.w; waveTotal = s.wt || 1; toSpawn = s.ts; waveDelay = s.wd; score = s.sc; combo = s.cb; comboTimer = s.ct; bossKills = s.bk; kills = s.k;
   const oldP = new Map(players.map(p => [p.id, p]));
   players = s.pl.map(a => {
-    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa, rid, tng, prm, ucd, skn] = a;
+    const [id, name, ci, x, y, ang, hp, max, inv, w, dead, level, xpf, acid, ammo, unl, buffs, pc, kl, ca, sh, chs, stars, fury, grb, pas, sa, rid, tng, prm, ucd, skn, gho] = a;
     let p = oldP.get(id);
     if (!p) p = { id, x, y, tx: x, ty: y, r: 11, walk: 0, ang, w: 0, speed: 160, meta: {}, input: {} };
     const me = id === NET.myId;
-    p.skin = skn || '';
+    p.skin = skn || ''; p.ghostT = gho ? 0.3 : 0;
     if (me) {
       p.meta = myMeta();
       // tu posición la manejas tú; solo se corrige si reapareces o hay mucha diferencia
@@ -3843,6 +3864,7 @@ function draw() {
         ctx.fillStyle = g; ctx.fillRect(e.x - 80, e.y - 120, 160, 160); ctx.globalCompositeOperation = 'source-over';
       }
       drawPerson(e, { ...L, s: sc, flash: e.flash > 0, ...(e.gold ? { head: '#e8c84a', body: '#b8902a', legs: '#6a5418' } : {}), ...(e.burn > 0 ? { body: shade(L.body, 0.6) } : {}), ...(e.frz > 0 ? { body: '#8fd0ec', head: '#cdeefa', legs: '#5a9ab8' } : {}) });
+      if (e.stun > 0) { const tt = performance.now() / 160; for (let q = 0; q < 3; q++) { const aa = tt + q * 2.094; ctx.fillStyle = q % 2 ? '#fff6b0' : '#ffd84a'; ctx.fillRect(e.x + Math.cos(aa) * 12 - 2.5, e.y - 46 * sc + Math.sin(aa) * 4 - 2.5, 5, 5); } }
       if (e.frz > 0) { ctx.fillStyle = 'rgba(190,240,255,.35)'; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(e.x - e.r * 1.25, e.y - 44 * sc, e.r * 2.5, 46 * sc); ctx.fill(); ctx.stroke(); }
       if (e.shielded) { // burbuja de escudo
         const yy = e.y - 46 * sc * 0.5;
@@ -3923,6 +3945,7 @@ function draw() {
         const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 20); g.addColorStop(0, `rgba(${rarRGB(gst)},${0.45 + 0.15 * Math.sin(now / 120)})`); g.addColorStop(1, `rgba(${rarRGB(gst)},0)`);
         ctx.fillStyle = g; ctx.fillRect(gx - 20, gy - 20, 40, 40); ctx.globalCompositeOperation = 'source-over';
       }
+      if (pl.ghostT > 0) ctx.globalAlpha *= 0.4;
       drawPerson(pl, { body: PCOLORS[pl.ci] || PCOLORS[0], head: '#f0d2a8', legs: '#2a2a35', eyes: '#1a1a1a', ...skinLook(skinOf(pl)), gun: gunLen === undefined ? 18 : gunLen ? gunLen + (gst - 1) * 1.5 : 0,
         gunColor: gst >= 2 ? rarCol(gst) : wid === 'katana' ? '#dfe8f0' : wid === 'flame' ? '#8a3a1a' : wid === 'rail' ? '#3a6aa0' : undefined,
         flash: shielded && Math.floor(now / 110) % 3 === 0 });
@@ -4280,7 +4303,7 @@ function drawBooms(now) {
       ctx.strokeStyle = `rgba(255,120,60,${a})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, b.R, b.a - b.w, sweep); ctx.stroke();
       ctx.restore();
     } else if (b.k === 'ice') {
-      ctx.strokeStyle = `rgba(170,235,255,${a})`; ctx.lineWidth = 10 * a + 2; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.R * k, b.R * k * 0.6, 0, 0, 6.283); ctx.stroke();
+      ctx.strokeStyle = b.gold ? `rgba(255,215,80,${a})` : `rgba(170,235,255,${a})`; ctx.lineWidth = 10 * a + 2; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.R * k, b.R * k * 0.6, 0, 0, 6.283); ctx.stroke();
       ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.R * k * 0.8, b.R * k * 0.48, 0, 0, 6.283); ctx.stroke();
     } else if (b.k === 'ult') {
       for (let q = 0; q < 3; q++) { const kk = clamp(k * 1.4 - q * 0.18, 0, 1); if (kk <= 0) continue; ctx.strokeStyle = `rgba(255,${210 - q * 40},90,${(1 - kk) * 0.9})`; ctx.lineWidth = 16 * (1 - kk) + 2; ctx.beginPath(); ctx.ellipse(b.x, y, b.R * kk, b.R * kk * 0.6, 0, 0, 6.283); ctx.stroke(); }
@@ -4872,9 +4895,9 @@ function drawHUD() {
     if (danger && ready) { ctx.fillStyle = 'rgba(122,211,255,.25)'; ctx.beginPath(); ctx.arc(cx, cy, R0 + 10, 0, 6.283); ctx.fill(); }
     ctx.fillStyle = ready ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 6.283); ctx.fill();
     ctx.strokeStyle = ready ? '#7ad3ff' : 'rgba(122,211,255,.35)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, R0, -1.571, -1.571 + 6.283 * (1 - cd / 2.2)); ctx.stroke();
-    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = '20px sans-serif'; ctx.fillText('💨', cx, cy + 4);
-    ctx.font = '8px ' + FONT; ctx.fillStyle = '#cfefff'; ctx.fillText('RODAR', cx, cy + 18); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R0, -1.571, -1.571 + 6.283 * (1 - cd / (ABIL_CD[save.skin || ''] || 2.2))); ctx.stroke();
+    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = '20px sans-serif'; const ab = abilOf(save.skin); ctx.fillText(ab[0], cx, cy + 4);
+    ctx.font = '8px ' + FONT; ctx.fillStyle = '#cfefff'; ctx.fillText(ab[1], cx, cy + 18); ctx.globalAlpha = 1;
     if (P.grabT > 0 || (danger && ready)) { // instrucción clara junto al botón
       const msg = P.grabT > 0 ? '¡TE ATRAPARON! ¡RUEDA!' : '¡RUEDA!';
       // si chocaría con la barra de tiempo de la oleada, el aviso va debajo del botón
@@ -5080,16 +5103,46 @@ const MON_CFG = {
   freeCoins: 300, freePerDay: 5, // monedas gratis por ver un anuncio (máximo 5 al día)
   interEvery: 3,                 // anuncio entre partidas: 1 de cada 3 partidas (nunca si compraste "Sin anuncios")
 };
-// Skins: solo cambian cómo se ve tu personaje (no dan ventaja). Se compran con monedas del juego o con dinero.
+// Personajes: cada uno tiene su habilidad en el botón de RODAR (todos ruedan y esquivan; el Clásico solo esquiva).
+// Se compran con monedas del juego o con dinero. (En el guardado se siguen llamando skins/skin.)
 const SKINS = [
-  { id: '', nm: 'Clásico', ds: 'El sobreviviente de siempre', look: {} },
-  { id: 'luchador', nm: 'El Luchador Zombicida', ds: 'Máscara, mallas y ¡llave al zombi!', coins: 30000, look: { body: '#c62828', legs: '#1a1a40', head: '#d81b60' } },
-  { id: 'mariachi', nm: 'Mariachi del Apocalipsis', ds: 'Le canta las mañanitas a la horda', coins: 30000, look: { body: '#161616', legs: '#161616' } },
-  { id: 'catrina', nm: 'La Catrina Brava', ds: 'Elegante hasta el último zombi', coins: 30000, look: { body: '#7b1fa2', legs: '#4a148c', head: '#f5f0e6', eyes: '#ff4f9a' } },
-  { id: 'taquero', nm: 'El Taquero Veloz', ds: '¿Con todo, joven? ¡Con todo!', coins: 30000, look: { body: '#fafafa', legs: '#283593' } },
-  { id: 'jaguar', nm: 'Guerrero Jaguar', ds: 'La fuerza de los antiguos guerreros', coins: 30000, look: { body: '#d89a2a', legs: '#5d4037', head: '#e3a33a' } },
+  { id: '', nm: 'Clásico', ds: 'El sobreviviente de siempre', ab: ['💨', 'EVADIR', 'Rueda y esquiva todo'], look: {} },
+  { id: 'luchador', nm: 'El Luchador Zombicida', ds: 'Máscara, mallas y ¡llave al zombi!', ab: ['💪', 'PLANCHA', 'Rueda y cae de plancha: golpea y avienta zombis'], coins: 30000, look: { body: '#c62828', legs: '#1a1a40', head: '#d81b60' } },
+  { id: 'mariachi', nm: 'Mariachi del Apocalipsis', ds: 'Le canta las mañanitas a la horda', ab: ['🔊', '¡AJÚA!', 'Rueda y grita: aturde a los zombis cercanos'], coins: 30000, look: { body: '#161616', legs: '#161616' } },
+  { id: 'catrina', nm: 'La Catrina Brava', ds: 'Elegante hasta el último zombi', ab: ['💃', 'FANTASMA', 'Rueda y se vuelve fantasma: no la ven 2 s'], coins: 30000, look: { body: '#7b1fa2', legs: '#4a148c', head: '#f5f0e6', eyes: '#ff4f9a' } },
+  { id: 'taquero', nm: 'El Taquero Veloz', ds: '¿Con todo, joven? ¡Con todo!', ab: ['🔥', 'SALSA', 'Rueda dejando salsa que quema zombis'], coins: 30000, look: { body: '#fafafa', legs: '#283593' } },
+  { id: 'jaguar', nm: 'Guerrero Jaguar', ds: 'La fuerza de los antiguos guerreros', ab: ['💥', 'ZARPAZO', 'Rueda dando zarpazos a lo que toca'], coins: 30000, look: { body: '#d89a2a', legs: '#5d4037', head: '#e3a33a' } },
 ];
 const skinLook = id => { const k = SKINS.find(x => x.id === id); return k && k.id ? { ...k.look, skin: k.id } : {}; };
+const ABIL_CD = { '': 2.2, luchador: 3.2, mariachi: 3.6, catrina: 3.6, taquero: 2.8, jaguar: 2.4 };
+const abilOf = id => (SKINS.find(k => k.id === (id || '')) || SKINS[0]).ab;
+const notBig = e => e.type !== 'boss' && e.type !== 'mastodonte' && e.type !== 'pylon';
+function charAbility(pl) { // se llama cuando alguien rueda (lo corre el anfitrión)
+  const k = skinOf(pl); pl.abK = k; pl.abN = (pl.abN || 0) + 1;
+  if (k === 'luchador') pl.slamPend = true;
+  else if (k === 'mariachi') {
+    const R = 150, dmg = 20 + 6 * wave;
+    for (const e of enemies) {
+      if (e.hp <= 0) continue; const d = Math.hypot(e.x - pl.x, e.y - pl.y); if (d > R + e.r) continue;
+      e.stun = Math.max(e.stun || 0, notBig(e) ? 1.6 : 0.5);
+      damageEnemy(e, dmg, (e.x - pl.x) / (d || 1) * 3, (e.y - pl.y) / (d || 1) * 3, pl, true, 'boom');
+    }
+    fx('abil', 'mariachi', r0(pl.x), r0(pl.y), pl.id);
+  } else if (k === 'catrina') { pl.ghostT = 2; fx('abil', 'catrina', r0(pl.x), r0(pl.y), pl.id); }
+  else if (k) fx('abil', k, r0(pl.x), r0(pl.y), pl.id);
+}
+function abilTick(pl, dt) {
+  if (pl.ghostT > 0) pl.ghostT -= dt;
+  if (pl.dashT > 0) {
+    if (pl.abK === 'taquero') for (const e of enemies) { if (e.hp > 0 && dist2(e.x, e.y, pl.x, pl.y) < (40 + e.r) ** 2) { e.burn = Math.max(e.burn || 0, 3); e.burnBy = pl; e.burnD = Math.max(e.burnD || 0, 12 + 4 * wave); } }
+    if (pl.abK === 'jaguar') for (const e of enemies) {
+      const tag = pl.id + ':' + pl.abN;
+      if (e.hp > 0 && e.claw !== tag && dist2(e.x, e.y, pl.x, pl.y) < (26 + e.r) ** 2) { e.claw = tag; const d = Math.hypot(e.x - pl.x, e.y - pl.y) || 1; damageEnemy(e, 45 + 14 * wave, (e.x - pl.x) / d * 3, (e.y - pl.y) / d * 3, pl, false, 'boom'); }
+    }
+  } else if (pl.slamPend) {
+    pl.slamPend = false; blast(pl.x, pl.y, 60 + 18 * wave, 100, pl, 2, false, false); fx('abil', 'slam', r0(pl.x), r0(pl.y), pl.id);
+  }
+}
 const skinOf = pl => (pl === P ? save.skin : pl.skin || (pl.meta && pl.meta.skin)) || '';
 function drawSkin(o, id, s, behind, topY) {
   const x = o.x, ex = Math.cos(o.ang) * 3 * s, fy = o.y - 20.5 * s;
@@ -5135,15 +5188,15 @@ function drawSkin(o, id, s, behind, topY) {
 // Productos de Google Play: créalos en Play Console con estos MISMOS IDs. "price" es el precio sugerido
 // (en la app se muestra el precio real que diga Google Play).
 const PRODUCTS = {
-  paquete_inicio: { coins: 12000, noAds: true, skins: ['luchador'], price: '$59', ic: '🎁', nm: 'PAQUETE DE INICIO', ds: '12,000 🪙 + Sin anuncios + skin Luchador', tag: '¡AHORRA 70%! · SOLO UNA VEZ' },
+  paquete_inicio: { coins: 12000, noAds: true, skins: ['luchador'], price: '$59', ic: '🎁', nm: 'PAQUETE DE INICIO', ds: '12,000 🪙 + Sin anuncios + personaje Luchador', tag: '¡AHORRA 70%! · SOLO UNA VEZ' },
   monedas_2000: { coins: 2000, cons: true, price: '$19', ic: '🪙', nm: 'Bolsita de monedas', ds: '2,000 monedas' },
   monedas_6500: { coins: 6500, cons: true, price: '$49', ic: '💰', nm: 'Costal de monedas', ds: '6,500 monedas', tag: '+30%' },
   monedas_15000: { coins: 15000, cons: true, price: '$99', ic: '💰', nm: 'Cofre de monedas', ds: '15,000 monedas', tag: 'MÁS POPULAR' },
   monedas_40000: { coins: 40000, cons: true, price: '$199', ic: '💎', nm: 'Tesoro azteca', ds: '40,000 monedas', tag: '¡x2 VALOR!' },
   quitar_anuncios: { noAds: true, price: '$49', ic: '🚫', nm: 'Sin anuncios', ds: 'Sin anuncios entre partidas' },
-  paquete_fiesta: { skins: SKINS.filter(k => k.id).map(k => k.id), price: '$79', ic: '🎉', nm: 'Fiesta Mexicana', ds: '¡Los 5 skins!' },
+  paquete_mexico: { skins: SKINS.filter(k => k.id).map(k => k.id), price: '$79', ic: '🎉', nm: 'México Edition', ds: '¡Los 5 personajes!' },
 };
-for (const k of SKINS) if (k.id) PRODUCTS['skin_' + k.id] = { skins: [k.id], price: '$29', ic: '✨', nm: 'Skin ' + k.nm, ds: k.ds };
+for (const k of SKINS) if (k.id) PRODUCTS['personaje_' + k.id] = { skins: [k.id], price: '$29', ic: '👥', nm: k.nm, ds: 'Habilidad: ' + k.ab[1] };
 let lastEarned = 0, reviveT = null;
 function toastMsg(t) { const el = $('buymsg'); el.textContent = t; el.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => { el.hidden = true; }, 2600); }
 const MON = (() => {
@@ -5250,18 +5303,29 @@ function renderOffers() {
   el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); MON.buy(b.dataset.buy); });
   const fc = $('freecoins'); if (fc) fc.onclick = () => { initAudio(); sfx.click(); MON.freeCoins(); };
 }
+// siluetas de los personajes que vienen (todavía sin definir)
+const SOON_SVG = [
+  '<path d="M26 8h12v6h4v12h-4v4H26v-4h-4V14h4z"/><path d="M22 30h20v14H22z"/><path d="M22 44c-6 4-10 10-8 14 4-2 6-6 10-8zM30 44c-2 6-2 12 0 16 3-4 4-10 4-16zM38 44c2 6 6 10 10 12 1-5-3-10-6-12zM42 44c6 2 10 0 12-4-4-1-8 0-12 2z"/>',
+  '<circle cx="32" cy="20" r="13"/><path d="M31 3h2v6h-2z"/><circle cx="32" cy="3" r="3"/><path d="M20 32h24v20H20z"/><path d="M12 34h8v14h-8zM44 34h8v14h-8zM22 52h8v8h-8zM34 52h8v8h-8z"/>',
+  '<path d="M16 4l8 12h16l8-12 2 16-6 6H20l-6-6z"/><path d="M22 16h20v14H22z"/><path d="M14 30h36l6 30H8z"/>',
+  '<path d="M24 14h16v12H24z"/><path d="M28 4h8v10h-8z"/><path d="M18 26h28v20H18z"/><path d="M6 24l12 4v6L4 32zM58 24l-12 4v6l14-2zM6 40l12-2v6L6 48zM58 40l-12-2v6l12 4z"/><path d="M22 46h8v14h-8zM34 46h8v14h-8z"/>',
+].map(d => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#0a0710">' + d + '</g></svg>'));
 function renderSkins() {
   const el = $('skins'); if (!el) return;
   const base = { body: PCOLORS[0], head: '#f0d2a8', legs: '#2a2a35', eyes: '#1a1a1a', gun: 18 };
-  let h = '';
-  for (const k of SKINS) {
+  const card = k => {
     const own = !k.id || save.skins.includes(k.id), sel = (save.skin || '') === k.id;
     const img = portrait('skin_' + k.id, { ...base, ...skinLook(k.id) }, 11, 0.8);
     const btn = own ? `<button ${sel ? 'disabled' : `data-use="${k.id}"`}>${sel ? '✅ EN USO' : 'USAR'}</button>`
-      : `<button class="sec" data-coin="${k.id}" ${save.coins >= k.coins ? '' : 'disabled'}>🪙 ${fmt(k.coins)}</button>` + (MON.on ? `<button data-buy="skin_${k.id}">${MON.price('skin_' + k.id)}</button>` : '');
-    h += `<div class="skin ${sel ? 'sel' : ''}"><img alt="" src="${img}"><div class="sn">${k.nm}</div><div class="sd">${k.ds}</div><div class="sb">${btn}</div></div>`;
-  }
-  if (MON.on && SKINS.some(k => k.id && !save.skins.includes(k.id))) h += `<div class="skin pack"><div style="font-size:50px;line-height:84px">🎉</div><div class="sn">FIESTA MEXICANA</div><div class="sd">¡Los 5 skins juntos y ahorras 45%!</div><div class="sb"><button data-buy="paquete_fiesta">${MON.price('paquete_fiesta')}</button></div></div>`;
+      : `<button class="sec" data-coin="${k.id}" ${save.coins >= k.coins ? '' : 'disabled'}>🪙 ${fmt(k.coins)}</button>` + (MON.on ? `<button data-buy="personaje_${k.id}">${MON.price('personaje_' + k.id)}</button>` : '');
+    return `<div class="skin ${sel ? 'sel' : ''} ${k.id ? 'mx' : ''}"><img alt="" src="${img}"><div class="sn">${k.nm}</div><div class="ab">${k.ab[0]}<div><b>${k.ab[1]}</b><br><span>${k.ab[2]}</span></div></div><div class="sb">${btn}</div></div>`;
+  };
+  let h = card(SKINS[0]);
+  h += `<div class="pjsec mx">MÉXICO EDITION<small>5 personajes con habilidad especial</small></div>`;
+  for (const k of SKINS) if (k.id) h += card(k);
+  if (MON.on && SKINS.some(k => k.id && !save.skins.includes(k.id))) h += `<div class="skin pack"><div style="font-size:50px;line-height:84px">🎉</div><div class="sn">MÉXICO EDITION</div><div class="sd">¡Los 5 personajes juntos y ahorras 45%!</div><div class="sb"><button data-buy="paquete_mexico">${MON.price('paquete_mexico')}</button></div></div>`;
+  h += `<div class="pjsec">PRÓXIMAMENTE</div>`;
+  for (const src of SOON_SVG) h += `<div class="skin soon"><img alt="" src="${src}"><div class="sn">???</div><div class="sd">Muy pronto…</div><div class="sb"><button class="sec" disabled>🔒 PRÓXIMAMENTE</button></div></div>`;
   el.innerHTML = h;
   el.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); save.skin = b.dataset.use; persist(); renderSkins(); });
   el.querySelectorAll('[data-coin]').forEach(b => b.onclick = () => { const k = SKINS.find(x => x.id === b.dataset.coin); if (!k || save.coins < k.coins) return; save.coins -= k.coins; save.skins.push(k.id); save.skin = k.id; persist(); initAudio(); sfx.buy(); refreshCoins(); renderSkins(); renderShop(); });
@@ -5372,7 +5436,7 @@ function renderGuide(tab) {
     for (const it of BOXI) h += `<div class="gc" style="border-color:${rarCol(it.r)}"><div class="pt e" style="background:radial-gradient(circle,rgba(${rarRGB(it.r)},.45),transparent 70%)">${it.ic}</div><div class="gb"><div class="gn" style="color:${rarCol(it.r)}">${it.name.toUpperCase()}</div><div class="gt">${D[it.id] || ''}</div><div class="chips"><span class="chip inf" style="color:${rarCol(it.r)}">${RAR[it.r][0]}</span></div></div></div>`;
     leg = RAR.slice(1).map(r => `<span style="color:${r[2]}">● ${r[0]}</span>`).join('');
   } else {
-    const TIPS = [['💨', 'RODAR', 'Esquivas TODO', 'Justo a tiempo = ¡esquive perfecto!'], ['⚡', 'SÚPER PODER', 'Con combo 10', 'Recarga 1 min'], ['🔥', 'COMBO', 'Mata seguido', 'Más puntos'], ['🃏', 'CARTAS', '1 de 4 al subir de nivel', 'Mejoras permanentes'],
+    const TIPS = [['💨', 'RODAR', 'Esquivas TODO', 'Justo a tiempo = ¡esquive perfecto!'], ['👥', 'PERSONAJES', 'Cada uno tiene su habilidad', 'Se usa con RODAR'], ['⚡', 'SÚPER PODER', 'Con combo 10', 'Recarga 1 min'], ['🔥', 'COMBO', 'Mata seguido', 'Más puntos'], ['🃏', 'CARTAS', '1 de 4 al subir de nivel', 'Mejoras permanentes'],
       ['⏱️', 'CONTRA RELOJ', 'Si se acaba, se juntan oleadas', 'Limpia rápido = bono'], ['🎯', 'MISIONES', '3 por partida', '🪙 extra'], ['🪙', 'MONEDAS', 'Al terminar', '🛒 Tienda'], ['🗺️', 'HOSPITAL', 'Pasa la oleada 20', 'en la Bodega']];
     h = TIPS.map(([ic, nm, t, c]) => gcard(`<div class="pt e">${ic}</div>`, nm, '', '', t, `<span class="chip">${c}</span>`)).join('');
   }
