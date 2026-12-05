@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.45.1">
+<meta name="game-version" content="1.45.2">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -353,6 +353,26 @@
   #pgnet{position:relative}
   #pjmore{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;margin:0;padding:7px 14px;font-size:clamp(11px,3.2vmin,13px);border-radius:99px;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.6);animation:pjb 1.3s ease-in-out infinite;transition:opacity .3s}
   #pjmore.off{opacity:0;pointer-events:none}@keyframes pjb{50%{transform:translateX(-50%) translateY(-5px)}}
+  #pjmore .ar{display:inline-block;animation:pja 1s ease-in-out infinite}@keyframes pja{50%{transform:translateY(2px)}}
+  /* horizontal (recomendación del diseñador): encabezado compacto y tarjetas más bajas para que la tarjeta
+     completa, botón incluido, quede arriba de la franja "Más abajo", y la franja pegada a las pestañas */
+  @media (orientation:landscape) and (max-height:500px){
+    #pjscroll{padding-top:0}
+    #skinhead .pgt{font-size:20px;line-height:24px;margin:0 0 4px}
+    #pgnet .pjsec.mx{padding:7px 0 1px;margin-top:0;font-size:15px;line-height:20px}#pgnet .pjsec.mx:before{height:6px}#pgnet .pjsec.mx small{font-size:10px}
+    #pgnet .pjrow{padding-top:6px;padding-bottom:30px}
+    #pgnet .pjrow .skin{padding:6px;gap:4px}
+    #pgnet .skin>img{width:52px;height:52px;border-radius:9px}
+    #pgnet .skin .pvb{top:5px;right:5px;padding:3px 6px;font-size:10px}
+    #pgnet .skin .sn{font-size:11px}
+    #pgnet .skin .ab{padding:3px 5px}#pgnet .skin .ab b{font-size:10px}
+    #pgnet .skin .ab span{font-size:9.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #pgnet .skin .sb button{padding:5px 10px;font-size:11px;min-height:0}
+    #pgnet .skin .lockt{font-size:10px}
+    #pgnet .skin.pack>div:first-child{font-size:34px!important;line-height:52px!important}
+    @media (max-height:380px){#skinhead .pgt{font-size:18px;line-height:20px;margin-bottom:3px}#pgnet .pjsec.mx{padding:6px 0 0}#pgnet .pjrow{padding-top:4px}#pgnet .skin>img{width:46px;height:46px}#pgnet .skin.pack>div:first-child{line-height:46px!important}}
+    #pjmore{bottom:4px;padding:3px 12px;font-size:11px;border-radius:10px;animation:none;background:rgba(255,207,74,.88);color:#2a1a08;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  }
   .skin .ab{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border:1px solid rgba(122,211,255,.45);border-radius:9px;padding:3px 6px;width:100%;box-sizing:border-box}
   .skin .ab b{font-family:'Bungee','Arial Black',sans-serif;font-size:11px;color:#7ad3ff;white-space:nowrap}.skin .ab span{font-size:10px;font-weight:700;color:#e6f6ff;line-height:1.15;text-align:left}
   .skin .ab .ico{width:18px;height:18px}
@@ -511,7 +531,7 @@
       </section>
       <section class="pg" id="pgnet">
         <div class="pgscroll" id="pjscroll"><div id="skinhead"><h2 class="pgt">👥 PERSONAJES</h2></div><div id="skins"></div></div>
-        <button id="pjmore">▼ Más abajo: personajes GRATIS y ganables</button>
+        <button id="pjmore"><span class="ar">▼</span> Más abajo: personajes GRATIS y ganables</button>
         <div hidden><div id="netsoon"></div><p id="netmsg"></p><button id="online" hidden></button></div>
       </section>
       <section class="pg" id="pgshop">
