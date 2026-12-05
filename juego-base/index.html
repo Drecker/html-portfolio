@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.42.1">
+<meta name="game-version" content="1.43.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -239,6 +239,10 @@
   kbd{display:inline-flex;align-items:center;justify-content:center;min-width:clamp(22px,6vmin,27px);height:clamp(22px,6vmin,27px);padding:0 5px;box-sizing:border-box;border-radius:7px;background:linear-gradient(180deg,#f4ecdc,#cfc4ae);color:#2a1f15;font:800 clamp(11px,3.2vmin,13px) -apple-system,sans-serif;box-shadow:0 3px 0 #6a5a44,0 0 0 1.5px #2a1f15;margin:1.5px}
   kbd.w{min-width:clamp(38px,10vmin,48px)}
   .kgrp{display:flex;flex-direction:column;align-items:center}
+  .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-width:680px;margin:0 auto 12px}.setgrid button,.setgrid .btnlink{margin:0;width:100%}
+  .btnlink{display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:16px;text-decoration:none;text-align:center;padding:10px 14px;border-radius:12px;font-weight:800;color:#fff2c8;background:#4a3a28;box-shadow:0 3px 0 #000}
+  #credits{opacity:.6;margin-top:10px}
+  html.app .cpc,html.app .webonly{display:none!important}html:not(.app) .apponly{display:none!important}
   .mouse{width:22px;height:32px;border:3px solid #f4ecdc;border-radius:13px 13px 14px 14px;position:relative;box-sizing:border-box;margin-left:25px}
   .mouse i{position:absolute;left:0;top:0;width:50%;height:42%;background:#ff6a5a;border-radius:10px 0 0 0;animation:mclk 1.2s steps(2) infinite}
   @keyframes mclk{50%{opacity:.2}}
@@ -250,6 +254,39 @@
   @media (max-height:420px){#tabs button{padding:3px 10px 4px}.mtop{padding-top:2px}}
   /* guía visual */
   /* ventas: ofertas, skins, anuncios */
+  #shoptabs{display:flex;gap:6px;justify-content:center;margin:0 auto 8px;width:fit-content;background:rgba(0,0,0,.35);padding:4px;border-radius:14px}
+  #shoptabs button{margin:0;padding:7px 16px;font-size:clamp(11px,3.2vmin,14px);background:#3a2c1e;color:#d8c8a8;box-shadow:none;border:2px solid transparent}
+  #shoptabs button.on{background:linear-gradient(#ffd75a,#e8a520);color:#2a1a08;border-color:#fff3}
+  #power{text-align:center;margin:0 auto 8px;max-width:420px;font:800 12px -apple-system,Roboto,sans-serif;color:#e8ffb0}
+  #power .bar{height:10px;border-radius:6px;background:#1a120c;border:1px solid #6a4e2a;overflow:hidden;margin-top:3px}#power .bar i{display:block;height:100%;background:linear-gradient(90deg,#7ad34a,#ffd75a)}
+  #passbar{max-width:560px;margin:0 auto 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#3a1f5a,#1f1230);border:2px solid #b78cff;border-radius:14px;padding:6px 10px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  #passbar .pi{font-size:26px}#passbar .pb{flex:1;min-width:0;font:800 11px -apple-system,Roboto,sans-serif;color:#eadcff;text-align:left}
+  #passbar .pb b{font-family:'Bungee','Arial Black',sans-serif;font-size:13px;color:#fff}#passbar .bar{height:8px;border-radius:5px;background:#120a1c;overflow:hidden;margin-top:3px}#passbar .bar i{display:block;height:100%;background:linear-gradient(90deg,#b78cff,#ffd75a)}
+  #passbar button{margin:0;padding:6px 12px;font-size:12px}
+  #passov{position:fixed;inset:0;z-index:60;background:#140e09;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+  #passov[hidden]{display:none!important}#passov .phead{display:flex;align-items:center;justify-content:space-between}#passov h2{margin:0;font-size:clamp(15px,4.5vmin,24px)}
+  #passov .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+  #passhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:6px 0;font:800 12px -apple-system,Roboto,sans-serif;color:#eadcff}
+  .prow{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;max-width:640px;margin:0 auto 5px}
+  .prow .pl{font-family:'Bungee','Arial Black',sans-serif;color:#ffd75a;text-align:center;font-size:15px}.prow.lock .pl{color:#6a5a7a}
+  .prow .pc{display:flex;align-items:center;justify-content:space-between;gap:4px;border-radius:10px;padding:5px 8px;font:800 12px -apple-system,Roboto,sans-serif;color:#f3e9d8;background:#2a2016;border:1px solid #6a4e2a}
+  .prow .pc.pr{background:linear-gradient(135deg,#4a3410,#2a1a08);border-color:#ffd75a}.prow .pc button{margin:0;padding:3px 9px;font-size:11px}.prow .pc.got{opacity:.5}
+  #passgain{font:800 13px -apple-system,Roboto,sans-serif;color:#d8c0ff;margin:2px 0 4px}
+  #abox{width:min(420px,92vw);margin:6px auto 0}
+  .ib{position:relative}.ib .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff3a2a;border:2px solid #fff;animation:pulse 1s infinite alternate}
+  @keyframes pulse{to{transform:scale(1.3)}}
+  #dailyov{position:fixed;inset:0;z-index:60;background:#140e09;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+  #dailyov[hidden]{display:none!important}#dailyov .phead{display:flex;align-items:center;justify-content:space-between}#dailyov h2{margin:0;font-size:clamp(15px,4.5vmin,24px)}
+  #dailyov .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+  #dailyov h3{font-family:'Bungee','Arial Black',sans-serif;color:#ffcf4a;text-align:center;margin:10px 0 6px;font-size:clamp(13px,3.6vmin,17px)}
+  #drew{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:640px;margin:0 auto}
+  .dd{border-radius:10px;background:#2a2016;border:2px solid #6a4e2a;text-align:center;padding:4px 2px;font:800 11px -apple-system,Roboto,sans-serif;color:#d8c8a8}
+  .dd b{display:block;font-family:'Bungee','Arial Black',sans-serif;font-size:12px;color:#fff2c8}.dd.got{opacity:.45}.dd.now{border-color:#7ad34a;box-shadow:0 0 12px rgba(122,211,74,.5)}.dd.big{background:linear-gradient(135deg,#5a3a10,#2a1a0c);border-color:#ffd75a}
+  #drew button{grid-column:1/-1;margin:4px auto 0}
+  .mrow{display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto 5px;background:#2a2016;border:1px solid #6a4e2a;border-radius:10px;padding:5px 8px;font:800 12px -apple-system,Roboto,sans-serif;color:#f3e9d8}
+  .mrow .mt{flex:1;min-width:0}.mrow .bar{height:6px;border-radius:4px;background:#120c08;overflow:hidden;margin-top:3px}.mrow .bar i{display:block;height:100%;background:#7ad34a}
+  .mrow button{margin:0;padding:4px 10px;font-size:11px}.mrow.got{opacity:.5}.mrow.lock{opacity:.7}
+  #pgsrow{text-align:center;margin:10px 0}
   #coinpill{cursor:pointer}
   #offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:0 0 10px}
   #offers h3{grid-column:1/-1;margin:4px 0 0;text-align:center;font-family:'Bungee','Arial Black',sans-serif;color:#ffcf4a;font-size:clamp(14px,3.6vmin,18px)}
@@ -264,7 +301,16 @@
   .offer button,.skin button{margin:0;padding:7px 12px;font-size:clamp(11px,3vmin,14px);white-space:nowrap}
   .offer.hot .on{font-size:clamp(14px,3.8vmin,19px);color:#ffcf4a}
   #skinhead{text-align:center}#skinhead .pgt{margin:2px 0 0}#skinhead p{margin:0 0 6px}
-  #skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%;max-width:980px;margin:0 auto}
+  #skins{display:block;width:100%;max-width:980px;margin:0 auto}
+  .pjrow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  .pjrow::-webkit-scrollbar{display:none}.pjrow .skin{flex:0 0 clamp(150px,22vw,178px);scroll-snap-align:start}
+  .skin img{animation:bob 1.6s ease-in-out infinite}.skin:nth-child(2n) img{animation-delay:-.8s}.skin.soon img{animation:none}
+  @keyframes bob{50%{transform:translateY(-4px)}}
+  .skin.sel .ab,.skin.mx .ab{animation:glow 2s ease-in-out infinite}@keyframes glow{50%{border-color:#7ad3ff;box-shadow:0 0 10px rgba(122,211,255,.45)}}
+  .skin.leg{border-color:#ffd23a;background:linear-gradient(180deg,#4a3a10,#241a08)}.skin.leg .sn{color:#ffe46a}
+  .skin.earnable .lockt{font-size:10px;font-weight:800;color:#ffcf4a;text-align:center;line-height:1.2}
+  @media (orientation:landscape) and (max-height:500px){.pjsec.mx{padding:12px 0 2px;font-size:17px}.pjsec.mx:before{height:9px}.pjsec.mx small{display:inline;margin-left:8px}#skinhead p{display:none}}
+  .skin.pack.feat{flex-basis:clamp(170px,26vw,210px)}
   .skin{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(180deg,#3a2c1e,#2a2016);border:2px solid #6a4e2a;border-radius:14px;padding:6px 6px 8px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
   .skin.sel{border-color:#7ad34a;box-shadow:0 0 14px rgba(122,211,74,.45),0 4px 0 rgba(0,0,0,.35)}
   .skin.pack{border-color:#ffcf4a;background:linear-gradient(135deg,#5a3a10,#2a1a0c)}
@@ -276,11 +322,10 @@
   .skin .ab b{font-family:'Bungee','Arial Black',sans-serif;font-size:11px;color:#7ad3ff;white-space:nowrap}.skin .ab span{font-size:10px;font-weight:700;color:#e6f6ff;line-height:1.15;text-align:left}
   .skin .ab .ico{width:18px;height:18px}
   .pjsec{grid-column:1/-1;text-align:center;font-family:'Bungee','Arial Black',sans-serif;color:#ffcf4a;font-size:clamp(14px,4vmin,20px);margin:8px 0 0;text-shadow:0 2px 0 #000}
-  .pjsec.mx{position:relative;padding:22px 0 6px;color:#fff;font-size:clamp(17px,5vmin,26px);letter-spacing:1px;border-radius:14px;background:linear-gradient(90deg,#0b7a3a 0 33%,#3a2a1a 33% 67%,#b81c2a 67%);text-shadow:0 3px 0 #000,0 0 12px rgba(0,0,0,.6)}
+  .pjsec.mx{position:relative;padding:18px 0 4px;margin-top:6px;color:#fff;font-size:clamp(17px,5vmin,26px);letter-spacing:1px;border-radius:14px;background:linear-gradient(90deg,#0b7a3a 0 33%,#3a2a1a 33% 67%,#b81c2a 67%);text-shadow:0 3px 0 #000,0 0 12px rgba(0,0,0,.6)}
   .pjsec.mx:before{content:'';position:absolute;left:0;right:0;top:0;height:16px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,#e63e7a 0 30px,#ffcf2e 30px 60px,#2fb36b 60px 90px,#2f8be6 90px 120px,#ff7a1a 120px 150px);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
   .pjsec small{display:block;font-family:inherit;font-size:11px;font-weight:700;opacity:.85;letter-spacing:0;font-family:-apple-system,Roboto,sans-serif}
   .skin.mx{border-color:#c9a23a}
-  @media (min-width:600px){.pjsec.mx{grid-column:2/-1;margin:0;display:flex;flex-direction:column;justify-content:center;font-size:clamp(20px,4vw,34px)}.pjsec.mx small{font-size:13px}}
   .skin.soon{opacity:.85;border-style:dashed;border-color:#4a3a5a;background:linear-gradient(180deg,#221a2a,#15101a)}
   .skin.soon img{filter:drop-shadow(0 0 6px rgba(170,110,255,.55))}.skin.soon .sn{color:#b8a0d8}
   .adbtn{background:linear-gradient(180deg,#5ab8ff,#2a7ad8)!important;color:#fff!important;box-shadow:0 4px 0 #134a8a!important;border-color:#0c2a4a!important}
@@ -415,7 +460,7 @@
 <div id="menu" class="screen on">
   <div class="mtop">
     <div class="logo"><canvas id="logoic" class="pix"></canvas><span>ZOMBICHOS<small>HORDA MUTANTE</small></span></div>
-    <div class="mtr"><span class="coins" id="coinpill" title="Conseguir monedas">🪙 <span class="coinval">0</span></span><button class="ib" data-go="records" aria-label="Récords">🏆</button><button class="ib" data-go="settings" aria-label="Ajustes">⚙️</button></div>
+    <div class="mtr"><span class="coins" id="coinpill" title="Conseguir monedas">🪙 <span class="coinval">0</span></span><button class="ib" id="dailybtn" aria-label="Diario y logros">🎁<i class="dot" id="dailydot" hidden></i></button><button class="ib" data-go="records" aria-label="Récords">🏆</button><button class="ib" data-go="settings" aria-label="Ajustes">⚙️</button></div>
   </div>
   <div id="pager">
     <button class="carr" id="carprev" aria-label="Anterior">‹</button>
@@ -431,7 +476,7 @@
         <div hidden><div id="netsoon"></div><p id="netmsg"></p><button id="online" hidden></button></div>
       </section>
       <section class="pg" id="pgshop">
-        <div class="pgscroll"><div id="offers"></div><p class="small shopnote">Mejoras que <b>nunca se acaban</b>: cada nivel te da un poquito más, pero cuesta más que el anterior. Al final están las <b>ventajas especiales</b>.</p><div id="shopgrid" class="grid"></div></div>
+        <div class="pgscroll"><div id="shoptabs"><button data-st="up" class="on">⬆️ MEJORAS</button><button data-st="buy">💎 TIENDA</button></div><div id="passbar"></div><div id="stup"><div id="power"></div><div id="shopgrid" class="grid"></div></div><div id="stbuy" hidden><div id="offers"></div><p class="small shopnote" id="restorenote">¿Cambiaste de teléfono? <button class="sec" id="restore2">♻️ Restaurar compras</button></p></div></div>
       </section>
       <section class="pg" id="pghelp">
         <div class="pgscroll">
@@ -442,7 +487,7 @@
                 <div class="ph-hp"><b></b><i></i></div>
                 <div class="ph-pause"><i></i><i></i></div><span class="lb lb-pause">Pausa</span>
                 <div class="ph-btn ph-ult">⚡</div><span class="lb lb-ult">Poder</span>
-                <div class="ph-btn ph-dash">💨</div><span class="lb lb-dash">Rodar</span>
+                <div class="ph-btn ph-dash">💨</div><span class="lb lb-dash">Rodar + habilidad</span>
                 <div class="ph-stick ph-l"><i></i></div><span class="lb lb-l">Moverte</span>
                 <div class="ph-stick ph-r"><i></i></div><span class="lb lb-r">Apuntar y disparar</span>
                 <div class="ph-bar"><b>🔫</b><b class="on">🔫</b><b>🔫</b></div><span class="lb lb-bar">Armas</span>
@@ -515,9 +560,18 @@
 <div id="settings" class="screen panel">
   <div class="phead"><button class="sec back" data-go="menu">← Volver</button><h2>AJUSTES</h2><span style="width:80px"></span></div>
   <div class="scroll" style="text-align:center">
-    <button id="sound" class="sec">🔊 Sonido: Sí</button><br>
+    <div class="setgrid">
+      <button id="sound" class="sec">🔊 Sonido: Sí</button>
+      <button id="vib" class="sec">📱 Vibración: Sí</button>
+      <button id="qual" class="sec">⚙️ Gráficos: Automático</button>
+      <button id="restore" class="sec apponly">♻️ Restaurar compras</button>
+      <button id="adpriv" class="sec apponly">🛡️ Privacidad de anuncios</button>
+      <a class="btnlink sec" href="https://drecker.github.io/html-portfolio/privacidad/" target="_blank" rel="noopener">📖 Política de privacidad</a>
+    </div>
     <button id="reset" class="sec" style="background:#6a2a22">🗑️ Borrar todo el progreso</button>
-    <p class="small" style="margin-top:14px">Tu progreso se guarda en este navegador. Si borras los datos de Safari se perderá.</p>
+    <p class="small webonly" style="margin-top:14px">Tu progreso se guarda en este navegador. Si borras los datos de Safari se perderá.</p>
+    <p class="small apponly" style="margin-top:14px">Tu progreso se guarda en este teléfono. Lo que compras con dinero nunca se borra y lo recuperas con "Restaurar compras".</p>
+    <p class="small" id="credits">Zombichos: Horda Mutante · Hecho en México por Saúl · v<span id="setver"></span></p>
   </div>
 </div>
 
@@ -528,7 +582,7 @@
 </div>
 
 <button id="revealgo" class="big">¡VAMOS! 🔥</button>
-<div id="rotate"><div class="ph"><div class="scr">🧟</div></div><h2>GIRA TU TELÉFONO</h2><p>Zombichos se juega en <b>horizontal</b> 📱↻</p><p class="small">¿No gira? Quita el bloqueo de rotación en el Centro de control.</p><button id="rotok" class="sec">Jugar en vertical</button></div>
+<div id="rotate"><div class="ph"><div class="scr">🧟</div></div><h2>GIRA TU TELÉFONO</h2><p>Zombichos se juega en <b>horizontal</b> 📱↻</p><p class="small webonly">¿No gira? Quita el bloqueo de rotación en el Centro de control.</p><p class="small apponly">¿No gira? Activa la rotación automática de tu teléfono.</p><button id="rotok" class="sec">Jugar en vertical</button></div>
 <div id="cards" class="screen">
   <h2 id="cardtitle">¡NIVEL 5!</h2>
   <p id="cardsub">Elige una mejora</p>
@@ -541,6 +595,8 @@
   <button id="revad" class="adbtn big">📺 VER ANUNCIO Y REVIVIR</button>
   <button id="revno" class="sec">No, gracias</button>
 </div>
+<div id="passov" hidden><div class="phead"><button class="sec back" id="passclose">← Volver</button><h2>🏅 PASE · TEMPORADA 1</h2><span style="width:80px"></span></div><div class="scroll"><div id="passhead"></div><div id="passlist"></div></div></div>
+<div id="dailyov" hidden><div class="phead"><button class="sec back" id="dailyclose">← Volver</button><h2>🎁 DIARIO Y LOGROS</h2><span style="width:80px"></span></div><div class="scroll"><h3>RECOMPENSA DIARIA</h3><div id="drew"></div><h3>MISIONES DE HOY</h3><div id="dmis"></div><h3>LOGROS</h3><div id="dach"></div><div id="pgsrow"></div></div></div>
 <div id="adsim" hidden><div><b>ANUNCIO DE PRUEBA</b><p>Aquí se verá el anuncio de AdMob en la app</p><i id="adsimn">3</i></div></div>
 <div id="buymsg" hidden></div>
 
@@ -548,7 +604,9 @@
   <h2 id="overtitle">TE ATRAPARON</h2>
   <div id="final"></div>
   <div class="earn" id="earn"></div>
+  <div id="passgain"></div>
   <button id="dblcoins" class="adbtn" hidden>📺 ¡DUPLICA TUS MONEDAS!</button>
+  <div id="abox"></div>
   <p id="recnote"></p>
   <div class="row">
     <button id="again">OTRA VEZ</button>
@@ -621,6 +679,10 @@ function swapText(n) {
 iconize(document.body);
 new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') iconize(m.target); else m.addedNodes.forEach(iconize); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
 let W = 0, H = 0, DPR = 1, SCALE = 1;
+const IS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /[?&]prueba\b/.test(location.search);
+document.documentElement.classList.toggle('app', IS_APP);
+// calidad gráfica: en 'auto' empieza en 2× y baja sola si el teléfono no alcanza los cuadros
+let dprCap = 2, lowFx = false;
 const safe = { t: 0, r: 0, b: 0, l: 0 };
 // en teléfono vertical el juego se pausa y pide girar (en Android y en la app instalada se intenta bloquear en horizontal)
 // si el teléfono tiene bloqueada la rotación, el jugador puede elegir "Jugar en vertical" (se recuerda en esta sesión)
@@ -633,7 +695,7 @@ addEventListener('pointerdown', lockLandscape, { once: true });
 function resize() {
   // se revisa después de que el juego terminó de cargar (si abres en vertical, aquí todavía no existe la partida)
   if (portraitPhone()) setTimeout(() => { try { if (state === 'play' && !isMP()) pauseGame(); } catch (e) { } }, 0);
-  DPR = Math.min(window.devicePixelRatio || 1, innerWidth * innerHeight < 500000 ? 3 : 2);
+  DPR = Math.min(window.devicePixelRatio || 1, dprCap);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   // campo de visión parecido en cualquier pantalla (más visión vertical en iPhone horizontal)
@@ -1017,13 +1079,15 @@ const isPlaceable = w => w && (w.id === 'build' || w.id === 'tnt');
 
 // ---------- Guardado ----------
 const SAVE_KEY = 'bloqueados_save_v1';
+const PASS_SEASON = 1, PASS_LV = 20, PASS_XP = 100; // Pase de temporada: 20 niveles de 100 puntos
 function loadSave() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { }
   d = d || {};
   d.coins = d.coins | 0; d.up = d.up || {}; d.runs = d.runs || [];
   d.stats = Object.assign({ games: 0, kills: 0, bosses: 0, coinsEarned: 0, bestWave: 0, bestLevel: 0, time: 0 }, d.stats || {});
-  d.sound = d.sound !== false;
+  d.sound = d.sound !== false; d.vib = d.vib !== false; d.q = ['auto', 'alta', 'media', 'baja'].includes(d.q) ? d.q : 'auto';
+  d.first = d.first || Date.now(); d.lastAd = d.lastAd || 0;
   d.name = typeof d.name === 'string' ? d.name.slice(0, 12) : '';
   d.mapBest = Object.assign({ bodega: Math.max(0, (d.stats.bestWave | 0) - 1), hospital: 0 }, d.mapBest || {}); // oleada más alta completada en cada mapa
   d.map = d.map === 'hospital' ? 'hospital' : 'bodega';
@@ -1031,23 +1095,30 @@ function loadSave() {
   d.skins = Array.isArray(d.skins) ? d.skins : []; d.skin = typeof d.skin === 'string' ? d.skin : '';
   d.owned = Array.isArray(d.owned) ? d.owned : []; d.noAds = !!d.noAds;
   d.adDay = d.adDay && typeof d.adDay === 'object' ? d.adDay : { d: '', n: 0 }; d.adRuns = d.adRuns | 0;
+  d.pass = d.pass && d.pass.s === PASS_SEASON ? d.pass : { s: PASS_SEASON, xp: 0, prem: !!(d.owned || []).includes('pase_temporada_' + PASS_SEASON), f: [], p: [] };
+  d.abDay = d.abDay || '';
+  d.daily = d.daily && typeof d.daily === 'object' ? d.daily : { last: '', streak: 0 }; d.dm = d.dm && d.dm.list ? d.dm : { d: '', list: [] }; d.ach = Array.isArray(d.ach) ? d.ach : []; d.achSeen = Array.isArray(d.achSeen) ? d.achSeen : [];
+  d.tokens = Array.isArray(d.tokens) ? d.tokens : []; d.paidCoins = d.paidCoins | 0; // compras ya entregadas y monedas pagadas con dinero
   return d;
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
-// Mejoras de la tienda: pasitos chiquitos (1%) que puedes comprar SIN LÍMITE, pero cada nivel cuesta más.
-// Las "ventajas" son compras únicas y caras: hay que jugar muchas partidas para juntar las monedas.
-const pctU = v => Math.round(v * 100) + '%';
+// Mejoras de la tienda (v1.43): pocos niveles GRANDES que sí se sienten (+10% de daño por nivel), con tope de 10.
+// Las "ventajas" son compras únicas que cambian cómo empiezas la partida.
+const pctU = v => (Math.round(v * 1000) / 10) + '%';
 const UPGRADES = [
-  { id: 'dmg', ic: '💥', nm: 'Daño', ds: '+1% de daño', val: 0.01, base: 40, g: 1.18, tot: v => '+' + pctU(v) },
-  { id: 'rate', ic: '🔥', nm: 'Cadencia', ds: '+1% velocidad de disparo', val: 0.01, base: 40, g: 1.18, tot: v => '+' + pctU(v) },
-  { id: 'hp', ic: '❤️', nm: 'Vida', ds: '+3 de vida máxima', val: 3, base: 30, g: 1.16, tot: v => '+' + v },
-  { id: 'armor', ic: '🛡️', nm: 'Armadura', ds: '−1% de daño recibido', val: 0.01, base: 50, g: 1.2, max: 40, tot: v => '−' + pctU(v) },
-  { id: 'speed', ic: '👟', nm: 'Velocidad', ds: '+1% velocidad de movimiento', val: 0.01, base: 50, g: 1.22, max: 25, tot: v => '+' + pctU(v) },
-  { id: 'ammo', ic: '📦', nm: 'Cargador', ds: '+5% de munición máxima', val: 0.05, base: 45, g: 1.2, max: 40, tot: v => '+' + pctU(v) },
-  { id: 'coins', ic: '🪙', nm: 'Codicia', ds: '+2% de monedas por partida', val: 0.02, base: 60, g: 1.2, tot: v => '+' + pctU(v) },
+  { id: 'dmg', ic: '💥', nm: 'Daño', ds: '+10% de daño por nivel', val: 0.1, base: 250, g: 1.5, max: 10, tot: v => '+' + pctU(v) },
+  { id: 'rate', ic: '🔥', nm: 'Cadencia', ds: '+6% velocidad de disparo por nivel', val: 0.06, base: 250, g: 1.5, max: 10, tot: v => '+' + pctU(v) },
+  { id: 'hp', ic: '❤️', nm: 'Vida', ds: '+20 de vida máxima por nivel', val: 20, base: 200, g: 1.5, max: 10, tot: v => '+' + v },
+  { id: 'armor', ic: '🛡️', nm: 'Armadura', ds: '−4% de daño recibido por nivel', val: 0.04, base: 300, g: 1.5, max: 10, tot: v => '−' + pctU(v) },
+  { id: 'speed', ic: '👟', nm: 'Velocidad', ds: '+2.5% velocidad de movimiento por nivel', val: 0.025, base: 300, g: 1.5, max: 10, tot: v => '+' + pctU(v) },
+  { id: 'ammo', ic: '📦', nm: 'Cargador', ds: '+20% de munición máxima por nivel', val: 0.2, base: 250, g: 1.5, max: 10, tot: v => '+' + pctU(v) },
+  { id: 'coins', ic: '🪙', nm: 'Codicia', ds: '+10% de monedas por partida por nivel', val: 0.1, base: 300, g: 1.5, max: 10, tot: v => '+' + pctU(v) },
+  { id: 'pstar', once: true, ic: '⭐', nm: 'Pistola ★★ desde el inicio', ds: 'Tu pistola arranca con 2 estrellas: más daño y atraviesa', cost: 6000, pst: 2 },
   { id: 'suzi', once: true, ic: '⚡', nm: 'Empieza con Metralleta', ds: 'Cada partida arrancas con la Metralleta y munición', cost: 5000, wpn: 'uzi' },
   { id: 'sshot', once: true, ic: '💥', nm: 'Empieza con Escopeta', ds: 'Cada partida arrancas con la Escopeta y munición', cost: 8000, wpn: 'shotgun' },
-  { id: 'revive', once: true, ic: '💖', nm: 'Segunda Oportunidad', ds: 'Una vez por partida, al morir revives con media vida', cost: 12000 },
+  { id: 'revive', once: true, ic: '💖', nm: 'Segunda Oportunidad', ds: 'Una vez por partida, al morir revives con TODA la vida y escudo', cost: 12000 },
+  { id: 'sflame', once: true, ic: '🔥', nm: 'Empieza con Lanzallamas', ds: 'Cada partida arrancas con el Lanzallamas y combustible', cost: 15000, wpn: 'flame' },
+  { id: 'sbaz', once: true, ic: '🚀', nm: 'Empieza con Bazuca', ds: 'Cada partida arrancas con la Bazuca y 10 cohetes', cost: 30000, wpn: 'bazooka' },
 ];
 const save = loadSave();
 // cambio de tienda (v1.33): las mejoras viejas se convierten a niveles de 1% con el mismo poder,
@@ -1060,6 +1131,13 @@ if (!(save.upV >= 2)) {
   if (save.up.armor > 40) save.up.armor = 40;
   if (save.up.speed > 25) { for (let i = 5; i < save.up.speed / 5; i++) refund += Math.round(50 * Math.pow(1.6, i)); save.up.speed = 25; } // lo que pasa del tope se regresa
   save.coins += refund; save.upV = 2; save.upRefund = refund;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { }
+}
+// v1.43: los niveles viejos (pasitos de 1%) se convierten a los niveles nuevos redondeando a tu favor
+if (!(save.upV >= 3)) {
+  const oldVal = { dmg: 0.01, rate: 0.01, hp: 3, armor: 0.01, speed: 0.01, ammo: 0.05, coins: 0.02 };
+  for (const u of UPGRADES) if (!u.once && save.up[u.id]) save.up[u.id] = Math.min(u.max, Math.ceil((save.up[u.id] | 0) * oldVal[u.id] / u.val - 1e-9));
+  save.upV = 3; save.upRefund = 0;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { }
 }
 const upLv = id => save.up[id] || 0;
@@ -1101,7 +1179,13 @@ const STAR_RGB = { pistol: '255,215,80', uzi: '120,240,255', shotgun: '255,120,4
 const FLAMEC = [null, ['255,240,160', '255,130,30', '200,40,10'], ['220,255,170', '120,230,60', '30,120,10'], ['210,240,255', '60,150,255', '20,40,160'], ['240,200,255', '180,80,255', '90,20,160'], ['255,250,210', '255,200,40', '200,90,0']];
 const MUZZLE_ID = { pistol: '255,225,140', uzi: '255,190,90', shotgun: '255,170,80', flame: '255,140,40', build: '230,240,255', rail: '140,220,255', bazooka: '255,160,60' };
 const MUZZLE = ['255,225,140', '255,190,90', '255,170,80', '255,140,40', '230,240,255', '255,120,60', '140,220,255'];
-function addP(x, y, vx, vy, life, c, s) { particles.push({ x, y, vx, vy, life, max: life, c, s }); }
+// letreros grandes en fila: si ya hay uno, el nuevo espera su turno (el de OLEADA siempre entra de inmediato)
+let bannerQ = [];
+function setBanner(txt, d, snd) {
+  if (bannerT > 0.5 && banner !== txt && !/^OLEADA \d+$/.test(txt)) { if (bannerQ.length < 3 && !bannerQ.some(q => q[0] === txt)) bannerQ.push([txt, d, snd]); return; }
+  banner = txt; bannerT = d; bannerMax = d; if (snd) sfx[snd]();
+}
+function addP(x, y, vx, vy, life, c, s) { if (lowFx && Math.random() < 0.5) return; particles.push({ x, y, vx, vy, life, max: life, c, s }); }
 const isMe = pid => pid === NET.myId;
 let lastFlameSnd = 0;
 const FX = {
@@ -1128,11 +1212,11 @@ const FX = {
     splat(x, y, SPLAT[t] || 'rgba(110,14,14,.75)', 18, r + 10);
     for (let i = 0; i < 10; i++) addP(x, y, rand(-130, 130), rand(-130, 130), 0.5, GIBS[t] || '#5d7a3a', 4);
     if (gold) { for (let i = 0; i < 18; i++) addP(x, y, rand(-180, 180), rand(-180, 180), 0.8, i % 2 ? '#ffe46a' : '#fff6c0', 4); flashes.push({ x, y, r: 90, t: 0.3, max: 0.3, c: '255,220,90' }); }
-    floats.push({ x, y: y - 20, t: 0.9, txt: '+' + pts, pop: 1, c: gold ? '#ffe46a' : undefined });
+    if (gold || pts >= 100 || floats.length < 6) floats.push({ x, y: y - 20, t: 0.9, txt: '+' + pts, pop: 1, c: gold ? '#ffe46a' : undefined }); // pocos números: solo los que importan
     if (t === 'spitter') sfx.splash();
   },
   spark(x, y) { for (let i = 0; i < 3; i++) addP(x, y, rand(-90, 90), rand(-90, 90), 0.2, '#d8c8a0', 2); },
-  boom(x, y, lv = 1) {
+  boom(x, y, lv = 1) { if (P && dist2(x, y, P.x, P.y) < 260 * 260) buzz(30);
     sfx.boom(); shake = Math.max(shake, 18); hitStop = Math.max(hitStop, 0.07);
     if (lv >= 5) flashes.push({ x, y, r: 320, t: 0.45, max: 0.45, c: '200,110,255' });
     flashes.push({ x, y, r: 210, t: 0.3, max: 0.3, c: '255,160,60' });
@@ -1145,12 +1229,12 @@ const FX = {
   sfx(name, sh) { sfx[name](); if (sh) shake = Math.max(shake, sh); },
   splash(x, y) { sfx.splash(); for (let i = 0; i < 8; i++) addP(x, y, rand(-90, 90), rand(-90, 90), 0.3, '#b4dc32', 3); },
   float(x, y, txt, c, pid) { if (pid && !isMe(pid)) return; floats.push({ x, y, t: 1, txt, c }); },
-  banner(txt, d, snd) { banner = txt; bannerT = d; bannerMax = d; if (snd) sfx[snd](); },
+  banner(txt, d, snd) { setBanner(txt, d, snd); },
   weapon(pid, i, name, isNew) {
     const w = WEAPONS[i];
     if (isMe(pid)) {
       if (isNew) { reveal = newReveal(i, 1, true); revealSnd(1); }
-      else { banner = '¡MÁS MUNICIÓN!\n' + w.ic + ' ' + w.name.toUpperCase(); bannerT = 2.4; bannerMax = 2.4; sfx.wave(); }
+      else setBanner('¡MÁS MUNICIÓN!\n' + w.ic + ' ' + w.name.toUpperCase(), 2.4, 'wave');
       if (P && isNew && w.id !== 'tnt' && w.id !== 'build') P.w = i;
     } else toasts.push({ txt: name + ' consiguió ' + w.ic + ' ' + w.name, t: 3 });
   },
@@ -1217,7 +1301,7 @@ const FX = {
   bite(x, y) { noise(0.05, 1500, 0.12); for (let i = 0; i < 3; i++) addP(x, y - 10, rand(-50, 50), rand(-50, 10), 0.25, '#a01818', 3); },
   airMark(x, y, t) { booms.push({ k: 'mark', x, y, t, max: t }); },
   plane(x, y, a) { booms.push({ k: 'plane', x, y, a, t: 1.8, max: 1.8 }); tone(90, 160, 1.4, 0.18, 'sawtooth'); noise(1.4, 400, 0.2); },
-  ult(pid, x, y) {
+  ult(pid, x, y) { if (isMe(pid)) buzz(140);
     sfx.boom(); tone(90, 1800, 0.6, 0.25, 'sawtooth'); setTimeout(() => tone(1800, 200, 0.5, 0.2, 'square'), 200);
     flashes.push({ x, y, r: 700, t: 0.6, max: 0.6, c: '255,230,140' });
     booms.push({ k: 'ult', x, y, R: ULT_R, t: 1.2, max: 1.2 });
@@ -1244,8 +1328,8 @@ const FX = {
   },
   scream(x, y) { flashes.push({ x, y, r: 200, t: 0.4, max: 0.4, c: '190,110,255' }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; addP(x, y - 20, Math.cos(a) * 260, Math.sin(a) * 260, 0.4, '#c88aff', 4); } tone(900, 180, 0.6, 0.18, 'sawtooth'); shake = Math.max(shake, 6); },
   newEnemy(ti) { warn = { ti, t: 3.85 }; }, // aviso de nuevo zombi (aparece tras el letrero de oleada)
-  hurt(pid, x, y) { splat(x, y, 'rgba(110,14,14,.5)', 6, 12); if (isMe(pid)) { shake = Math.max(shake, 7); sfx.hurt(); hurtFlash = 0.35; } },
-  level(pid, x, y, lv) {
+  hurt(pid, x, y) { splat(x, y, 'rgba(110,14,14,.5)', 6, 12); if (isMe(pid)) { buzz(35); shake = Math.max(shake, 7); sfx.hurt(); hurtFlash = 0.35; } },
+  level(pid, x, y, lv) { if (isMe(pid)) buzz(25);
     floats.push({ x, y: y - 34, t: 1.4, txt: '¡NIVEL ' + lv + '!', c: '#7dff7d' });
     if (isMe(pid)) { tone(400, 800, 0.15, 0.2); setTimeout(() => tone(600, 1200, 0.2, 0.2), 120); }
   },
@@ -1253,7 +1337,7 @@ const FX = {
   bossdown(x, y) { splat(x, y, 'rgba(70,30,100,.8)', 60, 50); shake = Math.max(shake, 16); hitStop = 0.25; flashes.push({ x, y, r: 260, t: 0.5, max: 0.5, c: '200,140,255' }); },
   streak(txt, pts) { streakTxt = txt + '\n+' + pts; streakT = 1.4; shake = Math.max(shake, 6); tone(500, 1000, 0.12, 0.2); setTimeout(() => tone(750, 1500, 0.18, 0.2), 110); },
   nuke(x, y) { flashes.push({ x, y, r: 900, t: 0.7, max: 0.7, c: '255,255,230' }); shake = 22; hitStop = 0.2; sfx.boom(); setTimeout(() => sfx.boom(), 120); },
-  power(pid, txt) { if (isMe(pid)) { banner = txt; bannerT = 2.2; bannerMax = 2.2; sfx.wave(); } },
+  power(pid, txt) { if (isMe(pid)) setBanner(txt, 2.2, 'wave'); },
   ping(x, y) { const n = performance.now(); if (n - (FX._ping || 0) > 70) { FX._ping = n; tone(1800, 1500, 0.05, 0.08, 'triangle'); } for (let i = 0; i < 2; i++) addP(x, y - 14, rand(-80, 80), rand(-80, 20), 0.15, '#e8eef4', 2); },
   heal(x, y) { heals.push({ x, y, t: 0.8 }); tone(600, 900, 0.2, 0.06, 'sine'); },
   perfect(pid, x, y) {
@@ -1271,7 +1355,7 @@ const FX = {
   },
   dash(x, y) { tone(300, 900, 0.12, 0.1, 'sine'); noise(0.1, 2500, 0.12); for (let i = 0; i < 8; i++) addP(x + rand(-6, 6), y, rand(-40, 40), rand(-40, 40), 0.3, '#d8c8a0', 3); },
   toast(txt) { toasts.push({ txt, t: 3.5 }); sfx.join(); },
-  died(pid, x, y) { splat(x, y, 'rgba(110,14,14,.8)', 30, 20); for (let i = 0; i < 14; i++) addP(x, y, rand(-140, 140), rand(-140, 140), 0.6, '#2f6fb3', 4); if (isMe(pid)) { shake = 14; sfx.hurt(); } },
+  died(pid, x, y) { if (isMe(pid)) buzz(250); splat(x, y, 'rgba(110,14,14,.8)', 30, 20); for (let i = 0; i < 14; i++) addP(x, y, rand(-140, 140), rand(-140, 140), 0.6, '#2f6fb3', 4); if (isMe(pid)) { shake = 14; sfx.hurt(); } },
 };
 function fx(name, ...a) { FX[name](...a); if (isHost() && NET.conns.length) evQueue.push([name, ...a]); }
 
@@ -1324,6 +1408,7 @@ function makePlayer(id, name, meta, ci) {
     ammo: WEAPONS.map(w => w.ammo === Infinity ? Infinity : 0), unlocked: WEAPONS.map((w, i) => i === 0),
     stars: WEAPONS.map(w => w.id === 'pistol' || w.id === 'build' ? 1 : 0), fury: 0, killsBy: {}, pas: {}, sa: 0, perm: {}, ultCd: 0,
     level: 1, xp: 0, buffs: [], pendingCards: 0, dead: false, kills: 0, killStreak: 0, input: { mx: 0, my: 0, a: 0, sh: false } };
+  for (const u of UPGRADES) if (u.pst && +meta[u.id] > 0) pl.stars[0] = Math.max(pl.stars[0], u.pst);
   for (const u of UPGRADES) if (u.wpn && +meta[u.id] > 0) { const k = WI(u.wpn); pl.unlocked[k] = true; pl.stars[k] = 1; pl.ammo[k] = WEAPONS[k].give; pl.w = k; } // ventajas de la tienda
   // quien entra a media partida en línea no llega con las manos vacías
   if (players.length && wave >= 3) { const u = WI('uzi'); pl.unlocked[u] = true; pl.stars[u] = 1; pl.ammo[u] = giveOf(pl, u); }
@@ -1337,7 +1422,7 @@ function resetWorld() {
   allies = []; bombs = []; booms = []; ultQ = []; ultWas = false; specQ = []; lastSpec = ''; orbs = []; zones = []; mines = []; minis = []; zaps = []; rainT = 0; heals = []; waveHits = 0; noHitWaves = 0; dashes = 0; perfects = 0; grabs = 0; dashHint = 0;
   waveTimer = 0; waveTimeMax = 1; waveCleared = true; turrets = []; missions = []; missionCoins = 0; missionT = 0; streakTxt = ''; streakT = 0; earlyClears = 0; boxesOpened = 0; goldKills = 0; maxCombo = 0;
   wave = 0; waveTotal = 1; toSpawn = 0; spawnTimer = 0; waveDelay = 1.5; score = 0; combo = 1; comboTimer = 0; kills = 0; shake = 0; flowTimer = 0;
-  reveal = null; $('revealgo').classList.remove('on'); banner = ''; bannerT = 0; warn = null; flashes = []; hitStop = 0; bossCount = 0; bossKills = 0; runTime = 0; nextId = 1; hurtFlash = 0; cardsOpen = false; evQueue = [];
+  reveal = null; $('revealgo').classList.remove('on'); banner = ''; bannerT = 0; bannerQ = []; warn = null; flashes = []; hitStop = 0; bossCount = 0; bossKills = 0; runTime = 0; nextId = 1; hurtFlash = 0; cardsOpen = false; evQueue = [];
   players = []; P = null;
 }
 const MISSIONS = [
@@ -1370,7 +1455,7 @@ function checkMissions(dt) {
 }
 function newGame() {
   if (!mapUnlocked(save.map)) save.map = 'bodega';
-  buildMap(save.map); resetWorld(); pickMissions(); toasts.push({ txt: '🎯 Tienes 3 misiones: míralas en pausa', t: 4 });
+  buildMap(save.map); resetWorld(); pickMissions();
   P = makePlayer(NET.myId, myName(), myMeta(), 0);
   players.push(P);
   computeFlow();
@@ -2421,7 +2506,7 @@ function hurtPlayer(pl, d, force) {
 function playerDied(pl) {
   if (pl.dead) return;
   if (pl.meta && +pl.meta.revive > 0 && !pl.revived) { // Segunda Oportunidad (tienda): revives una vez
-    pl.revived = true; pl.hp = Math.round(pl.max * 0.5); pl.shield = 3; pl.acid = 0; pl.tongueT = 0; pl.rideT = 0; pl.grabT = 0;
+    pl.revived = true; pl.hp = pl.max; pl.shield = 4; pl.acid = 0; pl.tongueT = 0; pl.rideT = 0; pl.grabT = 0;
     for (const e of enemies) { const d = Math.hypot(e.x - pl.x, e.y - pl.y); if (e.hp > 0 && d < 160 && e.type !== 'boss') { e.x += (e.x - pl.x) / (d || 1) * 80; e.y += (e.y - pl.y) / (d || 1) * 80; collideWalls(e, false); } }
     fx('pasUp', pl.id, -1, 5, r0(pl.x), r0(pl.y)); fx('power', pl.id, '💖 ¡SEGUNDA OPORTUNIDAD!\nrevives con media vida');
     return;
@@ -3095,6 +3180,7 @@ function update(dt) {
 
 // Animaciones que corren en todos los teléfonos (partículas, textos, rastros)
 function cosmetic(dt) {
+  earnTick(); perfTick();
   for (const f of fireballs) {
     if (f.kind === 'acid') {
       if (Math.random() < 0.3) addP(f.x, f.y - 24 * Math.sin(Math.PI * clamp(1 - f.life / f.max, 0, 1)), rand(-15, 15), rand(-15, 15), 0.25, '#c8f04a', 3);
@@ -3138,7 +3224,8 @@ function cosmetic(dt) {
   floats = floats.filter(f => f.t > 0);
   for (const f of flashes) f.t -= dt;
   flashes = flashes.filter(f => f.t > 0);
-  for (const t of toasts) t.t -= dt;
+  if (toasts.length) toasts[0].t -= dt; // los avisos chiquitos salen uno por uno
+  if (bannerT <= 0 && bannerQ.length && !reveal) setBanner(...bannerQ.shift());
   toasts = toasts.filter(t => t.t > 0);
   shake *= Math.exp(-dt * 10);
   bannerT -= dt; hurtFlash -= dt; if (reveal) { reveal.t -= dt; if (reveal.hold) reveal.t = Math.max(reveal.t, 0.6); else if (reveal.t <= 0) reveal = null; updateDemo(dt); } streakT -= dt; dashHint -= dt;
@@ -4748,6 +4835,16 @@ function drawHUD() {
       if (k > 0) { ctx.fillStyle = '#ffb31a'; roundRect(L + 1, ly + 6, Math.max(3, 108 * k), 3, 1.5); ctx.fill(); } }
     ly += 24;
   }
+  // misiones de la partida, discretas debajo del panel
+  if (missions.length && !isMP() && runTime < 1e9) {
+    ctx.textAlign = 'left'; ctx.font = 'bold 10px -apple-system,sans-serif';
+    for (const m of missions) {
+      const v = m.done ? m.g : Math.min(m.g, m.v()), txt = (m.done ? '✓ ' : '· ') + m.t + (m.done ? '' : '  ' + v + '/' + m.g);
+      ctx.globalAlpha = m.done ? 0.45 : 0.62; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(txt, L + 1, ly + 9); ctx.fillStyle = m.done ? '#9ae06a' : '#f3e9d8'; ctx.fillText(txt, L, ly + 8);
+      ly += 12;
+    }
+    ctx.globalAlpha = 1; ly += 4;
+  }
   // compañeros y sala
   if (isMP()) {
     ctx.textAlign = 'left'; ctx.font = '10px ' + FONT; ctx.fillStyle = '#b9e34a';
@@ -4797,7 +4894,7 @@ function drawHUD() {
   panelBottom = drawWarn(panelBottom, colX, colW);
   // avisos (alguien entró, salió…)
   ctx.textAlign = 'center';
-  if (!reveal) toasts.forEach((t, i) => {
+  if (!reveal) toasts.slice(0, 1).forEach((t, i) => {
     ctx.globalAlpha = clamp(t.t, 0, 1);
     ctx.font = 'bold 14px -apple-system,sans-serif';
     const below = bannerT > 0 ? H * 0.22 + 26 + (banner.split('\n').length - 1) * 28 : 0;
@@ -4991,12 +5088,12 @@ function menuDemo(dt) {
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'pause', 'over', 'cards', 'shop', 'records', 'help', 'settings', 'net', 'revive'];
 function show(id) { for (const s of SCREENS) $(s).classList.toggle('on', s === id); }
-function coinsFor() { return Math.floor((Math.floor(score / 200) + wave * 4 + bossKills * 60 + missionCoins) * (1 + Math.min(upLv('coins'), 1e4) * 0.02)); }
+function coinsFor() { return Math.floor((Math.floor(score / 200) + wave * 4 + bossKills * 60 + missionCoins) * (1 + Math.min(upLv('coins'), 10) * 0.1)); }
 const fmt = n => n.toLocaleString('es-MX');
 function refreshCoins() { document.querySelectorAll('.coinval').forEach(el => el.textContent = fmt(save.coins)); }
 function startGame() {
   MON.newRun();
-  initAudio(); newGame(); state = 'play'; show(null); last = performance.now();
+  initAudio(); newGame(); state = 'play'; show(null); last = performance.now(); runHurt = false; runHpLast = P ? P.hp : 0;
   if (isHost()) for (const c of NET.conns) addRemote(c); // nueva partida en la misma sala
 }
 function pauseGame() {
@@ -5029,7 +5126,13 @@ function endRun(quit, title) {
   $('overtitle').textContent = title || (quit ? 'PARTIDA TERMINADA' : isMP() ? 'CAYÓ TODO EL EQUIPO' : 'TE ATRAPARON');
   $('final').innerHTML = `<div class="stats"><div class="st"><b>${fmt(score)}</b><span>Puntos</span></div><div class="st"><b>${wave}</b><span>Oleada</span></div><div class="st"><b>${me.level}</b><span>Nivel</span></div><div class="st"><b>${me.kills}</b><span>Bajas</span></div></div>`;
   $('earn').textContent = '+' + fmt(earned) + ' 🪙';
-  lastEarned = earned; save.adRuns++; persist();
+  trackDaily({ kills: me.kills, wave, boss: bossKills, games: 1, perf: perfects, box: boxesOpened, coins: earned, level: me.level });
+  PGS.score(score); PGS.ach(); PGS.cloudSave();
+  { const nw = ACH.filter(a => achDone(a) && !save.achSeen.includes(a.id)); for (const a of nw) save.achSeen.push(a.id); if (nw.length) setTimeout(() => toastMsg('🏅 ¡Logro: ' + nw[0].t + '! Reclámalo en 🎁', 4), 900); }
+  const pxp = passXpFor(me); save.pass.xp += pxp; $('passgain').textContent = '🏅 +' + pxp + ' del pase · nivel ' + passLevel() + '/' + PASS_LV + (passClaimable() ? ' · ¡premio listo!' : '');
+  const boss = enemies.some(e => e.type === 'boss' && e.hp > 0), td = new Date().toISOString().slice(0, 10);
+  $('abox').innerHTML = ''; if (MON.on && boss && !quit && save.abDay !== td) { save.abDay = td; $('abox').innerHTML = offerCard('pack_antijefe', 'hot'); $('abox').querySelector('[data-buy]').onclick = () => { initAudio(); sfx.click(); MON.buy('pack_antijefe'); }; }
+  lastEarned = earned; lastRunTime = runTime; save.adRuns++; persist();
   $('dblcoins').hidden = !(MON.adsOn() && earned >= 30);
   const md = missions.filter(m => m.done);
   if (md.length) $('earn').textContent += '  (🎯 ' + md.length + '/3 misiones)';
@@ -5043,12 +5146,151 @@ function updateBest() {
   $('best').textContent = b ? `Récord: ${fmt(b.score)} puntos · oleada ${b.wave}` : 'Aquí verás tus mejores partidas';
   refreshCoins();
 }
+// ---------- Diario: recompensa por días seguidos, misiones de hoy y logros ----------
+const DAILY = [100, 150, 200, 300, 400, 500, 1500];
+const dayStr = (o = 0) => { const d = new Date(Date.now() + o * 864e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const dailyReady = () => save.daily.last !== dayStr();
+function claimDaily() {
+  if (!dailyReady()) return;
+  const st = save.daily.last === dayStr(-1) ? save.daily.streak % 7 + 1 : 1;
+  save.daily = { last: dayStr(), streak: st }; save.coins += DAILY[st - 1];
+  persist(); initAudio(); sfx.buy(); refreshCoins(); toastMsg('🎁 Día ' + st + ': +' + fmt(DAILY[st - 1]) + ' 🪙'); renderDaily();
+}
+const DM_POOL = [
+  { k: 'kills', t: 'Mata 250 zombis', g: 250, c: 200 }, { k: 'wave', t: 'Llega a la oleada 10 en una partida', g: 10, c: 220, max: true },
+  { k: 'boss', t: 'Derrota a 1 jefe', g: 1, c: 250 }, { k: 'games', t: 'Juega 3 partidas', g: 3, c: 150 },
+  { k: 'perf', t: 'Haz 6 esquives perfectos', g: 6, c: 200 }, { k: 'box', t: 'Abre 4 cajas misteriosas', g: 4, c: 180 },
+  { k: 'coins', t: 'Gana 800 monedas jugando', g: 800, c: 200 }, { k: 'level', t: 'Llega al nivel 12 en una partida', g: 12, c: 220, max: true },
+];
+function dailyMissions() {
+  if (save.dm.d !== dayStr()) { const pool = DM_POOL.slice(), list = []; while (list.length < 3) { const m = pool.splice((Math.random() * pool.length) | 0, 1)[0]; list.push({ k: m.k, v: 0, done: false }); } save.dm = { d: dayStr(), list }; persist(); }
+  return save.dm.list.map(m => Object.assign({}, DM_POOL.find(x => x.k === m.k), m));
+}
+function trackDaily(r) { // al terminar la partida
+  dailyMissions();
+  for (const m of save.dm.list) { const d = DM_POOL.find(x => x.k === m.k); m.v = d.max ? Math.max(m.v, r[m.k] || 0) : m.v + (r[m.k] || 0); }
+}
+function claimDM(i) {
+  const m = dailyMissions()[i]; if (!m || m.done || m.v < m.g) return;
+  save.dm.list[i].done = true; save.coins += m.c; save.pass.xp += 40;
+  persist(); initAudio(); sfx.buy(); refreshCoins(); toastMsg('🎯 +' + m.c + ' 🪙 y +40 del pase'); renderDaily();
+}
+const ACH = [
+  { id: 'g1', t: 'Tu primera partida', c: 100, v: () => save.stats.games, g: 1 },
+  { id: 'k100', t: 'Elimina 100 zombis', c: 150, v: () => save.stats.kills, g: 100 },
+  { id: 'k1000', t: 'Elimina 1,000 zombis', c: 400, v: () => save.stats.kills, g: 1000 },
+  { id: 'k10000', t: 'Elimina 10,000 zombis', c: 1500, v: () => save.stats.kills, g: 10000 },
+  { id: 'b1', t: 'Vence a tu primer jefe', c: 300, v: () => save.stats.bosses, g: 1 },
+  { id: 'b10', t: 'Vence a 10 jefes', c: 1000, v: () => save.stats.bosses, g: 10 },
+  { id: 'w10', t: 'Llega a la oleada 10', c: 250, v: () => save.stats.bestWave, g: 10 },
+  { id: 'w20', t: 'Llega a la oleada 20', c: 600, v: () => save.stats.bestWave, g: 20 },
+  { id: 'w30', t: 'Llega a la oleada 30', c: 1500, v: () => save.stats.bestWave, g: 30 },
+  { id: 'l20', t: 'Nivel 20 en una partida', c: 400, v: () => save.stats.bestLevel, g: 20 },
+  { id: 'c10k', t: 'Gana 10,000 monedas jugando', c: 500, v: () => save.stats.coinsEarned, g: 10000 },
+  { id: 'g50', t: 'Juega 50 partidas', c: 800, v: () => save.stats.games, g: 50 },
+  { id: 'h20', t: 'Termina la oleada 20 del Hospital (gana a la Doctora Remedios)', c: 1000, v: () => save.skins.includes('doctora') ? 1 : 0, g: 1 },
+  { id: 'hinv', t: 'Hospital hasta la oleada 20 SIN recibir daño (gana a El Invicto)', c: 3000, v: () => save.skins.includes('invicto') ? 1 : 0, g: 1 },
+];
+const achDone = a => a.v() >= a.g;
+const dailyBadge = () => dailyReady() || dailyMissions().some(m => !m.done && m.v >= m.g) || ACH.some(a => achDone(a) && !save.ach.includes(a.id));
+function claimAch(id) { const a = ACH.find(x => x.id === id); if (!a || !achDone(a) || save.ach.includes(id)) return; save.ach.push(id); save.coins += a.c; persist(); initAudio(); sfx.buy(); refreshCoins(); toastMsg('🏅 +' + fmt(a.c) + ' 🪙'); renderDaily(); }
+function renderDaily() {
+  const rd = dailyReady(), st = save.daily.last === dayStr(-1) || save.daily.last === dayStr() ? save.daily.streak : 0, next = rd ? st % 7 + 1 : 0;
+  $('drew').innerHTML = DAILY.map((c, i) => `<div class="dd ${i + 1 === next ? 'now' : i < (rd ? next - 1 : st) ? 'got' : ''} ${i === 6 ? 'big' : ''}">DÍA ${i + 1}<b>${fmt(c)}</b>🪙</div>`).join('') +
+    (rd ? '<button id="dclaim">🎁 RECLAMAR DÍA ' + next + '</button>' : '<p class="small" style="grid-column:1/-1;text-align:center">Vuelve mañana por el día ' + (st % 7 + 1) + ' · si faltas un día, empiezas de nuevo</p>');
+  if (rd) $('dclaim').onclick = claimDaily;
+  $('dmis').innerHTML = dailyMissions().map((m, i) => `<div class="mrow ${m.done ? 'got' : ''}"><div class="mt">🎯 ${m.t} · ${fmt(Math.min(m.v, m.g))}/${fmt(m.g)}<div class="bar"><i style="width:${Math.min(100, m.v / m.g * 100)}%"></i></div></div>${m.done ? '✅' : m.v >= m.g ? `<button data-dm="${i}">+${m.c} 🪙</button>` : `<span>${m.c} 🪙</span>`}</div>`).join('');
+  $('dach').innerHTML = ACH.map(a => { const got = save.ach.includes(a.id), ok = achDone(a); return `<div class="mrow ${got ? 'got' : ok ? '' : 'lock'}"><div class="mt">🏅 ${a.t}${a.g > 1 ? ' · ' + fmt(Math.min(a.v(), a.g)) + '/' + fmt(a.g) : ''}<div class="bar"><i style="width:${Math.min(100, a.v() / a.g * 100)}%"></i></div></div>${got ? '✅' : ok ? `<button data-ac="${a.id}">+${fmt(a.c)} 🪙</button>` : `<span>${fmt(a.c)} 🪙</span>`}</div>`; }).join('');
+  $('dmis').querySelectorAll('[data-dm]').forEach(b => b.onclick = () => claimDM(+b.dataset.dm));
+  $('dach').querySelectorAll('[data-ac]').forEach(b => b.onclick = () => claimAch(b.dataset.ac));
+  $('pgsrow').innerHTML = PGS.on ? '<button class="sec" id="pgsach">🎮 Logros de Google Play Juegos</button> <button class="sec" id="pgslb">🏆 Récords mundiales</button>' : '';
+  if (PGS.on) { $('pgsach').onclick = () => PGS.showAch(); $('pgslb').onclick = () => PGS.showBoard(); }
+  $('dailydot').hidden = !dailyBadge();
+}
+// ---------- Google Play Juegos (récords, logros y guardado en la nube) ----------
+// Se activa cuando pongas los IDs de Play Console en PGS_CFG (ver app-android/LEEME.md). Mientras, no hace nada.
+const PGS_CFG = { enabled: false, board: '', ach: {} }; // board: ID del récord de puntos; ach: { g1: 'CgkI...', ... }
+const PGS = (() => {
+  const C = window.Capacitor, G = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins.PlayGames;
+  const on = !!(G && PGS_CFG.enabled);
+  let ok = false;
+  async function init() {
+    if (!on) return;
+    try { await G.initialize(); const r = await G.signIn(); ok = !!(r && r.signedIn); if (ok) await cloudLoad(); } catch (e) { }
+  }
+  async function cloudLoad() { // si en la nube hay un guardado con MÁS progreso, se usa ese (cambio de teléfono)
+    try {
+      const r = await G.loadSnapshot({ name: 'main' }); const d = r && r.snapshot && JSON.parse(r.snapshot.data || 'null');
+      if (d && (d.stats && d.stats.games || 0) > save.stats.games) { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); location.reload(); }
+    } catch (e) { }
+  }
+  let saveT = 0;
+  function cloudSave() { if (!ok) return; clearTimeout(saveT); saveT = setTimeout(() => { G.saveSnapshot({ name: 'main', description: 'Zombichos', data: JSON.stringify(save) }).catch(() => { }); }, 3000); }
+  function score(n) { if (ok && PGS_CFG.board) G.submitScore({ leaderboardId: PGS_CFG.board, score: Math.floor(n) }).catch(() => { }); }
+  function ach() { if (!ok) return; for (const a of ACH) if (achDone(a) && PGS_CFG.ach[a.id]) G.unlockAchievement({ id: PGS_CFG.ach[a.id] }).catch(() => { }); }
+  async function login() { if (!on) return false; if (!ok) { try { const r = await G.signIn({ silent: false }); ok = !!(r && r.signedIn); } catch (e) { } } return ok; }
+  return { on, init, cloudSave, score, ach, showAch: async () => { if (await login()) G.showAchievements().catch(() => { }); }, showBoard: async () => { if (await login() && PGS_CFG.board) G.showLeaderboard({ leaderboardId: PGS_CFG.board }).catch(() => { }); } };
+})();
+// ---------- Personajes que se ganan jugando ----------
+let runHurt = false, runHpLast = 0;
+function unlockChar(id, nm) {
+  if (save.skins.includes(id)) return; save.skins.push(id); persist();
+  fx('banner', '🏆 ¡NUEVO PERSONAJE!\n' + nm + ' · míralo en PERSONAJES', 4.5, 'wave');
+}
+function earnTick() { // corre en cada cuadro (anfitrión e invitados): revisa si te pegaron y si ya terminaste la oleada 20 del Hospital
+  if (!P || state !== 'play') return;
+  if (P.hp < runHpLast - 0.01 || P.dead) runHurt = true;
+  runHpLast = P.hp;
+  if (MAP === 'hospital' && wave >= 21) { unlockChar('doctora', 'DOCTORA REMEDIOS'); if (!runHurt) unlockChar('invicto', 'EL INVICTO (LEGENDARIO)'); }
+}
+// ---------- Pase de temporada ----------
+const passXpFor = me => wave * 10 + bossKills * 50 + Math.floor((me.kills || 0) / 10);
+const passLevel = () => Math.min(PASS_LV, Math.floor(save.pass.xp / PASS_XP));
+const passFree = i => 150 + 25 * i, passPrem = i => i === PASS_LV ? 'sbaz' : 600 + 100 * i;
+const passClaimable = () => { const L = passLevel(); for (let i = 1; i <= L; i++) if (!save.pass.f.includes(i) || (save.pass.prem && !save.pass.p.includes(i))) return true; return false; };
+function claimPass(i, prem) {
+  if (i > passLevel()) return; const arr = prem ? save.pass.p : save.pass.f; if (arr.includes(i) || (prem && !save.pass.prem)) return;
+  arr.push(i); let r = prem ? passPrem(i) : passFree(i);
+  if (r === 'sbaz') { if (upLv('sbaz')) r = 10000; else { save.up.sbaz = 1; toastMsg('🚀 ¡Ventaja desbloqueada: Empieza con Bazuca!'); } }
+  if (typeof r === 'number') { save.coins += r; toastMsg('🪙 +' + fmt(r) + ' monedas del pase'); }
+  persist(); initAudio(); sfx.buy(); refreshCoins(); renderPass(); renderPassBar(); renderShop();
+}
+function renderPassBar() {
+  const el = $('passbar'); if (!el) return; const L = passLevel(), xp = save.pass.xp - L * PASS_XP;
+  el.innerHTML = `<div class="pi">🏅</div><div class="pb"><b>PASE · TEMPORADA 1</b> · nivel ${L}/${PASS_LV}${save.pass.prem ? ' · ⭐ PREMIUM' : ''}<div class="bar"><i style="width:${L >= PASS_LV ? 100 : xp}%"></i></div>${passClaimable() ? '¡Tienes premios para reclamar!' : 'Juega partidas para subir de nivel'}</div><button id="passopen">${passClaimable() ? '🎁 RECLAMAR' : 'VER'}</button>`;
+  $('passopen').onclick = () => { initAudio(); sfx.click(); renderPass(); $('passov').hidden = false; };
+}
+function renderPass() {
+  const L = passLevel();
+  $('passhead').innerHTML = `<span>Nivel <b>${L}</b>/${PASS_LV} · ${fmt(save.pass.xp)} pts · sube jugando (oleadas, jefes y bajas)</span>` +
+    (save.pass.prem ? '<span>⭐ Tienes el Pase Premium</span>' : MON.on ? `<button data-buy="pase_temporada_1">⭐ PREMIUM ${MON.price('pase_temporada_1')}</button>` : '<span>⭐ El Pase Premium está en la app</span>');
+  let h = '<div class="prow"><span></span><b style="text-align:center;color:#d8c8a8">GRATIS</b><b style="text-align:center;color:#ffd75a">⭐ PREMIUM</b></div>';
+  for (let i = 1; i <= PASS_LV; i++) {
+    const ok = i <= L, f = save.pass.f.includes(i), pp = save.pass.p.includes(i), r = passPrem(i);
+    const fBtn = f ? '✅' : ok ? `<button data-cl="${i}">RECLAMAR</button>` : '🔒';
+    const pBtn = pp ? '✅' : !save.pass.prem ? '🔒' : ok ? `<button data-clp="${i}">RECLAMAR</button>` : '🔒';
+    h += `<div class="prow ${ok ? '' : 'lock'}"><div class="pl">${i}</div><div class="pc ${f ? 'got' : ''}">🪙 ${fmt(passFree(i))}${fBtn}</div><div class="pc pr ${pp ? 'got' : ''}">${r === 'sbaz' ? '🚀 Bazuca inicial' : '🪙 ' + fmt(r)}${pBtn}</div></div>`;
+  }
+  $('passlist').innerHTML = h;
+  $('passlist').querySelectorAll('[data-cl]').forEach(b => b.onclick = () => claimPass(+b.dataset.cl, false));
+  $('passlist').querySelectorAll('[data-clp]').forEach(b => b.onclick = () => claimPass(+b.dataset.clp, true));
+  $('passhead').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); MON.buy(b.dataset.buy); });
+}
+let shopTab = 'up';
+function setShopTab(t) {
+  shopTab = MON.on ? t : 'up';
+  $('stup').hidden = shopTab !== 'up'; $('stbuy').hidden = shopTab !== 'buy';
+  $('shoptabs').hidden = !MON.on;
+  [...$('shoptabs').children].forEach(b => b.classList.toggle('on', b.dataset.st === shopTab));
+}
 function renderShop() {
+  renderPassBar(); setShopTab(shopTab);
+  { let L = 0, M = 0; for (const u of UPGRADES) if (!u.once) { L += upLv(u.id); M += u.max; } const pc = Math.round(L / M * 100); $('power').innerHTML = `⚡ TU PODER: ${pc}%<div class="bar"><i style="width:${pc}%"></i></div>`; }
   const g = $('shopgrid'); g.innerHTML = '';
   if (save.upRefund > 0) { g.innerHTML = `<p class="small" style="grid-column:1/-1;text-align:center;color:#7ad34a">🪙 La tienda cambió: tus mejoras se convirtieron al nuevo sistema y te regresamos ${fmt(save.upRefund)} monedas de las que se quitaron.</p>`; }
   let lastOnce = false;
   for (const u of UPGRADES) {
-    if (u.once && !lastOnce) { lastOnce = true; const h = document.createElement('h3'); h.style.cssText = 'grid-column:1/-1;margin:10px 0 0;color:#ffcf4a;text-align:center'; h.textContent = '⭐ Ventajas especiales (una sola compra)'; g.appendChild(h); }
+    if (u.once && !lastOnce) { lastOnce = true; const h = document.createElement('h3'); h.style.cssText = 'grid-column:1/-1;margin:10px 0 0;color:#ffcf4a;text-align:center'; h.textContent = '⭐ Ventajas: cambian cómo empiezas (una sola compra)'; g.appendChild(h); }
     const lv = upLv(u.id), maxed = upMaxed(u), cost = upCost(u);
     const el = document.createElement('div'); el.className = 'up' + (u.once ? ' once' : '');
     const tag = u.once ? (lv ? '✅ Tuya' : '') : `Nv ${lv}${u.max !== undefined ? '/' + u.max : ''} · llevas ${u.tot(Math.round(lv * u.val * 100) / 100)}`;
@@ -5077,15 +5319,38 @@ function renderRecords() {
     save.runs.map((r, i) => `<tr class="${r === lastRun ? 'me' : ''}"><td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td><td><b>${fmt(r.score)}</b>${r.mp ? ' 👥' : ''}</td><td>${r.wave}</td><td>${r.level}</td><td>${r.kills}</td>` +
       `<td>${r.map === 'hospital' ? '🏥 ' : '📦 '}${new Date(r.date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</td></tr>`).join('');
 }
-function renderSettings() { $('sound').textContent = save.sound ? '🔊 Sonido: Sí' : '🔇 Sonido: No'; }
+const QNAME = { auto: 'Automático', alta: 'Alta', media: 'Media', baja: 'Baja (más rápido)' };
+function renderSettings() {
+  $('sound').textContent = save.sound ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+  $('vib').textContent = save.vib ? '📱 Vibración: Sí' : '📴 Vibración: No';
+  $('qual').textContent = '⚙️ Gráficos: ' + QNAME[save.q];
+  $("setver").textContent = (document.querySelector('meta[name=game-version]') || {}).content || '';
+}
+function applyQuality() { dprCap = { auto: 2, alta: 2, media: 1.5, baja: 1 }[save.q]; lowFx = save.q === 'baja'; perf.n = 0; perf.t = 0; resize(); }
+// Si el teléfono va lento (en 'auto'), baja la resolución poco a poco y quita partículas
+const perf = { n: 0, t: 0, lastT: 0 };
+function perfTick() {
+  const n = performance.now(), d = n - perf.lastT; perf.lastT = n;
+  if (save.q !== 'auto' || state !== 'play' || d > 250) return;
+  perf.n++; perf.t += d;
+  if (perf.n >= 180) { const avg = perf.t / perf.n; perf.n = 0; perf.t = 0;
+    if (avg > 21 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.5); resize(); }
+    else if (avg > 21) lowFx = true; }
+}
+// vibración (en la app usa el motor del teléfono)
+let buzzT = 0;
+function buzz(ms) {
+  if (!save.vib) return; const n = performance.now(); if (n - buzzT < 90) return; buzzT = n;
+  try { const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics; if (H && H.vibrate) H.vibrate({ duration: ms }); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { }
+}
 function go(id) {
-  if (id === 'shop') { id = 'menu'; pageNow = 2; } // la tienda ahora es una página del menú
+  if (id === 'shop') { id = 'menu'; pageNow = 2; shopTab = 'up'; } // la tienda ahora es una página del menú
   if (id === 'menu') { if (isMP()) netClose(); if (state !== 'menu' || MAP !== save.map) { buildMap(mapUnlocked(save.map) ? save.map : 'bodega'); resetWorld(); } state = 'menu'; updateBest(); renderMapSel(); }
   if (id === 'menu') renderShop();
   if (id === 'records') renderRecords();
   if (id === 'settings') renderSettings();
   if (id === 'help') renderGuide();
-  if (id === 'menu') { renderSkins(); renderOffers(); }
+  if (id === 'menu') { renderSkins(); renderOffers(); if ($('dailydot')) $('dailydot').hidden = !dailyBadge(); }
   if (id === 'net') { $('pname').value = save.name; if (!isMP()) { $('netmain').hidden = false; $('netroom').hidden = true; } }
   refreshCoins(); show(id);
   if (id === 'menu') requestAnimationFrame(() => { goPage(pageNow, true); goMap(mapNow, true); });
@@ -5100,21 +5365,23 @@ const MON_CFG = {
   rewarded: 'ca-app-pub-3940256099942544/5224354917',
   interstitial: 'ca-app-pub-3940256099942544/1033173712',
   testing: true,
-  freeCoins: 300, freePerDay: 5, // monedas gratis por ver un anuncio (máximo 5 al día)
+  freeCoins: 200, freePerDay: 5, // monedas gratis por ver un anuncio (máximo 5 al día)
   interEvery: 3,                 // anuncio entre partidas: 1 de cada 3 partidas (nunca si compraste "Sin anuncios")
 };
 // Personajes: cada uno tiene su habilidad en el botón de RODAR (todos ruedan y esquivan; el Clásico solo esquiva).
 // Solo se compran con dinero (en la app); las monedas del juego son para mejoras. (En el guardado se siguen llamando skins/skin.)
 const SKINS = [
-  { id: '', nm: 'Clásico', ds: 'El sobreviviente de siempre', ab: ['💨', 'EVADIR', 'Rueda y esquiva todo'], look: {} },
+  { id: '', nm: 'Toño', ds: 'El sobreviviente del barrio', ab: ['💨', 'EVADIR', 'Rueda y esquiva todo'], look: {} },
+  { id: 'doctora', earn: 'Termina la oleada 20 del Hospital', nm: 'Doctora Remedios', ds: 'Cura heridas… y zombis a escopetazos', ab: ['💚', 'CURITA', 'Rueda y se cura 12% de vida'], look: { body: '#f4f6f8', legs: '#2a9d8f', head: '#f0d2a8' } },
+  { id: 'invicto', earn: 'Hospital hasta la oleada 20 SIN recibir daño', leg: true, nm: 'El Invicto', ds: 'Nadie lo ha tocado. Nadie.', ab: ['⚡', 'RELÁMPAGO', 'Rueda soltando rayos a 5 zombis cercanos'], look: { body: '#e0b020', legs: '#2a2116', head: '#f0d2a8', eyes: '#1a1a1a' } },
   { id: 'luchador', nm: 'El Luchador Zombicida', ds: 'Máscara, mallas y ¡llave al zombi!', ab: ['💪', 'PLANCHA', 'Rueda y cae de plancha: golpea y avienta zombis'], coins: 30000, look: { body: '#c62828', legs: '#1a1a40', head: '#d81b60' } },
   { id: 'mariachi', nm: 'Mariachi del Apocalipsis', ds: 'Le canta las mañanitas a la horda', ab: ['🔊', '¡AJÚA!', 'Rueda y grita: aturde a los zombis cercanos'], coins: 30000, look: { body: '#161616', legs: '#161616' } },
   { id: 'catrina', nm: 'La Catrina Brava', ds: 'Elegante hasta el último zombi', ab: ['💃', 'FANTASMA', 'Rueda y se vuelve fantasma: no la ven 2 s'], coins: 30000, look: { body: '#7b1fa2', legs: '#4a148c', head: '#f5f0e6', eyes: '#ff4f9a' } },
   { id: 'taquero', nm: 'El Taquero Veloz', ds: '¿Con todo, joven? ¡Con todo!', ab: ['🔥', 'SALSA', 'Rueda dejando salsa que quema zombis'], coins: 30000, look: { body: '#fafafa', legs: '#283593' } },
   { id: 'jaguar', nm: 'Guerrero Jaguar', ds: 'La fuerza de los antiguos guerreros', ab: ['💥', 'ZARPAZO', 'Rueda dando zarpazos a lo que toca'], coins: 30000, look: { body: '#d89a2a', legs: '#5d4037', head: '#e3a33a' } },
 ];
-const skinLook = id => { const k = SKINS.find(x => x.id === id); return k && k.id ? { ...k.look, skin: k.id } : {}; };
-const ABIL_CD = { '': 2.2, luchador: 3.2, mariachi: 3.6, catrina: 3.6, taquero: 2.8, jaguar: 2.4 };
+const skinLook = id => { const k = SKINS.find(x => x.id === id); return k && k.id ? { ...k.look, skin: k.id } : { skin: 'clasico' }; };
+const ABIL_CD = { '': 2.2, doctora: 4, invicto: 3, luchador: 3.2, mariachi: 3.6, catrina: 3.6, taquero: 2.8, jaguar: 2.4 };
 const abilOf = id => (SKINS.find(k => k.id === (id || '')) || SKINS[0]).ab;
 const notBig = e => e.type !== 'boss' && e.type !== 'mastodonte' && e.type !== 'pylon';
 function charAbility(pl) { // se llama cuando alguien rueda (lo corre el anfitrión)
@@ -5129,6 +5396,12 @@ function charAbility(pl) { // se llama cuando alguien rueda (lo corre el anfitri
     }
     fx('abil', 'mariachi', r0(pl.x), r0(pl.y), pl.id);
   } else if (k === 'catrina') { pl.ghostT = 2; fx('abil', 'catrina', r0(pl.x), r0(pl.y), pl.id); }
+  else if (k === 'doctora') { pl.hp = Math.min(pl.max, pl.hp + pl.max * 0.12); fx('heal', r0(pl.x), r0(pl.y)); }
+  else if (k === 'invicto') {
+    const tg = enemies.filter(e => e.hp > 0 && dist2(e.x, e.y, pl.x, pl.y) < 230 * 230).sort((a, b) => dist2(a.x, a.y, pl.x, pl.y) - dist2(b.x, b.y, pl.x, pl.y)).slice(0, 5);
+    const pts = [[r0(pl.x), r0(pl.y - 14)]]; for (const e of tg) { damageEnemy(e, 50 + 15 * wave, 0, 0, pl, true, 'zap'); pts.push([r0(e.x), r0(e.y - 14)]); }
+    pl.inv = Math.max(pl.inv || 0, 0.6); if (pts.length > 1) fx('zap', pts, 3);
+  }
   else if (k) fx('abil', k, r0(pl.x), r0(pl.y), pl.id);
 }
 function abilTick(pl, dt) {
@@ -5147,6 +5420,15 @@ const skinOf = pl => (pl === P ? save.skin : pl.skin || (pl.meta && pl.meta.skin
 function drawSkin(o, id, s, behind, topY) {
   const x = o.x, ex = Math.cos(o.ang) * 3 * s, fy = o.y - 20.5 * s;
   const R = (c, X, Y, w, h) => { ctx.fillStyle = c; ctx.fillRect(X, Y, w, h); };
+  if (id === 'clasico') { // Toño: gorra roja volteada, mochila, curita en el cachete
+    if (behind) { R('#5d4037', x - 7 * s, o.y - 23 * s, 14 * s, 13 * s); R('#3e2723', x - 7 * s, o.y - 18 * s, 14 * s, 2 * s); }
+    else { R('#3e2723', x - 6 * s, o.y - 24 * s, 2 * s, 13 * s); R('#3e2723', x + 4 * s, o.y - 24 * s, 2 * s, 13 * s); // tirantes de la mochila
+      R('#f5e6c8', x + ex + 2.5 * s, fy + 3.5 * s, 4 * s, 2 * s); R('#d9b98c', x + ex + 4 * s, fy + 3.5 * s, 1 * s, 2 * s); // curita
+      R('#3a2a1a', x + ex - 6 * s, fy - 3 * s, 4 * s, 1.2 * s); R('#3a2a1a', x + ex + 2 * s, fy - 3 * s, 4 * s, 1.2 * s); } // cejas
+    R('#d32f2f', x - 8 * s, topY - 1 * s, 16 * s, 5 * s); R('#b71c1c', x - 8 * s, topY + 2.5 * s, 16 * s, 1.5 * s); // gorra
+    R('#d32f2f', x - Math.cos(o.ang) * 9 * s - 3 * s, topY + 1 * s, 6 * s, 2.5 * s); // visera hacia atrás
+    return;
+  }
   if (id === 'luchador') {
     R('#ffd54f', x - 1.5 * s, topY, 3 * s, 9 * s); R('#ffd54f', x - 9 * s, o.y - 9 * s, 18 * s, 2.5 * s); // franja de la máscara y cinturón
     if (!behind) {
@@ -5176,6 +5458,15 @@ function drawSkin(o, id, s, behind, topY) {
     R('#c62828', x - 8 * s, topY + 1 * s, 16 * s, 2.5 * s); // paliacate
     R('#ffffff', x - 7 * s, topY - 6 * s, 14 * s, 8 * s); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, topY - 7 * s, 9 * s, 4.5 * s, 0, 0, 6.283); ctx.fill(); // gorro
     ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1 * s; ctx.strokeRect(x - 7 * s, topY - 6 * s, 14 * s, 8 * s);
+  } else if (id === 'doctora') {
+    if (!behind) { R('#2a9d8f', x - 2 * s, o.y - 24 * s, 4 * s, 6 * s); ctx.strokeStyle = '#37474f'; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.arc(x, o.y - 20 * s, 4.5 * s, 0.2, 2.9); ctx.stroke(); R('#90a4ae', x + 3.5 * s, o.y - 17 * s, 2.5 * s, 2.5 * s); R('#e53935', x - 6 * s, o.y - 15 * s, 3 * s, 1 * s); R('#e53935', x - 5 * s, o.y - 16 * s, 1 * s, 3 * s); }
+    R('#2a9d8f', x - 8 * s, topY - 2 * s, 16 * s, 5 * s); R('#fff', x - 1 * s, topY - 1.5 * s, 2 * s, 4 * s); R('#fff', x - 2 * s, topY - 0.5 * s, 4 * s, 2 * s); // gorro con cruz
+  } else if (id === 'invicto') {
+    const t = performance.now() / 300; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,210,60,${0.18 + 0.08 * Math.sin(t)})`; ctx.beginPath(); ctx.ellipse(x, o.y - 18 * s, 14 * s, 24 * s, 0, 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    R('#fff3b0', x - 9 * s, o.y - 12 * s, 18 * s, 2 * s); // cinturón brillante
+    for (let k = 0; k < 5; k++) R(k % 2 ? '#fff3b0' : '#ffd23a', x + (k - 2) * 3.6 * s - 1.3 * s, topY - (k % 2 ? 6 : 8) * s, 2.6 * s, (k % 2 ? 6 : 8) * s); // corona de rayos
+    R('#ffd23a', x - 8 * s, topY - 1 * s, 16 * s, 2.5 * s);
+    if (!behind) { R('#1a1a1a', x + ex - 6 * s, fy - 1 * s, 12 * s, 3 * s); R('#ffd23a', x + ex - 5 * s, fy - 0.5 * s, 4 * s, 1.5 * s); R('#ffd23a', x + ex + 1 * s, fy - 0.5 * s, 4 * s, 1.5 * s); } // antifaz
   } else if (id === 'jaguar') {
     ctx.fillStyle = '#3a2410';
     for (const [dx, dy] of [[-5, -36], [3, -34], [-1, -30], [6, -28], [-7, -27], [-6, -17], [2, -15], [-2, -11], [6, -12], [-7, -9]]) ctx.fillRect(x + dx * s, o.y + dy * s, 2.3 * s, 2.3 * s); // manchas
@@ -5188,17 +5479,19 @@ function drawSkin(o, id, s, behind, topY) {
 // Productos de Google Play: créalos en Play Console con estos MISMOS IDs. "price" es el precio sugerido
 // (en la app se muestra el precio real que diga Google Play).
 const PRODUCTS = {
-  paquete_inicio: { coins: 12000, noAds: true, skins: ['luchador'], price: '$59', ic: '🎁', nm: 'PAQUETE DE INICIO', ds: '12,000 🪙 + Sin anuncios + personaje Luchador', tag: '¡AHORRA 70%! · SOLO UNA VEZ' },
+  paquete_inicio: { coins: 12000, noAds: true, skins: ['luchador'], price: '$59', ic: '🎁', nm: 'PAQUETE DE INICIO', ds: '12,000 🪙 + Sin anuncios + personaje Luchador', tag: '¡MÁS DE 60% DE AHORRO! · SOLO UNA VEZ' },
   monedas_2000: { coins: 2000, cons: true, price: '$19', ic: '🪙', nm: 'Bolsita de monedas', ds: '2,000 monedas' },
   monedas_6500: { coins: 6500, cons: true, price: '$49', ic: '💰', nm: 'Costal de monedas', ds: '6,500 monedas', tag: '+30%' },
   monedas_15000: { coins: 15000, cons: true, price: '$99', ic: '💰', nm: 'Cofre de monedas', ds: '15,000 monedas', tag: 'MÁS POPULAR' },
   monedas_40000: { coins: 40000, cons: true, price: '$199', ic: '💎', nm: 'Tesoro azteca', ds: '40,000 monedas', tag: '¡x2 VALOR!' },
+  pack_antijefe: { coins: 6000, cons: true, price: '$29', ic: '💀', nm: 'Pack Anti-Jefe', ds: '6,000 🪙: sube Daño y Vida y vuelve por él', tag: 'OFERTA DEL MOMENTO' },
+  pase_temporada_1: { pass: true, price: '$59', ic: '🏅', nm: 'Pase Premium', ds: 'Temporada 1: premios dorados en los 20 niveles + Bazuca inicial' },
   quitar_anuncios: { noAds: true, price: '$49', ic: '🚫', nm: 'Sin anuncios', ds: 'Sin anuncios entre partidas' },
-  paquete_mexico: { skins: SKINS.filter(k => k.id).map(k => k.id), price: '$79', ic: '🎉', nm: 'México Edition', ds: '¡Los 5 personajes!' },
+  paquete_mexico: { skins: SKINS.filter(k => k.id && !k.earn).map(k => k.id), price: '$79', ic: '🎉', nm: 'México Edition', ds: '¡Los 5 personajes!' },
 };
-for (const k of SKINS) if (k.id) PRODUCTS['personaje_' + k.id] = { skins: [k.id], price: '$29', ic: '👥', nm: k.nm, ds: 'Habilidad: ' + k.ab[1] };
-let lastEarned = 0, reviveT = null;
-function toastMsg(t) { const el = $('buymsg'); el.textContent = t; el.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => { el.hidden = true; }, 2600); }
+for (const k of SKINS) if (k.id && !k.earn) PRODUCTS['personaje_' + k.id] = { skins: [k.id], price: '$29', ic: '👥', nm: k.nm, ds: 'Habilidad: ' + k.ab[1] };
+let lastRunTime = 0, lastEarned = 0, reviveT = null;
+function toastMsg(t, secs) { const el = $('buymsg'); el.textContent = t; el.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => { el.hidden = true; }, (secs || 2.6) * 1000); }
 const MON = (() => {
   const C = window.Capacitor, native = !!(C && C.isNativePlatform && C.isNativePlatform());
   const sim = !native && /[?&]prueba\b/.test(location.search), on = native || sim;
@@ -5227,20 +5520,19 @@ const MON = (() => {
       const r = await Pay.getProducts({ productIdentifiers: Object.keys(PRODUCTS), productType: 'inapp' });
       for (const p of (r && r.products) || []) prices[p.identifier] = p.priceString;
     } catch (e) { }
-    try { // si reinstalaste la app, te regresa lo que ya habías comprado (no las monedas)
-      const r = await Pay.getPurchases({ productType: 'inapp' });
-      for (const t of (r && r.purchases) || []) { const pr = PRODUCTS[t.productIdentifier]; if (pr && !pr.cons && (t.purchaseState === undefined || String(t.purchaseState) === '1')) grant(t.productIdentifier, true, true); }
-    } catch (e) { }
+    try { Pay.addListener('transactionUpdated', t => handleTx(t, false)); } catch (e) { } // pagos en OXXO que se confirman después
+    await syncPurchases(true); // si reinstalaste la app o se cerró a medio comprar, te regresa lo que pagaste
     renderOffers(); renderSkins();
   }
   function grant(id, quiet, restoring) {
     const pr = PRODUCTS[id]; if (!pr) return;
     if (!pr.cons) { if (save.owned.includes(id)) return; save.owned.push(id); }
-    if (pr.coins && !restoring) save.coins += pr.coins;
+    if (pr.coins && !restoring) { save.coins += pr.coins; save.paidCoins += pr.coins; }
     if (pr.noAds) save.noAds = true;
+    if (pr.pass) save.pass.prem = true;
     for (const k of pr.skins || []) if (!save.skins.includes(k)) save.skins.push(k);
     if (pr.skins && pr.skins.length === 1 && !restoring) save.skin = pr.skins[0];
-    persist(); refreshCoins(); renderOffers(); renderSkins(); renderShop();
+    persist(); refreshCoins(); renderOffers(); renderSkins(); renderShop(); if (!$('passov').hidden) renderPass();
     if (!quiet) { toastMsg('🎉 ¡Gracias! Ya tienes: ' + pr.nm); initAudio(); sfx.buy(); }
   }
   const price = id => prices[id] || (PRODUCTS[id] ? PRODUCTS[id].price + ' MXN' : '');
@@ -5249,9 +5541,41 @@ const MON = (() => {
     if (sim) { if (confirm('COMPRA DE PRUEBA (no se cobra nada)\n\n' + pr.nm + ' · ' + price(id))) grant(id); return; }
     if (!native) { toastMsg('📱 Las compras están en la app de Android'); return; }
     busy = true;
-    try { await Pay.purchaseProduct({ productIdentifier: id, productType: 'inapp', isConsumable: !!pr.cons }); grant(id); }
-    catch (e) { const m = String((e && (e.message || e.code)) || e); if (!/cancel/i.test(m)) toastMsg('⚠️ No se pudo completar la compra'); }
+    try { const t = await Pay.purchaseProduct({ productIdentifier: id, productType: 'inapp', isConsumable: !!pr.cons }); handleTx(Object.assign({ productIdentifier: id, purchaseState: '1' }, t || {}), false); }
+    catch (e) {
+      const m = String((e && (e.code || e.message)) || e);
+      if (/PENDING/i.test(m)) toastMsg('⏳ Tu pago está pendiente (OXXO / efectivo). En cuanto se confirme, te llega solito.', 6);
+      else if (/ALREADY_OWNED/i.test(m)) restore(true);
+      else if (!/cancel/i.test(m)) toastMsg('⚠️ No se pudo completar la compra');
+    }
     finally { busy = false; }
+  }
+  // Entrega una compra de Google Play una sola vez (sirve para compras normales, pagos en OXXO que se
+  // confirman después y compras que no se alcanzaron a entregar porque se cerró la app)
+  function handleTx(t, quiet) {
+    if (!t || !PRODUCTS[t.productIdentifier]) return;
+    if (t.purchaseState !== undefined && String(t.purchaseState) !== '1') { if (String(t.purchaseState) === '0' && !quiet) toastMsg('⏳ Tu compra sigue pendiente de pago'); return; }
+    const id = t.productIdentifier, pr = PRODUCTS[id], tok = t.purchaseToken || t.transactionId || '';
+    if (tok && save.tokens.includes(tok)) { if (pr.cons) consume(tok); return; }
+    if (tok) { save.tokens.push(tok); if (save.tokens.length > 200) save.tokens.splice(0, save.tokens.length - 200); }
+    if (pr.cons || !save.owned.includes(id)) grant(id, quiet, false);
+    persist();
+    if (pr.cons && tok) consume(tok);
+  }
+  function consume(tok) { if (Pay && Pay.consumePurchase) Pay.consumePurchase({ purchaseToken: tok }).catch(() => { }); }
+  async function syncPurchases(quiet) { // revisa lo que Google Play dice que ya pagaste
+    if (!native) return 0;
+    let n = 0;
+    try { const r = await Pay.getPurchases({ productType: 'inapp' }); for (const t of (r && r.purchases) || []) { const before = save.owned.length + save.coins; handleTx(t, quiet); if (save.owned.length + save.coins !== before) n++; } } catch (e) { }
+    return n;
+  }
+  async function restore(fromBuy) {
+    if (sim) { toastMsg('✅ Compras restauradas (prueba)'); return; }
+    if (!native) { toastMsg('📱 Las compras están en la app de Android'); return; }
+    try { if (Pay.restorePurchases) await Pay.restorePurchases(); } catch (e) { }
+    for (const id of save.owned) { const pr = PRODUCTS[id]; if (pr && pr.noAds) save.noAds = true; for (const k of (pr && pr.skins) || []) if (!save.skins.includes(k)) save.skins.push(k); }
+    const n = await syncPurchases(true); persist(); refreshCoins(); renderOffers(); renderSkins(); renderShop();
+    toastMsg(fromBuy ? '✅ Ya tenías esa compra: te la regresamos' : n ? '✅ ¡Listo! Recuperamos tus compras' : '✅ Tus compras están al día');
   }
   async function reward() { // anuncio con premio: true solo si lo viste completo
     if (busy) return false; busy = true;
@@ -5263,15 +5587,18 @@ const MON = (() => {
       const closed = untilEvent('onRewardedVideoAdDismissed', 120000);
       const r = await AdMob.showRewardVideoAd(); if (r) got = true;
       await closed; if (h && h.remove) h.remove();
-      if (got) adThisRun = true; else toastMsg('Tienes que ver el anuncio completo para el premio');
+      if (got) { adThisRun = true; save.lastAd = Date.now(); } else toastMsg('Tienes que ver el anuncio completo para el premio');
       return got;
     } catch (e) { toastMsg('⚠️ No hay anuncio disponible ahorita'); return false; }
     finally { busy = false; }
   }
   function maybeInterstitial(next) { // anuncio entre partidas (1 de cada 3); devuelve true si se encarga de seguir
-    const due = on && !save.noAds && !adThisRun && save.adRuns >= MON_CFG.interEvery && save.adRuns % MON_CFG.interEvery === 0 && interFor !== save.adRuns;
+    // reglas amables: nada en las primeras 24 h ni en las primeras 10 partidas, mínimo 3 min entre anuncios,
+    // solo después de partidas de más de 90 s y nunca si ya viste un anuncio con premio en esta partida
+    const now = Date.now(), newbie = save.stats.games < 10 || now - save.first < 864e5;
+    const due = on && !save.noAds && !adThisRun && !newbie && now - save.lastAd >= 180000 && lastRunTime >= 90 && save.adRuns % MON_CFG.interEvery === 0 && interFor !== save.adRuns;
     if (!due) return false;
-    interFor = save.adRuns;
+    interFor = save.adRuns; save.lastAd = Date.now(); persist();
     (async () => {
       try {
         if (sim) await simAd();
@@ -5281,24 +5608,30 @@ const MON = (() => {
     })();
     return true;
   }
+  async function privacy() {
+    if (sim) { toastMsg('🛡️ Aquí sale el formulario de privacidad de Google (prueba)'); return; }
+    if (!native || !AdMob) return;
+    try { if (AdMob.showPrivacyOptionsForm) await AdMob.showPrivacyOptionsForm(); else await AdMob.showConsentForm(); } catch (e) { toastMsg('🛡️ En tu país no se necesita este formulario'); }
+  }
   function freeLeft() { if (save.adDay.d !== today()) save.adDay = { d: today(), n: 0 }; return MON_CFG.freePerDay - save.adDay.n; }
   async function freeCoins() {
     if (freeLeft() <= 0) return;
     if (await reward()) { save.adDay.n++; save.coins += MON_CFG.freeCoins; persist(); refreshCoins(); renderOffers(); renderShop(); renderSkins(); toastMsg('🪙 +' + MON_CFG.freeCoins + ' monedas'); initAudio(); sfx.buy(); }
   }
-  return { on, native, sim, init, buy, price, reward, maybeInterstitial, freeLeft, freeCoins, grant, adsOn: () => on, newRun: () => { adThisRun = false; } };
+  return { on, native, sim, init, buy, price, reward, restore, syncPurchases, privacy, maybeInterstitial, freeLeft, freeCoins, grant, adsOn: () => on, newRun: () => { adThisRun = false; } };
 })();
+const offerCard = (id, cls) => { const pr = PRODUCTS[id]; return `<div class="offer ${cls || ''}">${pr.tag ? `<span class="tagx">${pr.tag}</span>` : ''}<div class="oi">${pr.ic}</div><div class="ob"><div class="on">${pr.nm}</div><div class="od">${pr.ds}</div></div><button data-buy="${id}">${MON.price(id)}</button></div>`; };
 function renderOffers() {
   const el = $('offers'); if (!el) return;
   if (!MON.on) { el.innerHTML = ''; return; }
-  const card = (id, cls) => { const pr = PRODUCTS[id]; return `<div class="offer ${cls || ''}">${pr.tag ? `<span class="tagx">${pr.tag}</span>` : ''}<div class="oi">${pr.ic}</div><div class="ob"><div class="on">${pr.nm}</div><div class="od">${pr.ds}</div></div><button data-buy="${id}">${MON.price(id)}</button></div>`; };
+  const card = offerCard;
   let h = '<h3>💎 OFERTAS</h3>';
   if (!save.owned.includes('paquete_inicio')) h += card('paquete_inicio', 'hot');
   const fl = Math.max(0, MON.freeLeft());
   h += `<div class="offer free"><div class="oi">📺</div><div class="ob"><div class="on">Monedas gratis</div><div class="od">Mira un anuncio: +${MON_CFG.freeCoins} 🪙 · te quedan ${fl} hoy</div></div><button class="adbtn" id="freecoins" ${fl ? '' : 'disabled'}>${fl ? '▶ VER' : 'MAÑANA'}</button></div>`;
   for (const id of ['monedas_2000', 'monedas_6500', 'monedas_15000', 'monedas_40000']) h += card(id);
   if (!save.noAds) h += card('quitar_anuncios');
-  h += '<h3>⬆️ MEJORAS</h3>';
+  if (!save.pass.prem) h += card('pase_temporada_1', 'hot');
   el.innerHTML = h;
   el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); MON.buy(b.dataset.buy); });
   const fc = $('freecoins'); if (fc) fc.onclick = () => { initAudio(); sfx.click(); MON.freeCoins(); };
@@ -5317,15 +5650,18 @@ function renderSkins() {
     const own = !k.id || save.skins.includes(k.id), sel = (save.skin || '') === k.id;
     const img = portrait('skin_' + k.id, { ...base, ...skinLook(k.id) }, 11, 0.8);
     const btn = own ? `<button ${sel ? 'disabled' : `data-use="${k.id}"`}>${sel ? '✅ EN USO' : 'USAR'}</button>`
+      : k.earn ? `<div class="lockt">🔒 ${k.earn}</div>`
       : MON.on ? `<button data-buy="personaje_${k.id}">${MON.price('personaje_' + k.id)}</button>` : `<button class="sec" disabled>📱 SOLO EN LA APP</button>`;
-    return `<div class="skin ${sel ? 'sel' : ''} ${k.id ? 'mx' : ''}"><img alt="" src="${img}"><div class="sn">${k.nm}</div><div class="ab">${k.ab[0]}<div><b>${k.ab[1]}</b><br><span>${k.ab[2]}</span></div></div><div class="sb">${btn}</div></div>`;
+    return `<div class="skin ${sel ? 'sel' : ''} ${k.id && !k.earn ? 'mx' : ''} ${k.earn ? 'earnable' : ''} ${k.leg ? 'leg' : ''}"><img alt="" src="${img}"><div class="sn">${k.nm}</div><div class="ab">${k.ab[0]}<div><b>${k.ab[1]}</b><br><span>${k.ab[2]}</span></div></div><div class="sb">${btn}</div></div>`;
   };
-  let h = card(SKINS[0]);
-  h += `<div class="pjsec mx">MÉXICO EDITION<small>5 personajes con habilidad especial</small></div>`;
-  for (const k of SKINS) if (k.id) h += card(k);
-  if (MON.on && SKINS.some(k => k.id && !save.skins.includes(k.id))) h += `<div class="skin pack"><div style="font-size:50px;line-height:84px">🎉</div><div class="sn">MÉXICO EDITION</div><div class="sd">¡Los 5 personajes juntos y ahorras 45%!</div><div class="sb"><button data-buy="paquete_mexico">${MON.price('paquete_mexico')}</button></div></div>`;
-  h += `<div class="pjsec">PRÓXIMAMENTE</div>`;
+  let h = `<div class="pjsec mx">MÉXICO EDITION<small>5 personajes con habilidad especial</small></div><div class="pjrow">`;
+  if (MON.on && SKINS.some(k => k.id && !k.earn && !save.skins.includes(k.id))) h += `<div class="skin pack feat"><div style="font-size:50px;line-height:84px">🎉</div><div class="sn">LOS 5 JUNTOS</div><div class="sd">¡Ahorras 45%!</div><div class="sb"><button data-buy="paquete_mexico">${MON.price('paquete_mexico')}</button></div></div>`;
+  for (const k of SKINS) if (k.id && !k.earn) h += card(k);
+  h += `</div><div class="pjsec">GRATIS Y GANABLES</div><div class="pjrow">` + card(SKINS[0]);
+  for (const k of SKINS) if (k.earn) h += card(k);
+  h += `</div><div class="pjsec">PRÓXIMAMENTE</div><div class="pjrow">`;
   for (const src of SOON_SVG) h += `<div class="skin soon"><img alt="" src="${src}"><div class="sn">???</div><div class="sd">Muy pronto…</div><div class="sb"><button class="sec" disabled>🔒 PRÓXIMAMENTE</button></div></div>`;
+  h += '</div>';
   el.innerHTML = h;
   el.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { initAudio(); sfx.click(); save.skin = b.dataset.use; persist(); renderSkins(); });
   el.querySelectorAll('[data-coin]').forEach(b => b.onclick = () => { const k = SKINS.find(x => x.id === b.dataset.coin); if (!k || save.coins < k.coins) return; save.coins -= k.coins; save.skins.push(k.id); save.skin = k.id; persist(); initAudio(); sfx.buy(); refreshCoins(); renderSkins(); renderShop(); });
@@ -5354,6 +5690,13 @@ $('dblcoins').onclick = async () => {
 };
 $('coinpill').onclick = () => { if (state !== 'menu' || !MON.on) return; initAudio(); sfx.click(); goPage(2); };
 setTimeout(() => MON.init(), 0);
+setTimeout(() => PGS.init(), 500);
+$('dailybtn').onclick = () => { initAudio(); sfx.click(); renderDaily(); $('dailyov').hidden = false; };
+$('dailyclose').onclick = () => { initAudio(); sfx.click(); $('dailyov').hidden = true; refreshCoins(); renderShop(); };
+setTimeout(() => { renderDaily(); if (dailyReady() && save.stats.games > 0) { renderDaily(); $('dailyov').hidden = false; } }, 600);
+[...$('shoptabs').children].forEach(b => b.onclick = () => { initAudio(); sfx.click(); setShopTab(b.dataset.st); });
+$('passclose').onclick = () => { initAudio(); sfx.click(); $('passov').hidden = true; renderShop(); };
+$('restore2').onclick = () => { initAudio(); sfx.click(); MON.restore(); };
 
 // ---------- Guía visual: dibujos, barras e íconos (casi sin texto) ----------
 const portCache = {};
@@ -5573,7 +5916,7 @@ $('quit').onclick = () => {
   endRun(true);
   if (isMP()) netClose();
 };
-$('tomenu').onclick = () => { if (MON.maybeInterstitial(() => $('tomenu').onclick())) return; netClose(); go('menu'); };
+$('tomenu').onclick = () => { netClose(); go('menu'); }; // al menú nunca sale anuncio
 $('netback').onclick = () => { netClose(); netStatus(''); go('menu'); };
 $('hostbtn').onclick = () => hostRoom();
 $('joinbtn').onclick = () => joinRoom($('joincode').value);
@@ -5582,16 +5925,22 @@ $('joincode').addEventListener('input', e => { e.target.value = e.target.value.t
 $('pname').addEventListener('change', saveName);
 $('sharebtn').onclick = shareRoom;
 $('hoststart').onclick = () => { saveName(); startGame(); };
+$('vib').onclick = () => { save.vib = !save.vib; persist(); renderSettings(); buzz(60); };
+$('qual').onclick = () => { const k = Object.keys(QNAME); save.q = k[(k.indexOf(save.q) + 1) % k.length]; persist(); applyQuality(); renderSettings(); };
+$('restore').onclick = () => { initAudio(); sfx.click(); MON.restore(); };
+$('adpriv').onclick = () => { initAudio(); sfx.click(); MON.privacy(); };
 $('sound').onclick = () => { save.sound = !save.sound; persist(); initAudio(); if (master) master.gain.value = save.sound ? 0.5 : 0; renderSettings(); };
 $('reset').onclick = () => {
-  if (!confirm('¿Seguro que quieres borrar tus monedas, mejoras y récords? No se puede deshacer.')) return;
-  const snd = save.sound, nm = save.name;
+  if (!confirm('¿Seguro que quieres borrar tus monedas, mejoras y récords? No se puede deshacer.\n\nLo que compraste con dinero (personajes, sin anuncios y monedas compradas) se queda.')) return;
+  // lo que pagaste con dinero NO se borra: personajes, sin anuncios y las monedas compradas
+  const keep = { sound: save.sound, name: save.name, owned: save.owned.slice(), skins: save.skins.slice(), skin: save.skin, noAds: save.noAds, tokens: save.tokens.slice(), paidCoins: save.paidCoins, coins: save.paidCoins };
   localStorage.removeItem(SAVE_KEY);
-  Object.assign(save, loadSave(), { sound: snd, name: nm });
+  Object.assign(save, loadSave(), keep);
   persist(); go('menu');
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && !isMP()) pauseGame(); });
 updateBest();
+applyQuality();
 
 // ¿Llegaste con un enlace de invitación? (?sala=ABCD)
 const linkCode = new URLSearchParams(location.search).get('sala');
