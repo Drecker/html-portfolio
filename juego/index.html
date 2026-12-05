@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zombichos">
 <meta name="theme-color" content="#14110f">
-<meta name="game-version" content="1.40.0">
+<meta name="game-version" content="1.41.0">
 <script>
 // Va en su propio <script> y antes que todo: aunque el resto del juego truene en algún teléfono,
 // la revisión de versión sigue funcionando y el teléfono recibe la versión arreglada.
@@ -211,11 +211,13 @@
   .ph-pause i{width:15%;height:45%;background:#fff;border-radius:1px}
   .lb-pause{right:10.5%;top:10.5%;transform:translateY(-50%)}
   .ph-btn{position:absolute;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:5.4cqw;background:rgba(0,0,0,.55);box-sizing:border-box}
-  .ph-dash{right:3.5%;top:21%;width:12%;border:.9cqw solid #7ad3ff}
-  .ph-ult{right:18%;top:25%;width:11%;border:.9cqw solid #ffd040;background:rgba(80,40,0,.8);box-shadow:0 0 0 0 #ffd04088;animation:ultP 1.4s ease-in-out infinite}
+  .ph-dash{right:2.4%;top:38%;width:9.5%;border:.9cqw solid #7ad3ff}
+  .ph-abil{right:12.6%;top:45%;width:8.5%;border:.9cqw solid #9ad8ff;font-size:4.4cqw}
+  .ph-ult{right:19.8%;top:61%;width:8%;font-size:4.4cqw;border:.9cqw solid #ffd040;background:rgba(80,40,0,.8);box-shadow:0 0 0 0 #ffd04088;animation:ultP 1.4s ease-in-out infinite}
   @keyframes ultP{50%{box-shadow:0 0 3cqw .6cqw #ffd040aa}}
-  .lb-dash{right:9.5%;top:44%;transform:translateX(50%)}
-  .lb-ult{right:30.5%;top:36%;transform:translateY(-50%)}
+  .lb-dash{right:7%;top:30%;transform:translateX(50%)}
+  .lb-abil{right:21.5%;top:40%;transform:translateY(-50%)}
+  .lb-ult{right:28.5%;top:68%;transform:translateY(-50%)}
   .ph-stick{position:absolute;bottom:15.5%;width:14%;aspect-ratio:1;border-radius:50%;border:.7cqw solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);box-sizing:border-box}
   .ph-stick i{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 2px 0 rgba(0,0,0,.35)}
   .ph-l{left:7%}.ph-l i{animation:stL 2.4s ease-in-out infinite}
@@ -402,6 +404,7 @@
                 <div class="ph-pause"><i></i><i></i></div><span class="lb lb-pause">Pausa</span>
                 <div class="ph-btn ph-ult">⚡</div><span class="lb lb-ult">Poder</span>
                 <div class="ph-btn ph-dash">💨</div><span class="lb lb-dash">Rodar</span>
+                <div class="ph-btn ph-abil">🗡️</div><span class="lb lb-abil">Katana</span>
                 <div class="ph-stick ph-l"><i></i></div><span class="lb lb-l">Moverte</span>
                 <div class="ph-stick ph-r"><i></i></div><span class="lb lb-r">Apuntar y disparar</span>
                 <div class="ph-bar"><b>🔫</b><b class="on">🔫</b><b>🔫</b></div><span class="lb lb-bar">Armas</span>
@@ -414,7 +417,7 @@
                 <div class="klist">
                   <div class="krow"><div class="kgrp"><div><kbd>W</kbd></div><div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div><span>Moverte</span></div>
                   <div class="krow"><div class="mouse"><i></i></div><span>Apuntar · <b>clic</b> dispara</span></div>
-                  <div class="krow"><kbd class="w">Shift</kbd><span>Rodar</span></div>
+                  <div class="krow"><kbd class="w">Shift</kbd><span>Rodar</span></div><div class="krow"><kbd class="w">Espacio</kbd><span>Katana</span></div>
                   <div class="krow"><kbd>F</kbd><span>Súper poder <small>(combo 10)</small></span></div>
                   <div class="krow"><div><kbd class="w">1-6</kbd><kbd>Q</kbd><kbd>E</kbd></div><span>Cambiar de arma</span></div>
                   <div class="krow"><div><kbd>P</kbd><kbd class="w">Esc</kbd></div><span>Pausa</span></div>
@@ -1308,7 +1311,7 @@ function checkMissions(dt) {
 }
 function newGame() {
   if (!mapUnlocked(save.map)) save.map = 'bodega';
-  buildMap(save.map); resetWorld(); pickMissions(); toasts.push({ txt: '🎯 Tienes 3 misiones: míralas en pausa', t: 4 });
+  buildMap(save.map); resetWorld(); pickMissions();
   P = makePlayer(NET.myId, myName(), myMeta(), 0);
   players.push(P);
   computeFlow();
@@ -1622,14 +1625,24 @@ function hudButtons() {
   return {
     pause: { x: W - safe.r - 52, y: safe.t + 10, w: 42, h: 42 },
     weapon: weaponBar(),
-    dash: { x: W - safe.r - 84, y: dashY(), w: 68, h: 68 },
-    dashHit: { x: W - safe.r - 94, y: dashY() - 10, w: 88, h: 88 },
-    ult: { x: W - safe.r - 154, y: dashY() + 4, w: 60, h: 60 }, // a la izquierda de RODAR (lejos de donde apuntas)
+    ...actionButtons(),
   };
 }
+// RODAR, HABILIDAD (katana) y SÚPER PODER en un cuarto de círculo alrededor de donde descansa el pulgar derecho
+// (a la misma distancia del pulgar, sin tapar la zona de apuntar). En vertical van en columna a la orilla.
+function actionButtons() {
+  const circ = (cx, cy, r) => ({ cx, cy, r, x: cx - r, y: cy - r, w: 2 * r, h: 2 * r });
+  if (H > W) {
+    const x = W - safe.r - 44, y = Math.round(H * 0.5);
+    return { dash: circ(x, y + 40, 32), abil: circ(x, y - 34, 28), ult: circ(x - 66, y + 40, 26) };
+  }
+  const k = clamp(H / 390, 0.85, 1.1), ox = W - safe.r, oy = H - safe.b;
+  return { dash: circ(ox - 58 * k, oy - 198 * k, 34 * k), abil: circ(ox - 142 * k, oy - 183 * k, 30 * k), ult: circ(ox - 196 * k, oy - 122 * k, 28 * k) };
+}
+const inCirc = (x, y, c, pad = 8) => (x - c.cx) ** 2 + (y - c.cy) ** 2 < (c.r + pad) ** 2;
 // barra con tus armas: tocas la que quieres (ya no hay que pasar una por una)
 // RODAR va pegado al borde derecho, arriba de donde descansan los pulgares (así no lo tocas sin querer)
-const dashY = () => H > W ? Math.round(H * 0.5) : Math.max(safe.t + 112, H - safe.b - 262);
+const dashY = () => Math.round(actionButtons().dash.y);
 // lo más bajo que pueden llegar los avisos sin chocar con los controles
 const hudLow = () => H > W ? H - safe.b - 200 : hudButtons().weapon.y;
 function weaponSlots() {
@@ -1679,8 +1692,9 @@ cv.addEventListener('touchstart', e => {
     const x = t.clientX, y = t.clientY;
     if (inRect(x, y, b.pause)) { pauseGame(); return; }
     { const sl = slotAt(x, y); if (sl) { tapSlot(sl); continue; } }
-    if (inRect(x, y, b.dashHit)) { tryDash(); continue; }
-    if (ultReady(P) && inRect(x, y, { x: b.ult.x - 10, y: b.ult.y - 6, w: b.ult.w + 20, h: b.ult.h + 16 })) { tryUlt(); continue; }
+    if (inCirc(x, y, b.dash)) { tryDash(); continue; }
+    if (inCirc(x, y, b.abil)) { tryAbil(); continue; }
+    if (ultReady(P) && inCirc(x, y, b.ult)) { tryUlt(); continue; }
     const s = { id: t.identifier, ox: x, oy: y, x, y };
     if (x < W / 2) { if (!sticks.move) sticks.move = s; }
     else if (!sticks.aim) sticks.aim = s;
@@ -1714,6 +1728,7 @@ addEventListener('keydown', e => {
   if (state === 'play' && P) {
     if (e.code === 'KeyQ') cycleWeapon(-1);
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
+    if (e.code === 'KeyC' || e.code === 'KeyX' || e.code === 'Space') tryAbil();
     if (e.code === 'KeyF' || e.code === 'KeyR') tryUlt();
     if (e.code === 'KeyE') cycleWeapon(1);
     if (state === 'reveal' && (e.code === 'Enter' || e.code === 'Space')) closeReveal();
@@ -1728,7 +1743,9 @@ cv.addEventListener('mousedown', e => {
   if (state !== 'play') return;
   const b = hudButtons();
   if (inRect(e.clientX, e.clientY, b.pause)) return pauseGame();
-  if (ultReady(P) && inRect(e.clientX, e.clientY, b.ult)) return tryUlt();
+  if (ultReady(P) && inCirc(e.clientX, e.clientY, b.ult, 0)) return tryUlt();
+  if (inCirc(e.clientX, e.clientY, b.abil, 0)) return tryAbil();
+  if (inCirc(e.clientX, e.clientY, b.dash, 0)) return tryDash();
   { const sl = slotAt(e.clientX, e.clientY); if (sl) return tapSlot(sl); }
   mouse.down = true;
 });
@@ -1780,13 +1797,34 @@ function tryDash() {
   let dx = 0, dy = 0;
   const inp = readLocalInput();
   if (Math.hypot(inp.mx, inp.my) > 0.2) { const l = Math.hypot(inp.mx, inp.my); dx = inp.mx / l; dy = inp.my / l; } else { dx = Math.cos(P.ang); dy = Math.sin(P.ang); }
-  P.dashT = 0.24; P.dashVx = dx * 620; P.dashVy = dy * 620; P.dashCd = 2.2; dashes++; P.perfectDone = false; P.grabT = 0;
+  P.dashT = 0.24; P.dashVx = dx * 620; P.dashVy = dy * 620; P.dashCd = DASH_CD; dashes++; P.perfectDone = false; P.grabT = 0;
   P.inv = Math.max(P.inv || 0, 0.32);
   NET.dashPending = true;
   FX.dash(P.x, P.y);
 }
+// botón de HABILIDAD: el sobreviviente saca la katana y da un tajo en arco hacia donde apunta
+const DASH_CD = 2.2, ABIL_CD = 2.8, ABIL = ['🗡️', 'KATANA'], ABIL_COL = '#9ad8ff';
+let abilNo = 0, abilWas = true, abilPopT = 0;
+function tryAbil() {
+  if (!canAct() || P.tongueT > 0 || P.dead) return;
+  if ((P.abCd || 0) > 0) { abilNo = 0.25; tone(200, 150, 0.05, 0.08); return; }
+  P.abCd = ABIL_CD; abilWas = false;
+  if (isClient()) NET.abPending = true; else charAbility(P);
+}
+const notBig = e => e.type !== 'boss' && e.type !== 'mastodonte' && e.type !== 'pylon';
+function charAbility(pl) { // lo corre el anfitrión
+  const a = pl.ang, R = 74, dmg = 40 + 13 * wave;
+  for (const e of enemies) {
+    if (e.hp <= 0) continue; const dx = e.x - pl.x, dy = e.y - pl.y, d = Math.hypot(dx, dy) || 1;
+    if (d > R + e.r) continue; const t = Math.atan2(dy, dx) - a;
+    if (d > e.r + 14 && Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) > 1.45) continue;
+    damageEnemy(e, notBig(e) ? dmg : dmg * 0.7, dx / d * 4, dy / d * 4, pl, false, 'blade');
+  }
+  fx('slash', r0(pl.x), r0(pl.y), r2(a), pl.id, 4);
+}
 function movePlayer(pl, mx, my, dt) {
   if (pl.dashCd > 0) pl.dashCd -= dt;
+  if (pl.abCd > 0) pl.abCd -= dt;
   if (pl.rideT > 0 && !(pl.dashT > 0)) { // el Jinete te maneja: tus controles van al revés y te jala para todos lados
     const t = performance.now() / 1000, a = (mx || my ? Math.atan2(my, mx) + Math.PI : t * 1.7) + Math.sin(t * 2.3) * 0.9;
     mx = Math.cos(a) * 0.85; my = Math.sin(a) * 0.85;
@@ -3176,6 +3214,7 @@ function hostOnData(conn, d) {
     for (let k = 0; k < Math.min(5, d.st | 0); k++) struggle(pl);
     if (d.ul) doUlt(pl);
     if (d.ds && !(pl.tongueT > 0)) { pl.inv = Math.max(pl.inv || 0, 0.35); pl.dashT = 0.26; pl.perfectDone = false; pl.grabT = 0; }
+    if (d.ab && !(pl.tongueT > 0) && !pl.dead && !(pl.abHost > performance.now())) { pl.abHost = performance.now() + ABIL_CD * 800; pl.ang = pl.input.a; charAbility(pl); }
   } else if (d.t === 'card') applyCard(pl, d.k !== undefined ? String(d.k).slice(0, 20) : d.i | 0);
   else if (d.t === 'choose') { if (pl.pendingCards > 0) startChoosing(pl); }
 }
@@ -3372,8 +3411,8 @@ function clientUpdate(dt) {
     NET.inT -= dt;
     if (NET.inT <= 0) {
       NET.inT = 1 / 30;
-      netSend(Object.assign({ t: 'in', a: r2(P.ang), sh: P.dead || !P.sh ? 0 : 1, w: P.w, ds: NET.dashPending ? 1 : 0, st: NET.strugglePending || 0, ul: NET.ultPending ? 1 : 0 }, P.dead ? {} : { x: r1(P.x), y: r1(P.y) }));
-      NET.dashPending = false; NET.strugglePending = 0; NET.ultPending = false;
+      netSend(Object.assign({ t: 'in', a: r2(P.ang), sh: P.dead || !P.sh ? 0 : 1, w: P.w, ds: NET.dashPending ? 1 : 0, ab: NET.abPending ? 1 : 0, st: NET.strugglePending || 0, ul: NET.ultPending ? 1 : 0 }, P.dead ? {} : { x: r1(P.x), y: r1(P.y) }));
+      NET.dashPending = false; NET.abPending = false; NET.strugglePending = 0; NET.ultPending = false;
     }
     if (myPendingCards() > 0 && !cardsOpen && state === 'play') openCards();
   }
@@ -3439,6 +3478,18 @@ function drawGun(x, y, ang, z, len, col) {
   ctx.strokeStyle = col || '#222'; ctx.lineWidth = 4; ctx.lineCap = 'butt';
   ctx.beginPath(); ctx.moveTo(x + Math.cos(ang) * 4, y + Math.sin(ang) * 4 - z);
   ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len - z); ctx.stroke();
+}
+function drawSkin(o, id, s, behind, topY) {
+  const x = o.x, ex = Math.cos(o.ang) * 3 * s, fy = o.y - 20.5 * s;
+  const R = (c, X, Y, w, h) => { ctx.fillStyle = c; ctx.fillRect(X, Y, w, h); };
+  if (id === 'clasico') { // el sobreviviente: gorra roja volteada, mochila, curita en el cachete
+    if (behind) { R('#5d4037', x - 7 * s, o.y - 23 * s, 14 * s, 13 * s); R('#3e2723', x - 7 * s, o.y - 18 * s, 14 * s, 2 * s); }
+    else { R('#3e2723', x - 6 * s, o.y - 24 * s, 2 * s, 13 * s); R('#3e2723', x + 4 * s, o.y - 24 * s, 2 * s, 13 * s); // tirantes de la mochila
+      R('#f5e6c8', x + ex + 2.5 * s, fy + 3.5 * s, 4 * s, 2 * s); R('#d9b98c', x + ex + 4 * s, fy + 3.5 * s, 1 * s, 2 * s); // curita
+      R('#3a2a1a', x + ex - 6 * s, fy - 3 * s, 4 * s, 1.2 * s); R('#3a2a1a', x + ex + 2 * s, fy - 3 * s, 4 * s, 1.2 * s); } // cejas
+    R('#d32f2f', x - 8 * s, topY - 1 * s, 16 * s, 5 * s); R('#b71c1c', x - 8 * s, topY + 2.5 * s, 16 * s, 1.5 * s); // gorra
+    R('#d32f2f', x - Math.cos(o.ang) * 9 * s - 3 * s, topY + 1 * s, 6 * s, 2.5 * s); // visera hacia atrás
+  }
 }
 function drawPerson(o, opts) {
   const { body, head, legs, flash, s = 1 } = opts, bw = opts.bw || 1;
@@ -3533,6 +3584,7 @@ function drawPerson(o, opts) {
     ctx.fill();
   }
   const hzz = 18 * s, topY = o.y - 6.5 * s - hzz - 14 * s;
+  if (opts.skin && !flash) drawSkin(o, opts.skin, s, behind, topY);
   if (opts.helmet) { // casco de metal
     ctx.fillStyle = flash ? '#fff' : '#9aa6b2'; ctx.fillRect(o.x - 9 * s, topY - 3 * s, 18 * s, 9 * s);
     ctx.fillStyle = flash ? '#ddd' : '#6a7682'; ctx.fillRect(o.x - 9 * s, topY + 6 * s, 18 * s, 3 * s);
@@ -3877,7 +3929,7 @@ function draw() {
         const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 20); g.addColorStop(0, `rgba(${rarRGB(gst)},${0.45 + 0.15 * Math.sin(now / 120)})`); g.addColorStop(1, `rgba(${rarRGB(gst)},0)`);
         ctx.fillStyle = g; ctx.fillRect(gx - 20, gy - 20, 40, 40); ctx.globalCompositeOperation = 'source-over';
       }
-      drawPerson(pl, { body: PCOLORS[pl.ci] || PCOLORS[0], head: '#f0d2a8', legs: '#2a2a35', eyes: '#1a1a1a', gun: gunLen === undefined ? 18 : gunLen ? gunLen + (gst - 1) * 1.5 : 0,
+      drawPerson(pl, { body: PCOLORS[pl.ci] || PCOLORS[0], head: '#f0d2a8', legs: '#2a2a35', eyes: '#1a1a1a', skin: 'clasico', gun: gunLen === undefined ? 18 : gunLen ? gunLen + (gst - 1) * 1.5 : 0,
         gunColor: gst >= 2 ? rarCol(gst) : wid === 'katana' ? '#dfe8f0' : wid === 'flame' ? '#8a3a1a' : wid === 'rail' ? '#3a6aa0' : undefined,
         flash: shielded && Math.floor(now / 110) % 3 === 0 });
       ctx.globalAlpha = 1;
@@ -4679,6 +4731,16 @@ function drawHUD() {
       if (k > 0) { ctx.fillStyle = '#ffb31a'; roundRect(L + 1, ly + 6, Math.max(3, 108 * k), 3, 1.5); ctx.fill(); } }
     ly += 24;
   }
+  // misiones de la partida, discretas debajo del panel
+  if (missions.length && !isMP() && runTime < 1e9) {
+    ctx.textAlign = 'left'; ctx.font = 'bold 10px -apple-system,sans-serif';
+    for (const m of missions) {
+      const v = m.done ? m.g : Math.min(m.g, m.v()), txt = (m.done ? '✓ ' : '· ') + m.t + (m.done ? '' : '  ' + v + '/' + m.g);
+      ctx.globalAlpha = m.done ? 0.45 : 0.62; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(txt, L + 1, ly + 9); ctx.fillStyle = m.done ? '#9ae06a' : '#f3e9d8'; ctx.fillText(txt, L, ly + 8);
+      ly += 12;
+    }
+    ctx.globalAlpha = 1; ly += 4;
+  }
   // compañeros y sala
   if (isMP()) {
     ctx.textAlign = 'left'; ctx.font = '10px ' + FONT; ctx.fillStyle = '#b9e34a';
@@ -4797,7 +4859,7 @@ function drawHUD() {
     const ub = b.ult, cx = ub.x + ub.w / 2, cy = ub.y + ub.h / 2, cd = Math.max(0, P.ultCd || 0), ready = ultReady(P), nowt = performance.now();
     if (ready && !ultWas) { tone(600, 1500, 0.25, 0.15, 'square'); setTimeout(() => tone(900, 2000, 0.25, 0.15, 'square'), 120); floats.push({ x: P.x, y: P.y - 50, t: 1.4, txt: '⚡ ¡SÚPER PODER LISTO!', c: '#ffd040', pop: 1 }); }
     ultWas = ready;
-    const R0 = 26 * (ready ? 1 + 0.1 * Math.sin(nowt / 90) : 1);
+    const R0 = ub.r * (ready ? 1.14 + 0.08 * Math.sin(nowt / 90) : 1);
     if (ready) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(cx, cy, R0 * 0.5, cx, cy, R0 + 26); g.addColorStop(0, 'rgba(255,210,60,.6)'); g.addColorStop(1, 'rgba(255,210,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R0 + 26, 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
     ctx.fillStyle = ready ? 'rgba(80,40,0,.8)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 6.283); ctx.fill();
     ctx.strokeStyle = ready ? '#ffd040' : 'rgba(255,208,64,.35)'; ctx.lineWidth = 3; ctx.beginPath();
@@ -4822,13 +4884,13 @@ function drawHUD() {
       ctx.textAlign = 'right'; fancyText('¡PICA RODAR!', cx - R1 - 14, cy - 2, 16, '#ffe0ee', '#ff6aa8', 4); fancyText(tHits + ' / ' + tNeed, cx - R1 - 14, cy + 18, 15, '#ffffff', '#ff6aa8', 4); ctx.textAlign = 'center';
     } else {
     const danger = P.grabT > 0 || dashHint > 0 || enemies.some(e => e.windup > 0 && (e.type === 'brute' || e.type === 'orderly' || e.type === 'boss') && dist2(e.x, e.y, P.x, P.y) < 340 * 340);
-    const pulse = danger && ready ? 1 + 0.12 * Math.sin(performance.now() / 70) : 1, R0 = 30 * pulse;
+    const pulse = danger && ready ? 1 + 0.12 * Math.sin(performance.now() / 70) : 1, R0 = db.r * pulse;
     if (danger && ready) { ctx.fillStyle = 'rgba(122,211,255,.25)'; ctx.beginPath(); ctx.arc(cx, cy, R0 + 10, 0, 6.283); ctx.fill(); }
     ctx.fillStyle = ready ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 6.283); ctx.fill();
     ctx.strokeStyle = ready ? '#7ad3ff' : 'rgba(122,211,255,.35)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, R0, -1.571, -1.571 + 6.283 * (1 - cd / 2.2)); ctx.stroke();
-    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = '20px sans-serif'; ctx.fillText('💨', cx, cy + 4);
-    ctx.font = '8px ' + FONT; ctx.fillStyle = '#cfefff'; ctx.fillText('RODAR', cx, cy + 18); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R0, -1.571, -1.571 + 6.283 * (1 - cd / DASH_CD)); ctx.stroke();
+    ctx.globalAlpha = ready ? 1 : 0.45; ctx.textAlign = 'center'; ctx.font = Math.round(R0 * 0.62) + 'px sans-serif'; ctx.fillText('💨', cx, cy + R0 * 0.12);
+    ctx.font = '9px ' + FONT; ctx.fillStyle = '#cfefff'; ctx.fillText('RODAR', cx, cy + R0 * 0.62); ctx.globalAlpha = 1;
     if (P.grabT > 0 || (danger && ready)) { // instrucción clara junto al botón
       const msg = P.grabT > 0 ? '¡TE ATRAPARON! ¡RUEDA!' : '¡RUEDA!';
       // si chocaría con la barra de tiempo de la oleada, el aviso va debajo del botón
@@ -4836,6 +4898,20 @@ function drawHUD() {
       ctx.textAlign = 'right'; fancyText(msg, cx + R0 + 4, my, 14, '#e0f6ff', '#7ad3ff', 4); ctx.textAlign = 'center';
     }
     }
+  }
+  if (!(P.tongueT > 0)) { // botón de HABILIDAD (katana) con su recarga
+    const ab = b.abil, inf = ABIL, col = ABIL_COL, full = ABIL_CD, cd = Math.max(0, P.abCd || 0), ready = cd <= 0;
+    if (ready && !abilWas) abilPopT = 0.3; abilWas = ready;
+    if (abilNo > 0) abilNo -= 1 / 60; if (abilPopT > 0) abilPopT -= 1 / 60;
+    const shk = abilNo > 0 ? Math.sin(performance.now() / 18) * 4 : 0, R0 = ab.r * (1 + (abilPopT > 0 ? abilPopT * 0.6 : 0)), cx = ab.cx + shk, cy = ab.cy;
+    if (ready) { ctx.fillStyle = col; ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.arc(cx, cy, R0 + 6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = ready ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 6.283); ctx.fill();
+    if (!ready) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R0, -1.571, -1.571 + 6.283 * cd / full); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = col; ctx.globalAlpha = ready ? 1 : 0.4; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R0, -1.571, -1.571 + 6.283 * (1 - cd / full)); ctx.stroke();
+    ctx.textAlign = 'center';
+    if (ready) { ctx.font = Math.round(R0 * 0.62) + 'px sans-serif'; ctx.fillText(inf[0], cx, cy + R0 * 0.12); ctx.font = '9px ' + FONT; ctx.fillStyle = '#fff'; ctx.fillText(inf[1], cx, cy + R0 * 0.62); }
+    else { ctx.globalAlpha = 0.5; ctx.font = Math.round(R0 * 0.5) + 'px sans-serif'; ctx.fillText(inf[0], cx, cy - R0 * 0.18); ctx.globalAlpha = 1; fancyText(Math.ceil(cd) + '', cx, cy + R0 * 0.5, 15, '#ffffff', '#000', 3); }
+    ctx.globalAlpha = 1;
   }
   // joysticks: solo se dibujan en la primera oleada, como guía; después son invisibles (pero funcionan)
   const tutorial = wave <= 1 && 'ontouchstart' in window;
@@ -4851,7 +4927,7 @@ function drawHUD() {
     ctx.beginPath(); ctx.arc(s.ox + dx, s.oy + dy, 24, 0, 6.283); ctx.fill();
     if (s.ghost) {
       ctx.font = '11px ' + FONT; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-      ctx.fillText(k === 'move' ? 'MOVERTE' : 'APUNTAR Y DISPARAR', s.ox, s.oy - STICK_R - 10);
+      ctx.fillText(k === 'move' ? 'MOVERTE' : 'APUNTAR Y DISPARAR', s.ox, k === 'aim' && H < W ? s.oy + STICK_R + 16 : s.oy - STICK_R - 10);
     }
     ctx.globalAlpha = 1;
   }
@@ -5099,7 +5175,7 @@ function renderGuide(tab) {
     for (const it of BOXI) h += `<div class="gc" style="border-color:${rarCol(it.r)}"><div class="pt e" style="background:radial-gradient(circle,rgba(${rarRGB(it.r)},.45),transparent 70%)">${it.ic}</div><div class="gb"><div class="gn" style="color:${rarCol(it.r)}">${it.name.toUpperCase()}</div><div class="gt">${D[it.id] || ''}</div><div class="chips"><span class="chip inf" style="color:${rarCol(it.r)}">${RAR[it.r][0]}</span></div></div></div>`;
     leg = RAR.slice(1).map(r => `<span style="color:${r[2]}">● ${r[0]}</span>`).join('');
   } else {
-    const TIPS = [['💨', 'RODAR', 'Esquivas TODO', 'Justo a tiempo = ¡esquive perfecto!'], ['⚡', 'SÚPER PODER', 'Con combo 10', 'Recarga 1 min'], ['🔥', 'COMBO', 'Mata seguido', 'Más puntos'], ['🃏', 'CARTAS', '1 de 4 al subir de nivel', 'Mejoras permanentes'],
+    const TIPS = [['💨', 'RODAR', 'Esquivas TODO', 'Justo a tiempo = ¡esquive perfecto!'], ['🗡️', 'KATANA', 'Tajo en arco hacia donde apuntas', 'Recarga 2.8 s'], ['⚡', 'SÚPER PODER', 'Con combo 10', 'Recarga 1 min'], ['🔥', 'COMBO', 'Mata seguido', 'Más puntos'], ['🃏', 'CARTAS', '1 de 4 al subir de nivel', 'Mejoras permanentes'],
       ['⏱️', 'CONTRA RELOJ', 'Si se acaba, se juntan oleadas', 'Limpia rápido = bono'], ['🎯', 'MISIONES', '3 por partida', '🪙 extra'], ['🪙', 'MONEDAS', 'Al terminar', '🛒 Tienda'], ['🗺️', 'HOSPITAL', 'Pasa la oleada 20', 'en la Bodega']];
     h = TIPS.map(([ic, nm, t, c]) => gcard(`<div class="pt e">${ic}</div>`, nm, '', '', t, `<span class="chip">${c}</span>`)).join('');
   }
